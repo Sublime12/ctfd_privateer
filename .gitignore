@@ -257,6 +257,7 @@ test/
 # Recommended template: Node.gitignore
 
 node_modules/
+<<<<<<< HEAD
 npm-debug.log
 yarn-error.log
 
@@ -291,3 +292,7 @@ $RECYCLE.BIN/
 node_modules/
 .DS_Store
 >>>>>>> 0ff3480 (chore: add .gitignore modified to ignore .ds_store)
+=======
+.DS_Store
+src/frontend/.DS_Store
+>>>>>>> f2eb579 (chore: modify file .gitignore)
