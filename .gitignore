@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Created by https://www.toptal.com/developers/gitignore/api/vim,python,linux,windows,macos,vue,vuejs
 # Edit at https://www.toptal.com/developers/gitignore?templates=vim,python,linux,windows,macos,vue,vuejs
 
@@ -286,3 +287,7 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/vim,python,linux,windows,macos,vue,vuejs
+=======
+node_modules/
+.DS_Store
+>>>>>>> 0ff3480 (chore: add .gitignore modified to ignore .ds_store)
