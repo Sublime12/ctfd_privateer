@@ -17,6 +17,15 @@ commit-prefix-check:
       echo "Found commits without an allowed prefix."
       exit 1
     fi
+    LONG=$(
+      git log --format='%h%x00%s' "$BASE..$CI_COMMIT_SHA" \
+      | awk -F '\0' 'length($2) > 72 { print $1, $2 }'
+    )
+    if [ -n "$LONG" ]; then
+      echo "Subjects too long (> 72 chars):"
+      echo "$LONG"
+      exit 1
+    fi
     echo "All commit messages match."
 
 
