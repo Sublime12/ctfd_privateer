@@ -29,7 +29,6 @@ if [ "$LEN" -gt "$MAX" ]; then
   exit 1
 fi
 
-# optional: forbid trailing period on subject
 if printf '%s' "$SUBJECT" | grep -Eq '\.\s*$'; then
   echo "Remove trailing period from the subject."
   exit 1
