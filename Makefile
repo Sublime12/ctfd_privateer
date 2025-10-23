@@ -29,6 +29,12 @@ rebuild:
 clean:
 	$(COMPOSE) down -v
 
+fmt:
+	ruff format .
+
+lint:
+	ruff check . --fix
+
 test: test-api
 test-api:
 	$(COMPOSE) run --rm api pytest -q
