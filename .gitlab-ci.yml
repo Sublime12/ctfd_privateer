@@ -30,7 +30,7 @@ vue-job:
     - apt-get update && apt-get install -y make
     - npm ci --prefix src/frontend
   script:
-    - make test-frontend
+    - npm --prefix src/frontend run test
 
 
 pytest-job:
@@ -44,4 +44,4 @@ pytest-job:
     - python -m venv .venv && . .venv/bin/activate
     - pip install -r requirements.txt
   script:
-    - make test
+    - pytest
