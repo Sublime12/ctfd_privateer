@@ -19,6 +19,20 @@ commit-prefix-check:
     fi
     echo "All commit messages match."
 
+
+vue-job:
+  stage: test
+  image: node:22
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  - when: never
+  before_script:
+    - apt-get update && apt-get install -y make
+    - npm ci
+  script:
+    - make test-frontend
+
+
 pytest-job:
   stage: test
   image: python:3.12-slim

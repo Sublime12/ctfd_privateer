@@ -1,4 +1,9 @@
 <script setup>
 
+  
+</script> 
 
-</script>
+<template>
+    Navbar  
+</template>
+
