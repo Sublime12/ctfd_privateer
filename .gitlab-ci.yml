@@ -18,6 +18,7 @@ commit-prefix-check:
       exit 1
     fi
     echo "All commit messages match."
+    
 pytest-job:
   stage: test
   image: python:3.12-slim
