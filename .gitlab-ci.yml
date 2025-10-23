@@ -20,7 +20,7 @@ commit-prefix-check:
     echo "All commit messages match."
 
 
-vue-job:
+frontend-job:
   stage: test
   image: node:22
   rules:
@@ -33,7 +33,7 @@ vue-job:
     - npm --prefix src/frontend run test
 
 
-pytest-job:
+api-job:
   stage: test
   image: python:3.12-slim
   rules:
@@ -45,3 +45,21 @@ pytest-job:
     - pip install -r requirements.txt
   script:
     - pytest
+
+format-job:
+  stage: test
+  image: python:3.12-slim
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - when: never
+  variables:
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    PIP_NO_CACHE_DIR: "1"
+  before_script:
+    - python -m venv .venv
+    - . .venv/bin/activate
+    - pip install --upgrade pip
+    - pip install ruff==0.6.9
+  script:
+    - ruff format . --check
+    - ruff check .
