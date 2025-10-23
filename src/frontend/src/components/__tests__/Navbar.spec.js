@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import { mount } from '@vue/test-utils'
-import Navbar from '@/components/Navbar.vue'
+import Navbar from '@/components/Navbar'
 
 describe('Navbar', () => {
   it('renders properly', () => {
