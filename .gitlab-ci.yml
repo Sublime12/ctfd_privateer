@@ -28,7 +28,7 @@ vue-job:
   - when: never
   before_script:
     - apt-get update && apt-get install -y make
-    - npm ci
+    - npm ci --prefix src/frontend
   script:
     - make test-frontend
 
