@@ -1,12 +1,43 @@
 .PHONY: test-frontend test fastapi
 
+ifneq (,$(wildcard ./.env))
+include .env
+export
+endif
+
 FRONTEND_DIR=src/frontend
+COMPOSE := docker compose
 
-fastapi:
-	fastapi dev src/api/main.py
+up:
+	$(COMPOSE) --profile dev up -d --build
 
-test: 
-	pytest
+down:
+	$(COMPOSE) down
+
+restart:
+	$(COMPOSE) down && $(COMPOSE) --profile dev up -d
+
+logs:
+	$(COMPOSE) logs -f
+
+ps:
+	$(COMPOSE) ps
+
+rebuild:
+	$(COMPOSE) build --no-cache
+
+clean:
+	$(COMPOSE) down -v
+
+fmt:
+	ruff format .
+
+lint:
+	ruff check . --fix
+
+test: test-api
+test-api:
+	$(COMPOSE) run --rm api pytest -q
 
 test-frontend:
 	npm --prefix $(FRONTEND_DIR) run test

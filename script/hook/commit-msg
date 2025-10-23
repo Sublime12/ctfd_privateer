@@ -1,0 +1,37 @@
+#!/usr/bin/env sh
+# Conventional Commits subject check:
+# <type>(<scope>)?: <summary>
+# where type is either feat, fix, chore, docs, style, refactor, perf, test,
+# build, ci, revert
+# Also enforces max 72 chars on subject.
+
+set -eu
+
+MSG_FILE="$1"
+
+ALLOWED='feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert'
+REGEX="^(${ALLOWED})(\([A-Za-z0-9._/-]+\))?(!)?: .+"
+
+SUBJECT="$(head -n1 "$MSG_FILE" | tr -d '\r')"
+
+if ! printf '%s\n' "$SUBJECT" | grep -Eq "$REGEX"; then
+  echo "Commit subject does not match Conventional Commits."
+  echo "Allowed types: ${ALLOWED}"
+  echo "Example: feat(api): add ruff check"
+  echo "Regex: $REGEX"
+  exit 1
+fi
+
+MAX=72
+LEN=$(printf '%s' "$SUBJECT" | wc -c | tr -d ' ')
+if [ "$LEN" -gt "$MAX" ]; then
+  echo "Subject too long ($LEN > $MAX). Keep first line ≤ ${MAX} chars."
+  exit 1
+fi
+
+if printf '%s' "$SUBJECT" | grep -Eq '\.\s*$'; then
+  echo "Remove trailing period from the subject."
+  exit 1
+fi
+
+exit 0
