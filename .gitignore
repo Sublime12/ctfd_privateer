@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Created by https://www.toptal.com/developers/gitignore/api/vim,python,linux,windows,macos,vue,vuejs
 # Edit at https://www.toptal.com/developers/gitignore?templates=vim,python,linux,windows,macos,vue,vuejs
 
@@ -257,7 +256,6 @@ test/
 # Recommended template: Node.gitignore
 
 node_modules/
-<<<<<<< HEAD
 npm-debug.log
 yarn-error.log
 
@@ -288,11 +286,3 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/vim,python,linux,windows,macos,vue,vuejs
-=======
-node_modules/
-.DS_Store
->>>>>>> 0ff3480 (chore: add .gitignore modified to ignore .ds_store)
-=======
-.DS_Store
-src/frontend/.DS_Store
->>>>>>> f2eb579 (chore: modify file .gitignore)
