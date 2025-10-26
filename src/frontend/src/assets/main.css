@@ -2,3 +2,22 @@
 
 @config "../../tailwind.config.ts";
 
+@layer base {
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer components {
+  .link-underline {
+    @apply font-thin relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
+           after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-[-4px]
+           after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300
+           hover:after:w-full;
+  }
+
+  .elementNavbar{
+    @apply w-[180px] text-center
+  }
+
+}

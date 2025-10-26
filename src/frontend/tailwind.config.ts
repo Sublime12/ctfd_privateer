@@ -4,7 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Poppins', 'sans-serif'],
+        barlow: ['Barlow', 'sans-serif'],
+        poppins: ['Poppins', 'sans-serif'],
+        sans: ['Barlow', 'sans-serif'],
       },
       colors:{
         gray:{

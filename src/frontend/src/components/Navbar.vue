@@ -8,17 +8,20 @@ const toggle = () => {
 </script>
 
 <template>
+  
+  <nav class="flex flex-row-reverse pt-6 pr-12 font-barlow text-xl uppercase ">
+
   <button
     type="button"
     :aria-pressed="open"
     :aria-label="label"
     @click="toggle"
-    class="w-14 h-14 p-2 inline-flex flex-col justify-center rounded-full bg-gray-400 hover:bg-gray-800 transition-colors cursor-pointer"
+    class="ml-4 w-14 h-14 p-2 inline-flex flex-col justify-center rounded-full bg-gray-400 hover:bg-gray-800 transition-colors cursor-pointer"
     >
 
     <svg
         viewBox="0 0 29 29"
-        class="block h-10 w-10 stroke-white transition-transform duration-200 ease-in-out
+        class="block h-10 w-10 stroke-white transition-transform duration-400 ease-in-out
              origin-center transform-fill"
         stroke-linecap="round"
         fill="none"
@@ -29,10 +32,27 @@ const toggle = () => {
         <line x1="2.5" y1="11.5" x2="26.5" y2="11.5" />
         <line x1="2.5" y1="17.5" x2="26.5" y2="17.5" />
     </svg>
-
   </button>
+
+  <ul
+    class="navbar text-white bg-gray-400 inline-flex items-center gap-4 rounded-[3.125rem] px-6 py-3
+           transition-all duration-300 ease-in-out opacity-0 font-barlow text-xl"
+    :class="open ? 'opacity-100 visible' : 'opacity-0 invisible'"
+  >
+    <li class=" ">
+      <a href="#" class="link-underline">Informations</a>
+    </li>
+
+    <span class="mx-1 h-6 xl:w-0.5 bg-white" aria-hidden="true"></span>
+
+    <li class="elementNavbar">
+      <a href="#" class="link-underline">Log in</a>
+    </li>
+  </ul>
+
+</nav>
+
 </template>
 
 <style>
-
 </style>
