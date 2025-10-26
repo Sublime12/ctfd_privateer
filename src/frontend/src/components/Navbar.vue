@@ -39,7 +39,7 @@ const toggle = () => {
            transition-all duration-300 ease-in-out opacity-0 font-barlow text-xl"
     :class="open ? 'opacity-100 visible' : 'opacity-0 invisible'"
   >
-    <li class=" ">
+    <li class="elementNavbar">
       <a href="#" class="link-underline">Informations</a>
     </li>
 
