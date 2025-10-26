@@ -10,7 +10,6 @@ const toggle = () => {
 <template>
   
   <nav class="flex flex-row-reverse pt-6 pr-12 font-barlow text-xl uppercase ">
-
   <button
     type="button"
     :aria-pressed="open"

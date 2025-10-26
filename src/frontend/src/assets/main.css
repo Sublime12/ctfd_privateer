@@ -1,24 +1,33 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-@config "../../tailwind.config.ts";
+@import "tailwindcss";
 
-@layer base {
-  html {
-    @apply font-sans;
-  }
+@theme {
+  --font-barlow: "Barlow", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+
+  --color-gray-50:  rgb(131 131 131 / 10%);
+  --color-gray-100: rgb(131 131 131 / 20%);
+  --color-gray-200: rgb(131 131 131 / 30%);
+  --color-gray-300: rgb(131 131 131 / 35%);
+  --color-gray-400: rgb(131 131 131 / 40%);
+  --color-gray-500: rgb(131 131 131 / 50%);
+  --color-gray-600: rgb(131 131 131 / 60%);
+  --color-gray-700: rgb(131 131 131 / 70%);
+  --color-gray-800: rgb(131 131 131 / 80%);
+  --color-gray-900: rgb(131 131 131 / 90%);
+
 }
 
+@layer base {
+  html { @apply font-barlow; }
+}
+
+/* Tus componentes utilitarios personalizados pueden quedarse igual */
 @layer components {
   .link-underline {
-    @apply font-thin relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
+    @apply relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
            after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-[-4px]
            after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300
            hover:after:w-full;
   }
 
-  .elementNavbar{
-    @apply w-[180px] text-center
-  }
-
+  .elementNavbar { @apply w-[180px] text-center; }
 }
