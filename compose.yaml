@@ -32,5 +32,19 @@ services:
       - ./src/api:/app
       - ./requirements.txt:/app/requirements.txt:ro
 
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://host.docker.internal:${API_PORT:-8000}
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    environment:
+      - VITE_API_URL=http://host.docker.internal:${API_PORT:-8000}
+
 volumes:
   pgdata:

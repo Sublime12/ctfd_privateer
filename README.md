@@ -12,6 +12,58 @@ Le backend est conçu via [FastAPI](https://fastapi.tiangolo.com/) avec un serve
 
 Le frontend est conçu comme une application SPA avec [Vue.js](https://vuejs.org/guide/quick-start.html) en Typescript.
 
+## Rouler l'application localement (Docker)
+
+Prérequis : une installation Docker + support `host.docker.internal`.
+
+1) Variables d'environnement (optionnel)
+
+Il faut d'abord créer un fichier `.env` à la racine ou exporter ces variables avant de lancer les commandes :
+
+```
+API_PORT=8000
+FRONTEND_PORT=3000
+DB_PORT=5432
+```
+
+2) Démarrer l'application — deux options
+
+Option A — Avec le Makefile (recommandé)
+
+Depuis la racine du projet, le `Makefile` propose des cibles pratiques :
+
+```powershell
+# Démarrer les services en arrière-plan et reconstruire si nécessaire
+make up
+
+# Arrêter les services
+make down
+
+# Voir les logs
+make logs
+
+# Lancer les tests backend via compose
+make test
+```
+
+Option B — Utiliser directement docker compose
+
+Si tu préfères lancer docker compose directement :
+
+```powershell
+docker compose -f compose.yaml --profile dev up -d --build
+
+# Arrêter
+docker compose -f compose.yaml down
+```
+
+Note : le `Makefile` utilise `docker compose --profile dev` pour les commandes `up`/`restart`.
+
+3) Accès
+
+- Frontend : http://localhost:3000 (ou le port défini par FRONTEND_PORT)
+- API : http://localhost:8000 (ou le port défini par API_PORT)
+
 # Auteurs
 - Andres Sanabria
 - Arthure Gelinas
