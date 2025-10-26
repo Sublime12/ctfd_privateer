@@ -14,11 +14,11 @@ Le frontend est conçu comme une application SPA avec [Vue.js](https://vuejs.org
 
 ## Rouler l'application localement (Docker)
 
-Prérequis : une installation Docker + support `host.docker.internal`
+Prérequis : une installation Docker + support `host.docker.internal`.
 
 1) Variables d'environnement (optionnel)
 
-Il faut d'abord créer un fichier `.env` à la racine ou exporter ces variables avant de lancer `docker compose` :
+Il faut d'abord créer un fichier `.env` à la racine ou exporter ces variables avant de lancer les commandes :
 
 ```
 API_PORT=8000
@@ -26,13 +26,38 @@ FRONTEND_PORT=3000
 DB_PORT=5432
 ```
 
-2) Construire et démarrer l'application
+2) Démarrer l'application — deux options
 
-Depuis la racine du répertoire: 
+Option A — Avec le Makefile (recommandé)
 
-```sh
-docker compose -f compose.yaml up --build
+Depuis la racine du projet, le `Makefile` propose des cibles pratiques :
+
+```powershell
+# Démarrer les services en arrière-plan et reconstruire si nécessaire
+make up
+
+# Arrêter les services
+make down
+
+# Voir les logs
+make logs
+
+# Lancer les tests backend via compose
+make test
 ```
+
+Option B — Utiliser directement docker compose
+
+Si tu préfères lancer docker compose directement :
+
+```powershell
+docker compose -f compose.yaml --profile dev up -d --build
+
+# Arrêter
+docker compose -f compose.yaml down
+```
+
+Note : le `Makefile` utilise `docker compose --profile dev` pour les commandes `up`/`restart`.
 
 3) Accès
 
