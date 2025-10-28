@@ -52,8 +52,7 @@ api-job:
     - apt-get update && apt-get install -y make
     - python -m venv .venv && . .venv/bin/activate
     - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install ruff==0.6.9
+    - pip install -r src/api/requirements.txt
   script:
     - ruff format . --check
     - ruff check .
