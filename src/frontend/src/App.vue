@@ -13,7 +13,7 @@ const links = [
   <Navbar brand="Privateer" :nav="links" />
   <main class="mx-auto max-w-7xl p-6">
     <h1 class="title-h1">Texte H1</h1>
-    <p class="text_p">
+    <p class="text-p">
      texte p
     </p>
 
@@ -25,8 +25,8 @@ const links = [
 
     <span class="flex justify-around">
     <div class="bg-bluedark h-10 w-3xs"></div>
-    <div class="bg-bleulight h-10 w-3xs"></div>
-    <div class="bg-bleu h-10 w-3xs"></div>
+    <div class="bg-bluelight h-10 w-3xs"></div>
+    <div class="bg-blue h-10 w-3xs"></div>
     </span>
   </main>
 </template>

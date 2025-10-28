@@ -39,7 +39,7 @@
   }
 
   .element_navbar { @apply w-[180px] text-center; }
-  .text_p { @apply font-poppins text-base; }
+  .text-p { @apply font-poppins text-base; }
 
   .title-h1 {
     @apply relative font-barlow text-[2.5rem] font-bold flex items-center gap-4 uppercase;
@@ -70,15 +70,15 @@
     color: var(--color-blue-dark-100);
   }
 
-  .bg-bleu{
+  .bg-blue{
     background-color: var(--color-blue-100);
   }
 
-  .text-bleu {
+  .text-blue {
     color: var(--color-blue-100);
   }
 
-   .bg-bleulight{
+   .bg-bluelight{
     background-color: var(--color-blue-light-100);
   }
 
