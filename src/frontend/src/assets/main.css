@@ -47,7 +47,7 @@
 
   .titre-h1::before {
     content: "";
-    @apply block w-10 h-1 bg-black     
+    @apply block w-10 h-1 bg-black;   
   }
   .footer_btn{
     li{
@@ -67,14 +67,14 @@
     background-color: var(--color-blue-dark-100);
   }
   .text-bluedark {
-    color: var(--color-bleufonce-100);
+    color: var(--color-blue-dark-100);
   }
 
   .bg-bleu{
     background-color: var(--color-blue-100);
   }
 
-  .text-bluedark {
+  .text-bleu {
     color: var(--color-blue-100);
   }
 
