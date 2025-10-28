@@ -1,4 +1,4 @@
-.PHONY: test-frontend test fastapi
+.PHONY: test-frontend test fastapi certs-install
 
 ifneq (,$(wildcard ./.env))
 include .env
@@ -41,3 +41,7 @@ test-api:
 
 test-frontend:
 	npm --prefix $(FRONTEND_DIR) run test
+
+certs-install:
+	script/install-local-certs.sh
+

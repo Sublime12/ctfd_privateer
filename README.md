@@ -14,17 +14,18 @@ Le frontend est conçu comme une application SPA avec [Vue.js](https://vuejs.org
 
 ## Rouler l'application localement (Docker)
 
-Prérequis : une installation Docker + support `host.docker.internal`.
+Prérequis : une installation Docker et `docker compose` + support `host.docker.internal`.
 
 1) Variables d'environnement (optionnel)
 
-Il faut d'abord créer un fichier `.env` à la racine ou exporter ces variables avant de lancer les commandes :
+Il faut d'abord créer un fichier `.env` avec les variables d'environnement nécessaire. (voir le fichier `.env.example`)
 
-```
-API_PORT=8000
-FRONTEND_PORT=3000
-DB_PORT=5432
-```
+2) Gestion des certificats SSL
+
+Privateer est configuré pour fonctionner avec SSL même en développement. Pour générer les certificats SSL racine locaux Privateer utilise mkcert. Un script est fourni dans [](script/install-local-certs.sh) et une commande dans le Makefile permet d'installer les certificats.
+
+
+Il faut ensuite installer le certificat racine dans ton navigateur de développement. Les instructions diffèrent par navigateur, et parfois par système d'exploitation.
 
 2) Démarrer l'application — deux options
 
@@ -32,7 +33,7 @@ Option A — Avec le Makefile (recommandé)
 
 Depuis la racine du projet, le `Makefile` propose des cibles pratiques :
 
-```powershell
+```powershell || bash
 # Démarrer les services en arrière-plan et reconstruire si nécessaire
 make up
 
@@ -50,7 +51,7 @@ Option B — Utiliser directement docker compose
 
 Si tu préfères lancer docker compose directement :
 
-```powershell
+```powershell || bash
 docker compose -f compose.yaml --profile dev up -d --build
 
 # Arrêter
@@ -61,8 +62,8 @@ Note : le `Makefile` utilise `docker compose --profile dev` pour les commandes `
 
 3) Accès
 
-- Frontend : http://localhost:3000 (ou le port défini par FRONTEND_PORT)
-- API : http://localhost:8000 (ou le port défini par API_PORT)
+- Frontend : https://privateer.localhost
+- API : https://privateer.localhost/api
 
 # Auteurs
 - Andres Sanabria

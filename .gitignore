@@ -285,4 +285,8 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+# local certs for dev
+certs/*
+
 # End of https://www.toptal.com/developers/gitignore/api/vim,python,linux,windows,macos,vue,vuejs
+
