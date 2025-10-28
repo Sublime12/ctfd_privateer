@@ -12,9 +12,21 @@ const links = [
 <template>
   <Navbar brand="Privateer" :nav="links" />
   <main class="mx-auto max-w-7xl p-6">
-    <h1 class="text-2xl font-bold text-gray-900">Hello Tailwind + TS + Vue</h1>
-    <p class="mt-2 text-gray-700">
-     
+    <h1 class="titre-h1">Texte H1</h1>
+    <p class="texte_p">
+     texte p
     </p>
+
+    <ul class="footer_btn">
+      <li><button>Button Footer</button></li>
+      <li><button>Button Footer</button></li>
+      <li><button>Button Footer</button></li>
+    </ul>
+
+    <span class="flex justify-around">
+    <div class="bg-bluedark h-10 w-3xs"></div>
+    <div class="bg-bleulight h-10 w-3xs"></div>
+    <div class="bg-bleu h-10 w-3xs"></div>
+    </span>
   </main>
 </template>

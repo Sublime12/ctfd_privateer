@@ -2,25 +2,34 @@
 
 @theme {
   --font-barlow: "Barlow", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
 
-  --color-gray-50:  rgb(131 131 131 / 10%);
-  --color-gray-100: rgb(131 131 131 / 20%);
-  --color-gray-200: rgb(131 131 131 / 30%);
-  --color-gray-300: rgb(131 131 131 / 35%);
+
+  --color-gray-50:  rgb(131 131 131 / 5%);
+  --color-gray-100: rgb(131 131 131 / 10%);
+  --color-gray-200: rgb(131 131 131 / 20%);
+  --color-gray-300: rgb(131 131 131 / 30%);
   --color-gray-400: rgb(131 131 131 / 40%);
   --color-gray-500: rgb(131 131 131 / 50%);
   --color-gray-600: rgb(131 131 131 / 60%);
   --color-gray-700: rgb(131 131 131 / 70%);
   --color-gray-800: rgb(131 131 131 / 80%);
   --color-gray-900: rgb(131 131 131 / 90%);
+  --color-gray: rgb(131 131 131 / 100%);
 
+
+
+  --color-blue-dark-100: rgb(17 81 121 / 100%);
+
+  --color-blue-100: rgb(29 142 213 / 100%);
+
+  --color-blue-light-100: rgb(34 170 255 / 100%);
 }
 
 @layer base {
   html { @apply font-barlow; }
 }
 
-/* Tus componentes utilitarios personalizados pueden quedarse igual */
 @layer components {
   .link-underline {
     @apply relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
@@ -30,4 +39,51 @@
   }
 
   .elementNavbar { @apply w-[180px] text-center; }
+  .texte_p { @apply font-poppins text-base; }
+
+  .titre-h1 {
+    @apply relative font-barlow text-[2.5rem] font-bold flex items-center gap-4 uppercase;
+  }
+
+  .titre-h1::before {
+    content: "";
+    @apply block w-10 h-1 bg-black     
+  }
+  .footer_btn{
+    li{
+      button{
+            text-transform: uppercase;
+      }
+    }
+    @apply font-barlow font-thin;
+  }
+
+
+  
+}
+
+@layer utilities {
+  .bg-bluedark {
+    background-color: var(--color-blue-dark-100);
+  }
+  .text-bluedark {
+    color: var(--color-bleufonce-100);
+  }
+
+  .bg-bleu{
+    background-color: var(--color-blue-100);
+  }
+
+  .text-bluedark {
+    color: var(--color-blue-100);
+  }
+
+   .bg-bleulight{
+    background-color: var(--color-blue-light-100);
+  }
+
+  .text-bluelight {
+    color: var(--color-blue-light-100);
+  }
+
 }
