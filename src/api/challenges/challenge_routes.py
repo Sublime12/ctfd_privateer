@@ -1,5 +1,5 @@
 import itertools
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
@@ -32,7 +32,7 @@ def _list(include_hidden: bool = False) -> list[Challenge]:
 
 def _create(payload: ChallengeCreate) -> Challenge:
     cid = next(_id_counter)
-    now = datetime.now(datetime.UTC)
+    now = datetime.now(UTC)
     challenge = Challenge(
         id=cid,
         title=payload.title,
@@ -69,7 +69,7 @@ def _update(cid: int, payload: ChallengeUpdate) -> Challenge | None:
         data["flag"] = payload.flag
     if payload.visible is not None:
         data["visible"] = payload.visible
-    data["updated_at"] = datetime.now(datetime.UTC)
+    data["updated_at"] = datetime.now(UTC)
     updated = Challenge(**data)
     _store[cid] = updated
     return updated
