@@ -1,13 +1,12 @@
 from datetime import datetime
-from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
 
 class ChallengeCreate(BaseModel):
     title: str = Field(..., min_length=1)
-    description: Optional[str] = Field(None, max_length=2000)
-    tags: List[str] = Field(default_factory=list)
+    description: str | None = Field(None, max_length=2000)
+    tags: list[str] = Field(default_factory=list)
     points: int = Field(0, ge=0, le=10000)
     flag: str = Field(..., min_length=1, max_length=200)
 
@@ -23,7 +22,7 @@ class ChallengeCreate(BaseModel):
         return t
 
     @field_validator("tags")
-    def _tags_unique_and_limit(cls, v: List[str]) -> List[str]:
+    def _tags_unique_and_limit(cls, v: list[str]) -> list[str]:
         if len(v) > 10:
             raise ValueError("no more than 10 tags are allowed")
         if len(set(v)) != len(v):
@@ -32,12 +31,12 @@ class ChallengeCreate(BaseModel):
 
 
 class ChallengeUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = Field(None, max_length=2000)
-    tags: Optional[List[str]] = None
-    points: Optional[int] = Field(None, ge=0, le=10000)
-    flag: Optional[str] = Field(None, min_length=1, max_length=200)
-    visible: Optional[bool] = None
+    title: str | None = None
+    description: str | None = Field(None, max_length=2000)
+    tags: list[str] | None = None
+    points: int | None = Field(None, ge=0, le=10000)
+    flag: str | None = Field(None, min_length=1, max_length=200)
+    visible: bool | None = None
 
     @field_validator("tags", each_item=True)
     def _tag_item_valid_update(cls, v: str) -> str:
@@ -51,7 +50,7 @@ class ChallengeUpdate(BaseModel):
         return t
 
     @field_validator("tags")
-    def _tags_unique_and_limit_update(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+    def _tags_unique_and_limit_update(cls, v: list[str] | None) -> list[str] | None:
         if v is None:
             return v
         if len(v) > 10:
@@ -65,7 +64,7 @@ class Challenge(ChallengeCreate):
     id: int
     visible: bool = True
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     class Config:
         orm_mode = True

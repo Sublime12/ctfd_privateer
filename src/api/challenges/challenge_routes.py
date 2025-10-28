@@ -1,7 +1,5 @@
-
-from typing import Dict, List, Optional
-
 from datetime import datetime
+
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from ..models.challenge import (
@@ -10,8 +8,8 @@ from ..models.challenge import (
     ChallengeUpdate,
 )
 
-
 router = APIRouter(prefix="/challenges")
+
 
 # Temporary while we don't have real auth
 def is_admin(x_admin: str | None = Header(None)) -> bool:
@@ -20,11 +18,11 @@ def is_admin(x_admin: str | None = Header(None)) -> bool:
 
 
 # Temporary: in-memory db
-_store: Dict[int, Challenge] = {}
+_store: dict[int, Challenge] = {}
 _next_id = 1
 
 
-def _list(include_hidden: bool = False) -> List[Challenge]:
+def _list(include_hidden: bool = False) -> list[Challenge]:
     items = list(_store.values())
     if not include_hidden:
         items = [c for c in items if c.visible]
@@ -35,7 +33,7 @@ def _create(payload: ChallengeCreate) -> Challenge:
     global _next_id
     cid = _next_id
     _next_id += 1
-    now = datetime.utcnow()
+    now = datetime.now(datetime.UTC)
     challenge = Challenge(
         id=cid,
         title=payload.title,
@@ -51,11 +49,11 @@ def _create(payload: ChallengeCreate) -> Challenge:
     return challenge
 
 
-def _get(cid: int) -> Optional[Challenge]:
+def _get(cid: int) -> Challenge | None:
     return _store.get(cid)
 
 
-def _update(cid: int, payload: ChallengeUpdate) -> Optional[Challenge]:
+def _update(cid: int, payload: ChallengeUpdate) -> Challenge | None:
     existing = _store.get(cid)
     if not existing:
         return None
@@ -72,7 +70,7 @@ def _update(cid: int, payload: ChallengeUpdate) -> Optional[Challenge]:
         data["flag"] = payload.flag
     if payload.visible is not None:
         data["visible"] = payload.visible
-    data["updated_at"] = datetime.utcnow()
+    data["updated_at"] = datetime.now(datetime.UTC)
     updated = Challenge(**data)
     _store[cid] = updated
     return updated
@@ -82,7 +80,7 @@ def _delete(cid: int) -> bool:
     return _store.pop(cid, None) is not None
 
 
-@router.get("/", response_model=List[Challenge])
+@router.get("/", response_model=list[Challenge])
 def list_challenges(include_hidden: bool = False, admin: bool = Depends(is_admin)):
     if include_hidden and not admin:
         raise HTTPException(
@@ -126,7 +124,6 @@ def delete_challenge(cid: int, admin: bool = Depends(is_admin)):
     ok = _delete(cid)
     if not ok:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    return None
 
 
 @router.patch("/{cid}/visibility", response_model=Challenge)
