@@ -37,7 +37,7 @@ lint:
 
 test: test-api
 test-api:
-	$(COMPOSE) run --rm api pytest -q
+	$(COMPOSE) run --rm api pytest -v
 
 test-frontend:
 	npm --prefix $(FRONTEND_DIR) run test
