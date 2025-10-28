@@ -38,14 +38,14 @@
            hover:after:w-full;
   }
 
-  .elementNavbar { @apply w-[180px] text-center; }
-  .texte_p { @apply font-poppins text-base; }
+  .element_navbar { @apply w-[180px] text-center; }
+  .text_p { @apply font-poppins text-base; }
 
-  .titre-h1 {
+  .title-h1 {
     @apply relative font-barlow text-[2.5rem] font-bold flex items-center gap-4 uppercase;
   }
 
-  .titre-h1::before {
+  .title-h1::before {
     content: "";
     @apply block w-10 h-1 bg-black;   
   }

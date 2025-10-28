@@ -12,8 +12,8 @@ const links = [
 <template>
   <Navbar brand="Privateer" :nav="links" />
   <main class="mx-auto max-w-7xl p-6">
-    <h1 class="titre-h1">Texte H1</h1>
-    <p class="texte_p">
+    <h1 class="title-h1">Texte H1</h1>
+    <p class="text_p">
      texte p
     </p>
 
