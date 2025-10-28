@@ -2,6 +2,10 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+# Tag constraints
+TAG_MAX_LENGTH = 30
+TAGS_MAX = 10
+
 
 class ChallengeCreate(BaseModel):
     title: str = Field(..., min_length=1)
@@ -17,14 +21,14 @@ class ChallengeCreate(BaseModel):
         t = v.strip()
         if not t:
             raise ValueError("tags must be non-empty strings")
-        if len(t) > 30:
-            raise ValueError("each tag must be at most 30 characters")
+        if len(t) > TAG_MAX_LENGTH:
+            raise ValueError(f"each tag must be at most {TAG_MAX_LENGTH} characters")
         return t
 
     @field_validator("tags")
     def _tags_unique_and_limit(cls, v: list[str]) -> list[str]:
-        if len(v) > 10:
-            raise ValueError("no more than 10 tags are allowed")
+        if len(v) > TAGS_MAX:
+            raise ValueError(f"no more than {TAGS_MAX} tags are allowed")
         if len(set(v)) != len(v):
             raise ValueError("duplicate tags are not allowed")
         return v
@@ -45,16 +49,16 @@ class ChallengeUpdate(BaseModel):
         t = v.strip()
         if not t:
             raise ValueError("tags must be non-empty strings")
-        if len(t) > 30:
-            raise ValueError("each tag must be at most 30 characters")
+        if len(t) > TAG_MAX_LENGTH:
+            raise ValueError(f"each tag must be at most {TAG_MAX_LENGTH} characters")
         return t
 
     @field_validator("tags")
     def _tags_unique_and_limit_update(cls, v: list[str] | None) -> list[str] | None:
         if v is None:
             return v
-        if len(v) > 10:
-            raise ValueError("no more than 10 tags are allowed")
+        if len(v) > TAGS_MAX:
+            raise ValueError(f"no more than {TAGS_MAX} tags are allowed")
         if len(set(v)) != len(v):
             raise ValueError("duplicate tags are not allowed")
         return v

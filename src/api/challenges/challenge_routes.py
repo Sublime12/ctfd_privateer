@@ -1,3 +1,4 @@
+import itertools
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
@@ -19,7 +20,7 @@ def is_admin(x_admin: str | None = Header(None)) -> bool:
 
 # Temporary: in-memory db
 _store: dict[int, Challenge] = {}
-_next_id = 1
+_id_counter = itertools.count(1)
 
 
 def _list(include_hidden: bool = False) -> list[Challenge]:
@@ -30,9 +31,7 @@ def _list(include_hidden: bool = False) -> list[Challenge]:
 
 
 def _create(payload: ChallengeCreate) -> Challenge:
-    global _next_id
-    cid = _next_id
-    _next_id += 1
+    cid = next(_id_counter)
     now = datetime.now(datetime.UTC)
     challenge = Challenge(
         id=cid,
