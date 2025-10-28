@@ -3,7 +3,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from ..models.challenge import (
+from api.models.challenge import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
