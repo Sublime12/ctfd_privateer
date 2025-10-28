@@ -53,7 +53,7 @@ services:
     image: postgres:18
     env_file: .env
     volumes:
-      - ./src/data:/var/lib/postgresql/18/docker
+      - pgdata:/var/lib/postgresql
     networks:
       - internal
     healthcheck:
@@ -122,6 +122,9 @@ services:
     networks:
       - web
       - internal
+
+volumes:
+  pgdata:
 
 networks:
   web:
