@@ -24,16 +24,16 @@ services:
       # Attach the static configuration tls.yaml file that contains the tls configuration settings
       - "--providers.file.filename=/dynamic/tls.yml"
 
-      # Providers 
+      # Providers
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=web"
 
-      # API & Dashboard 
+      # API & Dashboard
       - "--api.dashboard=true"
       - "--api.insecure=true"
 
-      # Observability 
+      # Observability
       - "--log.level=INFO"
       - "--accesslog=true"
       - "--metrics.prometheus=true"
@@ -49,20 +49,26 @@ services:
       - "traefik.http.routers.dashboard.tls=true"
 
 
-  privateer-db:
+  db:
     image: postgres:18
-    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-privateer}
+      POSTGRES_USER: ${POSTGRES_USER:-privateer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
     volumes:
       - pgdata:/var/lib/postgresql
-    networks:
-      - internal
+      - ./script/db:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DB_PORT:-5432}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     labels:
       - "traefik.docker.network=internal"
+    networks:
+      - internal
 
   pgadmin:
     image: dpage/pgadmin4
@@ -84,7 +90,7 @@ services:
     env_file: .env
     working_dir: /app
     depends_on:
-      privateer-db:
+      db:
         condition: service_healthy
     ports:
       - "${API_PORT:-8000}:8000"
