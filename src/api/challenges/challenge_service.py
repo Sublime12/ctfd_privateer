@@ -44,7 +44,7 @@ def update_challenge(cid: int, payload: ChallengeUpdate) -> Challenge | None:
     existing = _store.get(cid)
     if not existing:
         return None
-    data = existing.dict()
+    data = existing.model_dump()
     if payload.title is not None:
         data["title"] = payload.title
     if payload.description is not None:
