@@ -67,6 +67,8 @@ services:
       retries: 10
     labels:
       - "traefik.docker.network=internal"
+    networks:
+      - internal
 
   pgadmin:
     image: dpage/pgadmin4
