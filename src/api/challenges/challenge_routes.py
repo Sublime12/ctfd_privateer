@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from api.challenges import challenge_service
-from api.challenges.challenge_datamodels import Challenge, ChallengeCreate, ChallengeUpdate
+from api.challenges.challenge_datamodels import (
+    Challenge,
+    ChallengeCreate,
+    ChallengeUpdate,
+)
 
 router = APIRouter(prefix="/challenges")
 
