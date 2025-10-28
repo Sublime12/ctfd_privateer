@@ -1,7 +1,11 @@
 import itertools
 from datetime import UTC, datetime
 
-from api.challenges.challenge_datamodels import Challenge, ChallengeCreate, ChallengeUpdate
+from api.challenges.challenge_datamodels import (
+    Challenge,
+    ChallengeCreate,
+    ChallengeUpdate,
+)
 
 _store: dict[int, Challenge] = {}
 _id_counter = itertools.count(1)
