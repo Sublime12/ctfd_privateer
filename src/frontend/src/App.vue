@@ -17,7 +17,7 @@ const links = [
      texte p
     </p>
 
-    <ul class="footer_btn">
+    <ul class="footer-btn">
       <li><button>Button Footer</button></li>
       <li><button>Button Footer</button></li>
       <li><button>Button Footer</button></li>
@@ -28,5 +28,10 @@ const links = [
     <div class="bg-bluelight h-10 w-3xs"></div>
     <div class="bg-blue h-10 w-3xs"></div>
     </span>
+
+    <button class="btn-call-action">Button call to action</button>
+    <button class="btn-modification">Button modification</button>
+
+
   </main>
 </template>
