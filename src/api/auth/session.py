@@ -1,17 +1,21 @@
-from core.settings import settings
-
 import json
 import secrets
-from typing import Dict, Any
+from typing import Any
+
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
+
+from core.settings import settings
+
 
 def _session_key(sid: str) -> str:
     return f"sess:{sid}"
 
+
 # good entropy as per owasp
 async def _new_sid() -> str:
     return secrets.token_urlsafe(32)
+
 
 class RedisSessionMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
@@ -22,7 +26,7 @@ class RedisSessionMiddleware(BaseHTTPMiddleware):
             return response
 
         sid = request.cookies.get(settings.session_cookie_name)
-        session: Dict[str, Any] = {}
+        session: dict[str, Any] = {}
 
         if sid:
             raw = await redis.get(_session_key(sid))
@@ -38,6 +42,7 @@ class RedisSessionMiddleware(BaseHTTPMiddleware):
 
         def mark_dirty():
             request.state._session_dirty = True
+
         request.state.mark_session_dirty = mark_dirty
 
         async def rotate_sid():
@@ -45,10 +50,15 @@ class RedisSessionMiddleware(BaseHTTPMiddleware):
             pipe = redis.pipeline()
             if request.state.sid:
                 pipe.delete(_session_key(request.state.sid))
-            pipe.set(_session_key(new_sid), json.dumps(request.state.session), ex=settings.session_ttl_seconds)
+            pipe.set(
+                _session_key(new_sid),
+                json.dumps(request.state.session),
+                ex=settings.session_ttl_seconds,
+            )
             await pipe.execute()
             request.state.sid = new_sid
             request.state._set_cookie_sid = new_sid
+
         request.state.rotate_sid = rotate_sid
 
         response: Response = await call_next(request)
@@ -56,14 +66,20 @@ class RedisSessionMiddleware(BaseHTTPMiddleware):
         if request.state._clear_cookie:
             if request.state.sid:
                 await redis.delete(_session_key(request.state.sid))
-            response.delete_cookie(settings.session_cookie_name, domain=settings.cookie_domain, path="/")
+            response.delete_cookie(
+                settings.session_cookie_name, domain=settings.cookie_domain, path="/"
+            )
             return response
 
         if request.state._session_dirty:
             if not request.state.sid:
                 request.state.sid = await _new_sid()
                 request.state._set_cookie_sid = request.state.sid
-            await redis.set(_session_key(request.state.sid), json.dumps(request.state.session), ex=settings.session_ttl_seconds)
+            await redis.set(
+                _session_key(request.state.sid),
+                json.dumps(request.state.session),
+                ex=settings.session_ttl_seconds,
+            )
 
         if request.state._set_cookie_sid:
             secure_flag = settings.secure_cookies or (settings.cookie_samesite.lower() == "none")

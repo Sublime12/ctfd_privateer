@@ -1,5 +1,7 @@
 import secrets
+
 from pydantic_settings import BaseSettings
+
 
 # https://fastapi.tiangolo.com/advanced/settings/#create-the-settings-object
 class Settings(BaseSettings):

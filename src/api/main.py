@@ -1,10 +1,13 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
-from auth.session import RedisSessionMiddleware
+from redis import asyncio as aioredis
+
 from auth.routes import auth_router
+from auth.session import RedisSessionMiddleware
 from challenges.challenge_routes import router
 from core.settings import settings
-from redis import asyncio as aioredis
-from contextlib import asynccontextmanager
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -12,12 +15,13 @@ async def lifespan(app: FastAPI):
     try:
         await app.state.redis.ping()
     except Exception as e:
-        raise RuntimeError(f"Failed to connect to Redis at {settings.redis_url}: {e}")
+        raise RuntimeError(f"Failed to connect to Redis at {settings.redis_url}: {e}") from e
     try:
         yield
     finally:
         if hasattr(app.state, "redis"):
             await app.state.redis.close()
+
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Privateer", lifespan=lifespan)
@@ -25,6 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(router)
     app.include_router(auth_router)
     return app
+
 
 app = create_app()
 

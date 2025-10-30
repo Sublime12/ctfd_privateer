@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-
 auth_router = APIRouter()
+
 
 def require_user(request: Request):
     uid = request.state.session.get("uid")
@@ -10,9 +10,11 @@ def require_user(request: Request):
         raise HTTPException(status_code=401, detail="Not authenticated")
     return uid
 
+
 class LoginFormRequest(BaseModel):
     username: str
     password: str | None = None
+
 
 @auth_router.post("/api/login")
 async def login(request: Request, form: LoginFormRequest):
