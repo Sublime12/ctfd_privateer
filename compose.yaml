@@ -69,7 +69,6 @@ services:
       - "traefik.docker.network=internal"
     networks:
       - internal
-      - web
 
   pgadmin:
     image: dpage/pgadmin4
@@ -128,7 +127,7 @@ services:
       - "traefik.docker.network=web"
     networks:
       - web
-      - internal
+     
 
 volumes:
   pgdata:
