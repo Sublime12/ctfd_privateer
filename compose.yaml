@@ -48,6 +48,8 @@ services:
       - "traefik.http.routers.dashboard.service=api@internal"
       - "traefik.http.routers.dashboard.tls=true"
 
+  redis:
+    image: redis:8.2.2
 
   db:
     image: postgres:18
