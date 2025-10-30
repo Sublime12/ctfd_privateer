@@ -13,12 +13,12 @@ commit-prefix-check:
     ALLOWED='feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert'
     REGEX="^(${ALLOWED})(\([A-Za-z0-9._/-]+\))?(!)?: .+"
     echo "Checking commit subjects in $BASE..$CI_COMMIT_SHA"
-    if git log --format='%s' "$BASE..$CI_COMMIT_SHA" | grep -Evq "$REGEX"; then
+    if git log --no-merges --format='%s' "$BASE..$CI_COMMIT_SHA" | grep -Evq "$REGEX"; then
       echo "Found commits without an allowed prefix."
       exit 1
     fi
     LONG=$(
-      git log --format='%h%x00%s' "$BASE..$CI_COMMIT_SHA" \
+      git log --no-merges --format='%h%x00%s' "$BASE..$CI_COMMIT_SHA" \
       | awk -F '\0' 'length($2) > 72 { print $1, $2 }'
     )
     if [ -n "$LONG" ]; then
