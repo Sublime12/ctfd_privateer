@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from challenges import challenge_service
-from challenges.challenge_datamodels import (
+from . import challenge_service
+from .challenge_datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
