@@ -7,12 +7,15 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTags, faXmark } from '@fortawesome/free-solid-svg-icons'
 library.add(faTags, faXmark)
 
+const { isOpen } = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits(['close'])
+
 
 </script>
 
 <template>
-    <div class="popup " @click="emit('close')" >
+    <transition name="popup">
+    <div v-if="isOpen" class="popup" @click.self="emit('close')">
         <div class="card" @click.stop>
             <div class="top-card flex justify-between items-center">
                 <h2 class="text-2xl font-barlow">Challenge 1</h2>
@@ -63,4 +66,6 @@ const emit = defineEmits(['close'])
             </div>
         </div>
     </div>
+    </transition>
 </template>
+

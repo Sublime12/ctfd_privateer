@@ -56,12 +56,55 @@
 }
 
 @layer components {
+
   .link-underline {
     @apply relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
            after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-[-4px]
            after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300
            hover:after:w-full;
   }
+ /* --- Popup: fondu de l’overlay + zoom léger de la carte --- */
+
+/* Overlay fade */
+.popup-enter-from,
+.popup-leave-to { opacity: 0; }
+
+.popup-enter-active,
+.popup-leave-active { transition: opacity .22s ease-out; }
+
+.popup-enter-to,
+.popup-leave-from { opacity: 1; }
+
+/* Card zoom */
+.popup-enter-from .card {
+  transform: scale(.97) translateY(6px);
+  opacity: 0;
+}
+.popup-enter-active .card,
+.popup-leave-active .card {
+  transition: transform .22s ease, opacity .22s ease;
+  will-change: transform, opacity;
+}
+.popup-enter-to .card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.popup-leave-from .card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.popup-leave-to .card {
+  transform: scale(.98) translateY(2px);
+  opacity: 0;
+}
+
+/* Respect des préférences d’animation */
+@media (prefers-reduced-motion: reduce) {
+  .popup-enter-active,
+  .popup-leave-active { transition: none; }
+  .popup-enter-active .card,
+  .popup-leave-active .card { transition: none; }
+}
 
   .element_navbar { @apply w-[180px] text-center; }
   .text-p { @apply font-poppins text-base; }
