@@ -63,7 +63,7 @@
            after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300
            hover:after:w-full;
   }
- /* --- Popup: fondu de l’overlay + zoom léger de la carte --- */
+ /* --- Popup: fondu de l’overlay + zoom leger de la carte --- */
 
 /* Overlay fade */
 .popup-enter-from,
@@ -98,7 +98,7 @@
   opacity: 0;
 }
 
-/* Respect des préférences d’animation */
+/* Respect des preferences d’animation */
 @media (prefers-reduced-motion: reduce) {
   .popup-enter-active,
   .popup-leave-active { transition: none; }
@@ -116,6 +116,10 @@
   .title-h1::before {
     content: "";
     @apply block w-10 h-1 bg-black;   
+  }
+
+  .title-h2{
+    @apply font-barlow text-[2.5rem] font-bold
   }
   .footer-btn{
     li{

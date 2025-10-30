@@ -18,7 +18,7 @@ const emit = defineEmits(['close'])
     <div v-if="isOpen" class="popup" @click.self="emit('close')">
         <div class="card" @click.stop>
             <div class="top-card flex justify-between items-center">
-                <h2 class="text-2xl font-barlow">Challenge 1</h2>
+                <h2 class="title-h2">Challenge 1</h2>
                 <div class="flex">
                     <button @click="emit('close')" class="cursor-pointer ml-auto shrink-0 p-2 text-gray-600 hover:text-blue-500 transition flex justify-center items-center w-auto h-auto">
                         <font-awesome-icon :icon="['fa','xmark']" class="text-2xl" />

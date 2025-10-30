@@ -44,6 +44,6 @@ const open = ref(false)
     <div>
     <button @click="open = true" class="btn-call-action">Ouvrir un challenge</button>
 
-<OneChallenge :isOpen="open" @close="open = false" />
+    <OneChallenge :isOpen="open" @close="open = false" />
   </div>
 </template>
