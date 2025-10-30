@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from challenges.challenge_routes import router
+from api.challenges.challenge_routes import router
 
 
 def create_app() -> FastAPI:
