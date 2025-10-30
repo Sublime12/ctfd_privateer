@@ -89,7 +89,7 @@
   
   }
   .card{
-    @apply bg-white rounded-lg p-8 shadow-lg w-[75vw];
+    @apply bg-white rounded-lg p-8 shadow-lg w-[75vw] overflow-hidden;
     section{
       @apply flex flex-col h-full;
     
@@ -98,7 +98,7 @@
       }
     }
     button{
-      @apply mt-auto self-center
+      @apply mt-auto w-full max-w-full;
       
     }
   }
@@ -115,19 +115,21 @@
   .bg-blue{
     background-color: var(--color-blue-100);
     }
-  .btn-call-action {
-     @apply inline-block font-barlow text-xl font-semibold text-white
-           bg-blue-light-100 w-120 cursor-pointer py-4 rounded-4xl
-           hover:bg-blue-100 active:bg-blue-dark-100
-           transition-all duration-300 ease-in-out;
-  }
+.btn-call-action {
+  @apply inline-flex items-center justify-center font-barlow text-xl font-semibold text-white
+         bg-blue-light-100 cursor-pointer py-4 rounded-4xl
+         hover:bg-blue-100 active:bg-blue-dark-100
+         transition-all duration-300 ease-in-out
+         disabled:opacity-60 disabled:cursor-not-allowed;
+}
 
-   .btn-modification {
-     @apply inline-block font-barlow text-xl font-semibold text-white
-           bg-gray-400 w-120 cursor-pointer py-4 rounded-4xl
-           hover:bg-blue-100 active:bg-blue-dark-100
-           transition-all duration-300 ease-in-out;
-  }
+.btn-modification {
+  @apply inline-flex items-center justify-center font-barlow text-xl font-semibold text-white
+         bg-gray-400 cursor-pointer py-4 rounded-4xl
+         hover:bg-blue-100 active:bg-blue-dark-100
+         transition-all duration-300 ease-in-out
+         disabled:opacity-60 disabled:cursor-not-allowed;
+}
 
 
 }
