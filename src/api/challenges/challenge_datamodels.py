@@ -68,12 +68,13 @@ class ChallengeUpdate(BaseModel):
         return cleaned_tags
 
 
-class Challenge(SQLModel, table = True):
+class Challenge(SQLModel, table=True):
     __tablename__ = "challenge"
-    id: int | None = Field(default = None, primary_key = True)
-    visible: bool = Field(default = True)
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(default='YOU SHOULD NAME ME')
+    visible: bool = Field(default=True)
     created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime | None = Field(default = None)
+    updated_at: datetime | None = Field(default=None)
 
     class Config:
         from_attributes = True
