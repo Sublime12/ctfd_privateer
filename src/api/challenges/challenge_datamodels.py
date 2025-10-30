@@ -1,6 +1,7 @@
 from datetime import datetime
+from sqlmodel import Field, SQLModel
+from pydantic import BaseModel, Field as PydField, field_validator
 
-from pydantic import BaseModel, Field, field_validator
 
 # Tag constraints
 TAG_MAX_LENGTH = 30
@@ -8,11 +9,11 @@ TAGS_MAX = 10
 
 
 class ChallengeCreate(BaseModel):
-    title: str = Field(..., min_length=1)
-    description: str | None = Field(None, max_length=2000)
-    tags: list[str] = Field(default_factory=list)
-    points: int = Field(0, ge=0, le=10000)
-    flag: str = Field(..., min_length=1, max_length=200)
+    title: str = PydField(..., min_length=1)
+    description: str | None = PydField(None, max_length=2000)
+    tags: list[str] = PydField(default_factory=list)
+    points: int = PydField(0, ge=0, le=10000)
+    flag: str = PydField(..., min_length=1, max_length=200)
 
     @field_validator("tags")
     def _validate_tags(cls, v: list[str]) -> list[str]:
@@ -37,10 +38,10 @@ class ChallengeCreate(BaseModel):
 
 class ChallengeUpdate(BaseModel):
     title: str | None = None
-    description: str | None = Field(None, max_length=2000)
+    description: str | None = PydField(None, max_length=2000)
     tags: list[str] | None = None
-    points: int | None = Field(None, ge=0, le=10000)
-    flag: str | None = Field(None, min_length=1, max_length=200)
+    points: int | None = PydField(None, ge=0, le=10000)
+    flag: str | None = PydField(None, min_length=1, max_length=200)
     visible: bool | None = None
 
     @field_validator("tags")
@@ -67,11 +68,12 @@ class ChallengeUpdate(BaseModel):
         return cleaned_tags
 
 
-class Challenge(ChallengeCreate):
-    id: int
-    visible: bool = True
-    created_at: datetime
-    updated_at: datetime | None = None
+class Challenge(SQLModel, table = True):
+    __tablename__ = "challenge"
+    id: int | None = Field(default = None, primary_key = True)
+    visible: bool = Field(default = True)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime | None = Field(default = None)
 
     class Config:
         from_attributes = True
