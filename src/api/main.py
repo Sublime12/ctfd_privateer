@@ -1,18 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from auth.session import RedisSessionMiddleware
 from auth.routes import auth_router
-from api.challenges.challenge_routes import router
+from challenges.challenge_routes import router
 from core.settings import settings
-import redis
+from redis import asyncio as aioredis
 from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.redis = redis.from_url(settings.redis_url, decode_responses=True)
+    app.state.redis = aioredis.from_url(settings.redis_url, decode_responses=True)
     try:
         await app.state.redis.ping()
     except Exception as e:
-        raise RuntimeError(f"Failed to connect to Redis at {settings.REDIS_URL}: {e}")
+        raise RuntimeError(f"Failed to connect to Redis at {settings.redis_url}: {e}")
     try:
         yield
     finally:
@@ -30,5 +30,7 @@ app = create_app()
 
 
 @app.get("/api")
-async def root():
-    return {"message": "Hello World"}
+async def root(request: Request):
+    session = getattr(request.state, "session", {}) or {}
+    username = session.get("username") or "World"
+    return {"message": f"Hello, {username}!"}

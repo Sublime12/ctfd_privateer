@@ -50,6 +50,18 @@ services:
 
   redis:
     image: redis:8.2.2
+    ports:
+      - 6379:6379
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - web
+      - internal
 
   db:
     image: postgres:18
@@ -97,6 +109,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
@@ -136,6 +150,7 @@ services:
 
 volumes:
   pgdata:
+  redisdata:
 
 networks:
   web:
