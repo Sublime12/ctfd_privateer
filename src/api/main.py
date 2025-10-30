@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from api.challenges.challenge_routes import router
+from challenges.challenge_routes import router
 
 
 def create_app() -> FastAPI:
@@ -13,6 +13,6 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-@app.get("/")
+@app.get("/api")
 async def root():
     return {"message": "Hello World"}
