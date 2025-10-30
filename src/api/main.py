@@ -1,13 +1,13 @@
 from fastapi import FastAPI
 
-from challenges.challenge_routes import router
+from .challenges.challenge_routes import router
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Privateer")
-    app.include_router(router)
+    new_app = FastAPI(title="Privateer")
+    new_app.include_router(router)
 
-    return app
+    return new_app
 
 
 app = create_app()
