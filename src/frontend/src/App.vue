@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import Navbar from '@/components/Navbar.vue'
-import OneChallege from './components/OneChallege.vue';
-
+import OneChallenge from './components/OneChallenge.vue'
 
 const links = [
   { label: 'Home', to: '/' },
@@ -9,6 +9,8 @@ const links = [
   { label: 'Scoreboard', to: '/scoreboard' },
   { label: 'Docs', to: 'https://example.com/docs', external: true },
 ]
+
+const open = ref(false)
 </script>
 
 <template>
@@ -39,5 +41,9 @@ const links = [
 
   </main>
 
-     <OneChallege />
+    <div>
+    <button @click="open = true" class="btn-call-action">Ouvrir un challenge</button>
+
+    <OneChallenge v-if="open" @close="open = false" />
+  </div>
 </template>
