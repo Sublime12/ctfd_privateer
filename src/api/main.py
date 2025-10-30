@@ -38,4 +38,4 @@ app = create_app()
 async def root(request: Request):
     session = getattr(request.state, "session", {}) or {}
     username = session.get("username") or "World"
-    return {"message": f"Hello, {username}!"}
+    return {"message": f"Hello {username}"}
