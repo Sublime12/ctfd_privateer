@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+
 @theme {
   --font-barlow: "Barlow", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
   --font-poppins: "Poppins", sans-serif;
@@ -25,43 +26,6 @@
 
   --color-blue-light-100: rgb(34 170 255 / 100%);
 }
-
-@layer base {
-  html { @apply font-barlow; }
-}
-
-@layer components {
-  .link-underline {
-    @apply relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
-           after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-[-4px]
-           after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300
-           hover:after:w-full;
-  }
-
-  .element_navbar { @apply w-[180px] text-center; }
-  .text-p { @apply font-poppins text-base; }
-
-  .title-h1 {
-    @apply relative font-barlow text-[2.5rem] font-bold flex items-center gap-4 uppercase;
-  }
-
-  .title-h1::before {
-    content: "";
-    @apply block w-10 h-1 bg-black;   
-  }
-  .footer_btn{
-    li{
-      button{
-            text-transform: uppercase;
-      }
-    }
-    @apply font-barlow font-thin;
-  }
-
-
-  
-}
-
 @layer utilities {
   .bg-bluedark {
     background-color: var(--color-blue-dark-100);
@@ -85,5 +49,134 @@
   .text-bluelight {
     color: var(--color-blue-light-100);
   }
+
+}
+@layer base {
+  html { @apply font-barlow; }
+}
+
+@layer components {
+
+  .link-underline {
+    @apply relative inline-block font-barlow text-[1.25rem] leading-none tracking-[0.025em]
+           after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-[-4px]
+           after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300
+           hover:after:w-full;
+  }
+ /* --- Popup: fondu de l’overlay + zoom leger de la carte --- */
+
+/* Overlay fade */
+.popup-enter-from,
+.popup-leave-to { opacity: 0; }
+
+.popup-enter-active,
+.popup-leave-active { transition: opacity .22s ease-out; }
+
+.popup-enter-to,
+.popup-leave-from { opacity: 1; }
+
+/* Card zoom */
+.popup-enter-from .card {
+  transform: scale(.97) translateY(6px);
+  opacity: 0;
+}
+.popup-enter-active .card,
+.popup-leave-active .card {
+  transition: transform .22s ease, opacity .22s ease;
+  will-change: transform, opacity;
+}
+.popup-enter-to .card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.popup-leave-from .card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.popup-leave-to .card {
+  transform: scale(.98) translateY(2px);
+  opacity: 0;
+}
+
+/* Respect des preferences d’animation */
+@media (prefers-reduced-motion: reduce) {
+  .popup-enter-active,
+  .popup-leave-active { transition: none; }
+  .popup-enter-active .card,
+  .popup-leave-active .card { transition: none; }
+}
+
+  .element_navbar { @apply w-[180px] text-center; }
+  .text-p { @apply font-poppins text-base; }
+
+  .title-h1 {
+    @apply relative font-barlow text-[2.5rem] font-bold flex items-center gap-4 uppercase;
+  }
+
+  .title-h1::before {
+    content: "";
+    @apply block w-10 h-1 bg-black;   
+  }
+
+  .title-h2{
+    @apply font-barlow text-[2.5rem] font-bold
+  }
+  .footer-btn{
+    li{
+      button{
+            text-transform: uppercase;
+      }
+    }
+    @apply font-barlow font-thin;
+  }
+
+  .popup{
+    @apply fixed inset-0 z-50 flex justify-center items-center bg-gray-300 backdrop-blur-[5px];
+
+  
+  }
+  .card{
+    @apply bg-white rounded-lg p-8 shadow-lg w-[75vw] overflow-hidden;
+    section{
+      @apply flex flex-col h-full;
+    
+      img{
+        @apply w-full aspect-video object-cover rounded-md h-[60%]
+      }
+    }
+    button{
+      @apply mt-auto w-full max-w-full;
+      
+    }
+  }
+}
+
+@layer utilities {
+  .bg-bluedark {
+    background-color: var(--color-blue-dark-100);
+  }
+  .text-bluedark {
+    color: var(--color-blue-dark-100);
+  }
+
+  .bg-blue{
+    background-color: var(--color-blue-100);
+    }
+.btn-call-action {
+  @apply inline-flex items-center justify-center font-barlow text-xl font-semibold text-white
+         bg-blue-light-100 cursor-pointer py-4 rounded-4xl
+         hover:bg-blue-100 active:bg-blue-dark-100
+         transition-all duration-300 ease-in-out
+         disabled:opacity-60 disabled:cursor-not-allowed;
+}
+
+.btn-modification {
+  @apply inline-flex items-center justify-center font-barlow text-xl font-semibold text-white
+         bg-gray-400 cursor-pointer py-4 rounded-4xl
+         hover:bg-blue-100 active:bg-blue-dark-100
+         transition-all duration-300 ease-in-out
+         disabled:opacity-60 disabled:cursor-not-allowed;
+}
+
 
 }

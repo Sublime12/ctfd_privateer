@@ -1,20 +1,18 @@
 from fastapi import FastAPI
 
-from api.challenges.challenge_routes import router as challenges_router
-from api.scoreboard.scoreboard_routes import router as scoreboard_router
+from challenges.challenge_routes import router
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Privateer")
-    app.include_router(challenges_router)
-    app.include_router(scoreboard_router)
+    new_app = FastAPI(title="Privateer")
+    new_app.include_router(router)
 
-    return app
+    return new_app
 
 
 app = create_app()
 
 
-@app.get("/")
+@app.get("/api")
 async def root():
     return {"message": "Hello World"}

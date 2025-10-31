@@ -6,7 +6,7 @@ from api.scoreboard.scoreboard_datamodels import (
 )
 from fastapi import APIRouter, HTTPException, status
 
-router = APIRouter(prefix="/scoreboard")
+router = APIRouter(prefix="/scoreboards")
 
 
 @router.get("/", response_model=list[ScoreboardEntry])
