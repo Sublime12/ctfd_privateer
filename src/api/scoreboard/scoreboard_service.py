@@ -114,12 +114,7 @@ def update_entry(eid: int, payload: ScoreboardEntryUpdate) -> ScoreboardEntry | 
     entry = existing
 
     if payload.add_solve is not None:
-        add_obj = (
-            payload.add_solve
-            if hasattr(payload.add_solve, "challenge_id")
-            else SolveRecord(**payload.add_solve)
-        )
-        entry = _add_solve_to_entry(entry, add_obj)
+        entry = _add_solve_to_entry(entry, payload.add_solve)
 
     if payload.remove_solve_challenge_id is not None:
         entry = _remove_solve_from_entry(entry, payload.remove_solve_challenge_id)
