@@ -1,20 +1,25 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field as PydField, field_validator
+from pydantic import BaseModel, field_validator
+from pydantic import Field as PydField
+
 # Tag constraints
 TAG_MAX_LENGTH = 30
 TAGS_MAX = 10
 
+
 class Challenge(BaseModel):
-    id: int = PydField(...),
-    name: str = PydField("", max_length=100),
-    description: str | None = PydField(None, max_length=2000),
-    created_at: datetime = PydField(...),
+    id: int = (PydField(...),)
+    name: str = (PydField("", max_length=100),)
+    description: str | None = (PydField(None, max_length=2000),)
+    created_at: datetime = (PydField(...),)
     updatedat: datetime | None = PydField(None)
+    tags: list[str] = PydField(default_factory=list)
+    flag: str = PydField(..., min_length=1, max_length=200)
 
 
 class ChallengeCreate(BaseModel):
-    title: str = PydField(..., min_length=1)
+    name: str = PydField(..., min_length=1)
     description: str | None = PydField(None, max_length=2000)
     tags: list[str] = PydField(default_factory=list)
     points: int = PydField(0, ge=0, le=10000)
@@ -42,7 +47,7 @@ class ChallengeCreate(BaseModel):
 
 
 class ChallengeUpdate(BaseModel):
-    title: str | None = None
+    name: str | None = None
     description: str | None = PydField(None, max_length=2000)
     tags: list[str] | None = None
     points: int | None = PydField(None, ge=0, le=10000)

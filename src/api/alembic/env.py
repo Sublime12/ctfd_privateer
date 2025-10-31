@@ -1,12 +1,10 @@
 import os
 from logging.config import fileConfig
 
-from sqlalchemy import create_engine 
-from sqlalchemy import pool
+from sqlalchemy import create_engine
 
 from alembic import context
-
-from challenges.challenge_datamodels import Base 
+from models.challenges_sql import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -23,18 +21,19 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
 
+
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
 def get_url() -> str:
-    user = os.environ['POSTGRES_USER']
-    pw = os.environ['POSTGRES_PASSWORD']
-    db = os.environ['POSTGRES_DB']
-    base_url = os.environ['POSTGRES_URL']
-    base_url = base_url.replace('${POSTGRES_USER}', user)
-    base_url = base_url.replace('${POSTGRES_PASSWORD}', pw)
-    base_url = base_url.replace('${POSTGRES_DB}', db)
+    user = os.environ["POSTGRES_USER"]
+    pw = os.environ["POSTGRES_PASSWORD"]
+    db = os.environ["POSTGRES_DB"]
+    base_url = os.environ["POSTGRES_URL"]
+    base_url = base_url.replace("${POSTGRES_USER}", user)
+    base_url = base_url.replace("${POSTGRES_PASSWORD}", pw)
+    base_url = base_url.replace("${POSTGRES_DB}", db)
     print(base_url)
     return base_url
 
@@ -72,9 +71,7 @@ def run_migrations_online() -> None:
     connectable = create_engine(get_url())
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()

@@ -37,7 +37,7 @@ lint:
 
 test: test-api
 test-api:
-	$(COMPOSE) run --rm api pytest -v
+	$(COMPOSE) --env-file .env run --rm api pytest -v
 api-generate-migration:
 	docker exec --env-file .env -it api alembic revision --autogenerate -m "$(REV_NAME)"
 api-migrate:
