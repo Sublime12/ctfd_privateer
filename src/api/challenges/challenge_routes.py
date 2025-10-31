@@ -1,13 +1,24 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from challenges import challenge_service
-from challenges.challenge_datamodels import (
+from challenges.challenge_schemas import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
 )
+from database import SessionLocal
+from sqlalchemy.orm import  Session
 
-router = APIRouter(prefix="/challenges")
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+router = APIRouter(prefix="/api/challenges")
 
 
 # Temporary while we don't have real auth
@@ -16,26 +27,30 @@ def is_admin(x_admin: str | None = Header(None)) -> bool:
     return str(x_admin).lower() == "true"
 
 
-@router.get("/", response_model=list[Challenge])
-def list_challenges(include_hidden: bool = False, admin: bool = Depends(is_admin)):
+@router.get("", response_model=list[Challenge])
+def list_challenges(db: Session = Depends(get_db), include_hidden: bool = False, admin: bool = Depends(is_admin)):
     if include_hidden and not admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins may include hidden challenges",
         )
-    return challenge_service.list_challenges(include_hidden=include_hidden or admin)
 
+    statement = select(Challenge)
+    if include_hidden:
+        statement = statement.where(Challenge.visible)
+    chals = db.execute(statement).scalars().all()
+    return chals
 
-@router.post("/", response_model=Challenge, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=Challenge, status_code=status.HTTP_201_CREATED)
 def create_challenge(payload: ChallengeCreate, admin: bool = Depends(is_admin)):
     if not admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    return challenge_service.create_challenge(payload)
+    return  None
 
 
 @router.get("/{cid}", response_model=Challenge)
-def get_challenge(cid: int, admin: bool = Depends(is_admin)):
-    c = challenge_service.get_challenge(cid)
+def get_challenge(cid: int, db: Session = Depends(get_db), admin: bool = Depends(is_admin)):
+    c = db.execute(select(Challenge).where(Challenge.id == cid)).scalars().first()
     if not c:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     if not c.visible and not admin:
@@ -47,7 +62,7 @@ def get_challenge(cid: int, admin: bool = Depends(is_admin)):
 def update_challenge(cid: int, payload: ChallengeUpdate, admin: bool = Depends(is_admin)):
     if not admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    updated = challenge_service.update_challenge(cid, payload)
+    updated = True 
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     return updated
@@ -57,7 +72,7 @@ def update_challenge(cid: int, payload: ChallengeUpdate, admin: bool = Depends(i
 def delete_challenge(cid: int, admin: bool = Depends(is_admin)):
     if not admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    ok = challenge_service.delete_challenge(cid)
+    ok = True 
     if not ok:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
@@ -66,7 +81,7 @@ def delete_challenge(cid: int, admin: bool = Depends(is_admin)):
 def set_visibility(cid: int, visible: bool, admin: bool = Depends(is_admin)):
     if not admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    updated = challenge_service.update_challenge(cid, ChallengeUpdate(visible=visible))
+    updated =  True
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     return updated

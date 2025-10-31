@@ -7,45 +7,29 @@ from challenges.challenge_routes import router
 from challenges.challenge_datamodels import Challenge
 
 from sqlmodel import SQLModel, Session, create_engine, select
+from database import SessionLocal
+from sqlalchemy.orm import  Session
 
 
-engine = create_engine(os.environ["POSTGRES_URL"])
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
-def get_session():
-    with Session(engine) as session:
-        yield session
-
-
-SessionDep = Annotated[Session, Depends(get_session)]
-
-
-def migrate_db():
-    SQLModel.metadata.create_all(engine)
-
-def seed_db(session: SessionDep):
+def seed_db(db: Session = Depends(get_db)):
     statement = select(Challenge).where(Challenge.name == 'Its Alive!')
-    result = session.exec(statement)
+    result = db.execute(statement)
     if len(result) == 0:
         chal = Challenge(name='Its Alive!')
-        session.add(chal)
-        session.commit()
-        session.refresh(chal)
+        db.add(chal)
+        db.commit()
+        db.refresh(chal)
 
 
 def create_app() -> FastAPI:
-    try:
-        migrate_db()
-    except Exception as e:
-        print(f"Metadata creation failed: {e}")
-
-    with engine.connect()as connection:
-        try:
-            result = connection.exec_driver_sql("SELECT 1")
-            print(result.fetchall())
-        except Exception as e:
-            print(f"DB connectivity check failed: {e}")
-    
     new_app = FastAPI(title="Privateer")
     new_app.include_router(router)
     return new_app
@@ -54,14 +38,9 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-@app.on_event("startup")
-def on_startup():
-    migrate_db()
-
-
 @app.get("/api")
-async def root(session: SessionDep):
-    #This is just to test connectivity
+async def root(db: Session = Depends(get_db)):
+    # This is just to test connectivity
     statement = select(Challenge).where(Challenge.name == 'Its Alive!')
-    result = session.exec(statement)
-    return {"message": result[0]}
+    result = db.execute(statement).scalars().all()
+    return {"message": result}
