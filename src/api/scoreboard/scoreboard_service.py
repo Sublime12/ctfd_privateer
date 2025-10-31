@@ -22,6 +22,51 @@ def _compute_score_and_last_solve(
     return total, last
 
 
+def find_entry_by_user(user_id: int) -> ScoreboardEntry | None:
+    for e in _store.values():
+        if e.user_id == user_id:
+            return e
+    return None
+
+
+def _add_solve_to_entry(entry: ScoreboardEntry, solve: SolveRecord) -> ScoreboardEntry:
+    if any(s.challenge_id == solve.challenge_id for s in entry.solves):
+        raise ValueError("duplicate challenge_id in solves")
+    solves = [*entry.solves, solve]
+    score, last = _compute_score_and_last_solve(entry.initial_score, solves)
+    updated = ScoreboardEntry(
+        id=entry.id,
+        user_id=entry.user_id,
+        username=entry.username,
+        initial_score=entry.initial_score,
+        solves=solves,
+        score=score,
+        last_solve_at=last,
+        created_at=entry.created_at,
+        updated_at=datetime.now(UTC),
+    )
+    _store[entry.id] = updated
+    return updated
+
+
+def _remove_solve_from_entry(entry: ScoreboardEntry, challenge_id: int) -> ScoreboardEntry:
+    solves = [s for s in entry.solves if s.challenge_id != challenge_id]
+    score, last = _compute_score_and_last_solve(entry.initial_score, solves)
+    updated = ScoreboardEntry(
+        id=entry.id,
+        user_id=entry.user_id,
+        username=entry.username,
+        initial_score=entry.initial_score,
+        solves=solves,
+        score=score,
+        last_solve_at=last,
+        created_at=entry.created_at,
+        updated_at=datetime.now(UTC),
+    )
+    _store[entry.id] = updated
+    return updated
+
+
 def list_entries(top: int | None = None) -> list[ScoreboardEntry]:
     items = list(_store.values())
 
@@ -66,45 +111,35 @@ def update_entry(eid: int, payload: ScoreboardEntryUpdate) -> ScoreboardEntry | 
     existing = _store.get(eid)
     if not existing:
         return None
-
-    solves: list[SolveRecord] = list(existing.solves)
-
-    username = payload.username if payload.username is not None else existing.username
+    entry = existing
 
     if payload.add_solve is not None:
-        add_id = (
-            payload.add_solve.challenge_id
-            if hasattr(payload.add_solve, "challenge_id")
-            else payload.add_solve.get("challenge_id")
-        )
-        if any(s.challenge_id == add_id for s in solves):
-            raise ValueError("duplicate challenge_id in solves")
         add_obj = (
             payload.add_solve
             if hasattr(payload.add_solve, "challenge_id")
             else SolveRecord(**payload.add_solve)
         )
-        solves.append(add_obj)
+        entry = _add_solve_to_entry(entry, add_obj)
 
     if payload.remove_solve_challenge_id is not None:
-        solves = [s for s in solves if s.challenge_id != payload.remove_solve_challenge_id]
+        entry = _remove_solve_from_entry(entry, payload.remove_solve_challenge_id)
 
-    score, last = _compute_score_and_last_solve(existing.initial_score, solves)
+    if payload.username is not None and payload.username != entry.username:
+        updated = ScoreboardEntry(
+            id=entry.id,
+            user_id=entry.user_id,
+            username=payload.username,
+            initial_score=entry.initial_score,
+            solves=entry.solves,
+            score=entry.score,
+            last_solve_at=entry.last_solve_at,
+            created_at=entry.created_at,
+            updated_at=datetime.now(UTC),
+        )
+        _store[entry.id] = updated
+        entry = updated
 
-    updated = ScoreboardEntry(
-        id=existing.id,
-        user_id=existing.user_id,
-        username=username,
-        initial_score=existing.initial_score,
-        solves=solves,
-        score=score,
-        last_solve_at=last,
-        created_at=existing.created_at,
-        updated_at=datetime.now(UTC),
-    )
-
-    _store[eid] = updated
-    return updated
+    return entry
 
 
 def delete_entry(eid: int) -> bool:
