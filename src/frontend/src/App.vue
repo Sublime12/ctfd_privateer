@@ -40,21 +40,10 @@ const open = ref(false)
 
 
   </main>
-<<<<<<< Updated upstream
-=======
-<<<<<<< Updated upstream
-</template>
-=======
->>>>>>> Stashed changes
 
     <div>
     <button @click="open = true" class="btn-call-action">Ouvrir un challenge</button>
 
     <OneChallenge :isOpen="open" @close="open = false" />
   </div>
-<<<<<<< Updated upstream
 </template>
-=======
-</template>
->>>>>>> Stashed changes
->>>>>>> Stashed changes
