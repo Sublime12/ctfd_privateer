@@ -1,3 +1,4 @@
-fastapi[standard]
+fastapi[all]
 pytest
 ruff==0.6.9
+redis
