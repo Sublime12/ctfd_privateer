@@ -2,16 +2,13 @@ import os
 from logging.config import fileConfig
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase
+import auth.models.user
+import challenge.models.challenge
+from core.db import Base
+import sys
+import pathlib
 
 from alembic import context
-
-
-class Base(DeclarativeBase):
-    """Base model class for alembic"""
-
-    pass
-
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -41,7 +38,6 @@ def get_url() -> str:
     base_url = base_url.replace("${POSTGRES_USER}", user)
     base_url = base_url.replace("${POSTGRES_PASSWORD}", pw)
     base_url = base_url.replace("${POSTGRES_DB}", db)
-    print(base_url)
     return base_url
 
 

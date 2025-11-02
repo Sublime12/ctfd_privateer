@@ -7,11 +7,11 @@ from redis import asyncio as aioredis
 from sqlalchemy import create_engine
 from sqlmodel import SQLModel
 
-from auth.routes import auth_router
+import auth
+import challenge
+import scoreboard
 from auth.session import RedisSessionMiddleware
-from challenges.challenge_routes import router as challenges_router
 from core.settings import settings
-from scoreboard.scoreboard_routes import router as scoreboard_router
 
 DB_URL = (
     getattr(settings, "postgres_url", None)
@@ -55,9 +55,9 @@ def create_app() -> FastAPI:
 
     app.add_middleware(RedisSessionMiddleware)
 
-    app.include_router(auth_router)
-    app.include_router(challenges_router)
-    app.include_router(scoreboard_router)
+    app.include_router(auth.router)
+    app.include_router(challenge.router)
+    app.include_router(scoreboard.router)
 
     return app
 

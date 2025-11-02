@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-auth_router = APIRouter()
+router = APIRouter(prefix="/api")
 
 
 def require_user(request: Request):
@@ -16,7 +16,7 @@ class LoginFormRequest(BaseModel):
     password: str | None = None
 
 
-@auth_router.post("/api/login")
+@router.post("/login")
 async def login(request: Request, form: LoginFormRequest):
     if form.username != "admin" or form.password != "password":
         raise HTTPException(status_code=401, detail="Invalid authentication")
