@@ -7,7 +7,7 @@ from scoreboard.scoreboard_datamodels import (
     ScoreboardEntryUpdate,
 )
 
-router = APIRouter(prefix="/scoreboards")
+router = APIRouter(prefix="/api/scoreboards")
 
 
 @router.get("/", response_model=list[ScoreboardEntry])

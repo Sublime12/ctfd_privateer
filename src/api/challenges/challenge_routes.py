@@ -7,7 +7,7 @@ from challenges.challenge_datamodels import (
     ChallengeUpdate,
 )
 
-router = APIRouter(prefix="/challenges")
+router = APIRouter(prefix="/api/challenges")
 
 
 # Temporary while we don't have real auth
