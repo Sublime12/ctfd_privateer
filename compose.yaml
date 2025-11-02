@@ -129,15 +129,16 @@ services:
     build:
       context: ./src/frontend
       dockerfile: Dockerfile
+      target: ${FRONTEND_TARGET:-dev}
       args:
-        VITE_API_URL: http://host.docker.internal:${API_PORT:-8000}
+        VITE_API_URL: ${VITE_API_URL:-https://privateer.localhost/api}
     depends_on:
       api:
         condition: service_started
-    ports:
-      - "${FRONTEND_PORT:-3000}:80"
     environment:
+<<<<<<< Updated upstream
       - VITE_API_URL=http://host.docker.internal:${API_PORT:-8000}
+<<<<<<< Updated upstream
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=Host(`privateer.localhost`)"
@@ -147,6 +148,27 @@ services:
     networks:
       - web
       - internal
+=======
+=======
+      VITE_API_URL: ${VITE_API_URL:-https://privateer.localhost/api}
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./src/frontend:/app
+      - /app/node_modules
+    ports:
+      - "${FRONTEND_PORT:-5173}:${FRONTEND_INTERNAL_PORT:-5173}"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.frontend.rule=Host(`privateer.localhost`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls=true"
+      - "traefik.http.services.frontend.loadbalancer.server.port=${FRONTEND_INTERNAL_PORT:-5173}"
+    networks:
+      - web
+      - internal
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
 
 volumes:
   pgdata:
