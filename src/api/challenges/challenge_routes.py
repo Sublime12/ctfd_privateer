@@ -4,11 +4,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from api.challenges import challenge_datamodels
-from dependencies import get_db
-from api.challenges import (
+from challenges import challenge_datamodels
+from challenges import (
     challenge_models,
 )
+from dependencies import get_db
 
 router = APIRouter(
     tags=["challenges"],
@@ -44,7 +44,9 @@ def list_challenges(
     return chals
 
 
-@router.post("/", response_model=challenge_datamodels.Challenge, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/", response_model=challenge_datamodels.Challenge, status_code=status.HTTP_201_CREATED
+)
 def create_challenge(
     db: DBSession, payload: challenge_datamodels.ChallengeCreate, admin: bool = Depends(is_admin)
 ) -> challenge_models.Challenge | None:
