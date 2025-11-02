@@ -1,5 +1,5 @@
-from api.scoreboard import scoreboard_service
-from api.scoreboard.scoreboard_datamodels import (
+from scoreboard import scoreboard_service
+from scoreboard.scoreboard_datamodels import (
     ScoreboardEntry,
     ScoreboardEntryCreate,
     ScoreboardEntryUpdate,

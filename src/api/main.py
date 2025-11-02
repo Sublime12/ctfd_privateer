@@ -30,9 +30,9 @@ def create_app() -> FastAPI:
     app.add_middleware(RedisSessionMiddleware)
     app.include_router(router)
     app.include_router(auth_router)
-
     app.include_router(challenges_router)
     app.include_router(scoreboard_router)
+
     return app
 
 
