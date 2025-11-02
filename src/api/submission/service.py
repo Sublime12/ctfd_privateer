@@ -1,10 +1,11 @@
 from datetime import UTC, datetime
 
-from . import service
 from scoreboard.datamodels import (
     ScoreboardEntry,
     SolveRecord,
 )
+
+from . import service
 
 
 def record_solve(

@@ -1,14 +1,10 @@
 import os
 from logging.config import fileConfig
 
-from sqlalchemy import create_engine
-import auth.models.user
-import challenge.models.challenge
-from core.db import Base
-import sys
-import pathlib
-
 from alembic import context
+from sqlalchemy import create_engine
+
+from core.db import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
