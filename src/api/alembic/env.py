@@ -4,7 +4,7 @@ from logging.config import fileConfig
 from sqlalchemy import create_engine
 
 from alembic import context
-from models.challenges_sql import Base
+from challenges.challenge_models import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
