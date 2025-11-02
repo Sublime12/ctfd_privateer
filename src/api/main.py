@@ -4,11 +4,11 @@ from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
 
 from auth.routes import auth_router
-from challenges.challenge_routes import router as challenges_router
-from scoreboard.scoreboard_routes import router as scoreboard_router
 from auth.session import RedisSessionMiddleware
 from challenges.challenge_routes import router
+from challenges.challenge_routes import router as challenges_router
 from core.settings import settings
+from scoreboard.scoreboard_routes import router as scoreboard_router
 
 
 @asynccontextmanager
