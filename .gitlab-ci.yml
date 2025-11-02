@@ -45,6 +45,8 @@ frontend-job:
 api-job:
   stage: test
   image: python:3.12-slim
+  variables:
+    PYTHONPATH: "$CI_PROJECT_DIR/src/api"
   rules:
   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   - when: never
