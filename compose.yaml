@@ -136,20 +136,6 @@ services:
       api:
         condition: service_started
     environment:
-<<<<<<< Updated upstream
-      - VITE_API_URL=http://host.docker.internal:${API_PORT:-8000}
-<<<<<<< Updated upstream
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`privateer.localhost`)"
-      - "traefik.http.routers.frontend.entrypoints=websecure"
-      - "traefik.http.routers.frontend.tls=true"
-      - "traefik.docker.network=web"
-    networks:
-      - web
-      - internal
-=======
-=======
       VITE_API_URL: ${VITE_API_URL:-https://privateer.localhost/api}
       CHOKIDAR_USEPOLLING: "true"
     volumes:
@@ -167,8 +153,6 @@ services:
     networks:
       - web
       - internal
->>>>>>> Stashed changes
->>>>>>> Stashed changes
 
 volumes:
   pgdata:
