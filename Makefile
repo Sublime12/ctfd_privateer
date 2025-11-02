@@ -23,6 +23,9 @@ logs:
 ps:
 	$(COMPOSE) ps
 
+db:
+	$(COMPOSE) exec -it db psql -h localhost -U privateer -p 5432
+
 rebuild:
 	$(COMPOSE) build --no-cache
 
