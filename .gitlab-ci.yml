@@ -47,6 +47,7 @@ api-job:
   image: python:3.12-slim
   variables:
     POSTGRES_URL: postgresql+psycopg2://foo:bar@db:5432/privateer?sslmode=disable
+    PYTHONPATH: "$CI_PROJECT_DIR/src/api"
   rules:
   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   - when: never

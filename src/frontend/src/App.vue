@@ -6,7 +6,7 @@ import OneChallenge from './components/OneChallenge.vue'
 const links = [
   { label: 'Home', to: '/' },
   { label: 'Challenges', to: '/challenges' },
-  { label: 'Scoreboard', to: '/scoreboard' },
+  { label: 'Scoreboards', to: '/scoreboards' },
   { label: 'Docs', to: 'https://example.com/docs', external: true },
 ]
 
