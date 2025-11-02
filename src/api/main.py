@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI
 
-from dependencies import get_db
 from api.challenges import challenge_routes
+from dependencies import get_db
 
 
 def create_app() -> FastAPI:

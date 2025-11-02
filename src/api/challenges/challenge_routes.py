@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from challenges import challenge_datamodels
 from challenges import (
+    challenge_datamodels,
     challenge_models,
 )
 from dependencies import get_db
