@@ -1,4 +1,8 @@
 fastapi[all]
+sqlalchemy
 pytest
 ruff==0.6.9
+psycopg2-binary
+sqlmodel
+alembic
 redis

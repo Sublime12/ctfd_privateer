@@ -1,5 +1,6 @@
 services:
   traefik:
+    container_name: proxy
     image: traefik:v3.4
     ports:
       - "80:80"
@@ -64,6 +65,7 @@ services:
       - internal
 
   db:
+    container_name: db
     image: postgres:18
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-privateer}
@@ -83,9 +85,9 @@ services:
       - "traefik.docker.network=internal"
     networks:
       - internal
-      - web
 
   pgadmin:
+    container_name: pgadmin
     image: dpage/pgadmin4
     env_file: .env
     labels:
@@ -99,9 +101,12 @@ services:
       - internal
 
   api:
+    container_name: api
     build:
       context: .
       dockerfile: src/api/Dockerfile
+      args:
+        - DOCKER_USER
     env_file: .env
     environment:
       - PYTHONPATH=/app
@@ -126,6 +131,7 @@ services:
       - internal
 
   frontend:
+    container_name: frontend
     build:
       context: ./src/frontend
       dockerfile: Dockerfile
@@ -152,7 +158,6 @@ services:
       - "traefik.http.services.frontend.loadbalancer.server.port=${FRONTEND_INTERNAL_PORT:-5173}"
     networks:
       - web
-      - internal
 
 volumes:
   pgdata:
