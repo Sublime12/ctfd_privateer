@@ -4,6 +4,8 @@ from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
 
 from auth.routes import auth_router
+from challenges.challenge_routes import router as challenges_router
+from scoreboard.scoreboard_routes import router as scoreboard_router
 from auth.session import RedisSessionMiddleware
 from challenges.challenge_routes import router
 from core.settings import settings
@@ -28,6 +30,9 @@ def create_app() -> FastAPI:
     app.add_middleware(RedisSessionMiddleware)
     app.include_router(router)
     app.include_router(auth_router)
+
+    app.include_router(challenges_router)
+    app.include_router(scoreboard_router)
     return app
 
 
