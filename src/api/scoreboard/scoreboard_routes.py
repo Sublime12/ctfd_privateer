@@ -1,10 +1,11 @@
+from fastapi import APIRouter, HTTPException, status
+
 from scoreboard import scoreboard_service
 from scoreboard.scoreboard_datamodels import (
     ScoreboardEntry,
     ScoreboardEntryCreate,
     ScoreboardEntryUpdate,
 )
-from fastapi import APIRouter, HTTPException, status
 
 router = APIRouter(prefix="/scoreboards")
 
