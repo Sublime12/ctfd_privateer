@@ -1,5 +1,5 @@
 import App from "@/App.vue";
-import ListChallenge from "@/components/challenges/components/ListChallenge.vue";
+import ListChallenge from "@/components/challenges/ListChallenge.vue";
 import { assertNever } from "@/utils";
 import { createRouter, createWebHashHistory } from "vue-router";
 

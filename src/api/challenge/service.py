@@ -7,7 +7,63 @@ from .datamodels import (
     ChallengeUpdate,
 )
 
-_store: dict[int, Challenge] = {}
+_store: dict[int, Challenge] = {
+    1: Challenge(
+        title='challenge 1',
+        description='First challenge',
+        tags=['easy', 'intro'],
+        points=100,
+        flag='flag{challenge1}',
+        id=1,
+        visible=True,
+        created_at=datetime.now(UTC),
+        updated_at=None
+    ),
+    2: Challenge(
+        title='challenge 2',
+        description='Second challenge',
+        tags=['medium'],
+        points=200,
+        flag='flag{challenge2}',
+        id=2,
+        visible=False,
+        created_at=datetime.now(UTC),
+        updated_at=None
+    ),
+    3: Challenge(
+        title='challenge 3',
+        description='Third challenge',
+        tags=['hard'],
+        points=300,
+        flag='flag{challenge3}',
+        id=3,
+        visible=True,
+        created_at=datetime.now(UTC),
+        updated_at=None
+    ),
+    4: Challenge(
+        title='challenge 4',
+        description='Fourth challenge',
+        tags=['easy', 'fun'],
+        points=150,
+        flag='flag{challenge4}',
+        id=4,
+        visible=True,
+        created_at=datetime.now(UTC),
+        updated_at=None
+    ),
+    5: Challenge(
+        title='challenge 5',
+        description='Fifth challenge',
+        tags=['medium', 'puzzle'],
+        points=250,
+        flag='flag{challenge5}',
+        id=5,
+        visible=False,
+        created_at=datetime.now(UTC),
+        updated_at=None
+    ),
+}
 _id_counter = itertools.count(1)
 
 
