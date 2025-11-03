@@ -32,8 +32,8 @@ _store: dict[int, Challenge] = {
     ),
     3: Challenge(
         title="challenge 3",
-        description="Third challenge",
-        tags=["hard"],
+        description="Duis magna ligula, posuere a suscipit vel, volutpat quis elit. Cras vel mi luctus, mollis orci ac, sagittis diam. Vivamus facilisis metus ac elementum egestas. Quisque sit amet sapien iaculis, lobortis urna in, porta tellus. Sed pulvinar mauris ac tempus lacinia. Praesent cursus tempus elit ac congue. Ut fermentum mauris sit amet risus vulputate, ac egestas urna vestibulum. In hac habitasse platea dictumst. Aliquam erat volutpat. Sed a blandit neque, in finibus ante.",
+        tags=["hard", "easy", "small"],
         points=300,
         flag="flag{challenge3}",
         id=3,

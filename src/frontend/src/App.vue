@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { getPath, ROUTENAME } from '@/router'
+import GlobalDialog from '@/components/dialogs/GlobalDialog.vue';
 
-const open = ref(false)
 </script>
 
 <template>
-  <RouterView />
-  
+  <div id="app">
+    <GlobalDialog />
+    <RouterView />
+  </div>
 </template>
