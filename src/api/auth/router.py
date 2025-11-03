@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api")
@@ -24,4 +24,4 @@ async def login(request: Request, form: LoginFormRequest):
     request.state.session["username"] = form.username
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
-    return {"ok": True}
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
