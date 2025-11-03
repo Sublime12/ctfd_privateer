@@ -1,10 +1,11 @@
-import os
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import create_engine
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from core.db import Base
+from core.settings import settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -22,19 +23,8 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
-# other values from the config, defined by the needs of env.py,
-# can be acquired:
-# my_important_option = config.get_main_option("my_important_option")
-# ... etc.
 def get_url() -> str:
-    user = os.environ["POSTGRES_USER"]
-    pw = os.environ["POSTGRES_PASSWORD"]
-    db = os.environ["POSTGRES_DB"]
-    base_url = os.environ["POSTGRES_URL"]
-    base_url = base_url.replace("${POSTGRES_USER}", user)
-    base_url = base_url.replace("${POSTGRES_PASSWORD}", pw)
-    base_url = base_url.replace("${POSTGRES_DB}", db)
-    return base_url
+    return settings.postgres_url
 
 
 def run_migrations_offline() -> None:
@@ -60,23 +50,30 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
+def do_run_migrations(connection):
+    # standard Alembic config, but inside a function we can call from run_sync
+    context.configure(connection=connection, target_metadata=target_metadata)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_migrations_online() -> None:
     """Run migrations in 'online' mode.
 
     In this scenario we need to create an Engine
     and associate a connection with the context.
 
     """
-    connectable = create_engine(get_url())
-
-    with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
-
-        with context.begin_transaction():
-            context.run_migrations()
+    connectable: AsyncEngine = create_async_engine(get_url())
+    async with connectable.connect() as connection:
+        await connection.execute(text("select 1"))
+        await connection.run_sync(do_run_migrations)
+    await connectable.dispose()
 
 
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    run_migrations_online()
+    import asyncio
+
+    asyncio.run(run_migrations_online())
