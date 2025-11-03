@@ -57,7 +57,7 @@ api-job:
     POSTGRES_DB: privateer
     POSTGRES_USER: foo
     POSTGRES_PASSWORD: bar
-    DATABASE_URL: postgresql+asyncpg://foo:bar@db:5432/privateer
+    POSTGRES_URL: postgresql+asyncpg://foo:bar@db:5432/privateer
     REDIS_URL: redis://redis:6379/0
     PYTHONPATH: "$CI_PROJECT_DIR/src/api"
 

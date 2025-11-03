@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
 
     async with engine.connect() as conn:
-        conn.execute("select 1")
+        await conn.execute("select 1")
 
     try:
         yield
