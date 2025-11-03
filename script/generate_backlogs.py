@@ -1,19 +1,17 @@
 from __future__ import annotations
-from gql import Client, gql
-from gql.transport.httpx import HTTPXTransport 
-import sys
-import os
-from pathlib import Path
-from dotenv import load_dotenv
-import argparse
+
 import csv
 import datetime as dt
-import json
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-import gitlab
+import os
 import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
 
+from dotenv import load_dotenv
+from gql import Client, gql
+from gql.transport.httpx import HTTPXTransport
 
 GITLAB_URL = "https://gitlab.info.uqam.ca/api/graphql"
 MILESTONE_NAME = "Sprint 1"
@@ -25,6 +23,7 @@ MILESTONE_NAME = "Sprint 1"
 def parse_date(d: str) -> dt.date:
     return dt.datetime.fromisoformat(d).date()
 
+
 def daterange(start: dt.date, end: dt.date):
     cur = start
     while cur <= end:
@@ -32,7 +31,7 @@ def daterange(start: dt.date, end: dt.date):
         cur += dt.timedelta(days=1)
 
 
-def parse_human_time_to_seconds(h: Optional[str]) -> int:
+def parse_human_time_to_seconds(h: str | None) -> int:
     """
     Best-effort parse a "humanTimeEstimate" string like "1h 30m" or "2h" to seconds.
     If parsing fails, returns 0.
@@ -41,8 +40,8 @@ def parse_human_time_to_seconds(h: Optional[str]) -> int:
         return 0
     # Basic parsing: match number + unit sequences
     total = 0
-    pattern = re.compile(r'(\d+)\s*(w|d|h|m|s)?')
-    unit_map = {'w': 7*24*3600, 'd': 24*3600, 'h': 3600, 'm': 60, 's': 1, None: 1}
+    pattern = re.compile(r"(\d+)\s*(w|d|h|m|s)?")
+    unit_map = {"w": 7 * 24 * 3600, "d": 24 * 3600, "h": 3600, "m": 60, "s": 1, None: 1}
     for match in pattern.finditer(h):
         qty = int(match.group(1))
         unit = match.group(2)
@@ -58,10 +57,10 @@ def format_gitlab_duration(seconds: int | float | None) -> str | None:
         return None
 
     units = [
-        ('w', 7 * 24 * 3600),
-        ('d', 24 * 3600),
-        ('h', 3600),
-        ('m', 60),
+        ("w", 7 * 24 * 3600),
+        ("d", 24 * 3600),
+        ("h", 3600),
+        ("m", 60),
     ]
 
     remaining = int(seconds)
@@ -71,17 +70,17 @@ def format_gitlab_duration(seconds: int | float | None) -> str | None:
         if value:
             parts.append(f"{value}{symbol}")
 
-    # GitLab doesn’t display seconds, so we ignore leftover <60s
-    return ''.join(parts) if parts else None
+    return "".join(parts) if parts else None
 
 
-def safe_get(d: Dict, *keys, default=None):
+def safe_get(d: dict, *keys, default=None):
     cur = d
     for k in keys:
         if cur is None:
             return default
         cur = cur.get(k)
     return cur if cur is not None else default
+
 
 # ---------------------------
 # Data classes
@@ -90,10 +89,10 @@ def safe_get(d: Dict, *keys, default=None):
 class TimeLog:
     spent_at: dt.date
     time_spent_seconds: int
-    user_name: Optional[str]
+    user_name: str | None
 
     @classmethod
-    def from_graphql_node(cls, node: Dict[str, Any]):
+    def from_graphql_node(cls, node: dict[str, Any]):
         sa = node.get("spentAt")
         # GraphQL might give an ISO date string
         spent_at = parse_date(sa) if sa else None
@@ -106,40 +105,53 @@ class TimeLog:
         user_name = safe_get(node, "user", "name")
         return cls(spent_at=spent_at, time_spent_seconds=ts_int, user_name=user_name)
 
+
 @dataclass
 class IssueRecord:
     iid: str
     title: str
     sprint: int
     state: str
-    closed_at: Optional[dt.date]
+    closed_at: dt.date | None
     issue_type: str
-    human_estimate: Optional[str]
+    human_estimate: str | None
     estimate_seconds: int
-    human_total_spent: Optional[str]
-    timelogs: List[TimeLog] = field(default_factory=list)
-    assignees: List[str] = field(default_factory=list)
-    commenters: List[str] = field(default_factory=list)
-    participants: List[str] = field(default_factory=list)
+    human_total_spent: str | None
+    timelogs: list[TimeLog] = field(default_factory=list)
+    assignees: list[str] = field(default_factory=list)
+    commenters: list[str] = field(default_factory=list)
+    participants: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_graphql_node(cls, node: Dict[str, Any], sprint: int):
+    def from_graphql_node(cls, node: dict[str, Any], sprint: int):
         iid = str(node.get("iid"))
         title = node.get("title", "")
         h_est = node.get("humanTimeEstimate")
         state = node.get("state")
         estimate_seconds = parse_human_time_to_seconds(h_est)
         h_total = node.get("humanTotalTimeSpent")
-        sprint = sprint
-        state = node.get('state')
-        c_at = node.get('closedAt')
+        spr = sprint
+        state = node.get("state")
+        c_at = node.get("closedAt")
         closed_at = parse_date(c_at) if c_at else None
-        issue_type = node.get('type')
+        issue_type = node.get("type")
 
         # collect assignees/commenters/participants
-        assignees = [n.get("name") for n in safe_get(node, "assignees", "nodes", default=[]) or [] if n.get("name")]
-        commenters = [n.get("name") for n in safe_get(node, "commenters", "nodes", default=[]) or [] if n.get("name")]
-        participants = [n.get("name") for n in safe_get(node, "participants", "nodes", default=[]) or [] if n.get("name")]
+        assignees = [
+            n.get("name")
+            for n in safe_get(node, "assignees", "nodes", default=[]) or []
+            if n.get("name")
+        ]
+        commenters = [
+            n.get("name")
+            for n in safe_get(node, "commenters", "nodes", default=[]) or []
+            if n.get("name")
+        ]
+        participants = [
+            n.get("name")
+            for n in safe_get(node, "participants", "nodes", default=[]) or []
+            if n.get("name")
+        ]
 
         # timelogs
         timelogs_nodes = safe_get(node, "timelogs", "nodes", default=[]) or []
@@ -159,10 +171,10 @@ class IssueRecord:
             assignees=assignees,
             commenters=commenters,
             participants=participants,
-            sprint=sprint,
+            sprint=spr,
             state=state,
             closed_at=closed_at,
-            issue_type=issue_type
+            issue_type=issue_type,
         )
 
     def all_names_set(self) -> set:
@@ -174,7 +186,7 @@ class IssueRecord:
         names.update(t.user_name for t in self.timelogs if t.user_name)
         return names
 
-    def timelogs_by_date(self) -> Dict[dt.date, int]:
+    def timelogs_by_date(self) -> dict[dt.date, int]:
         """Sum of time_spent by exact spent_at date."""
         by_date = {}
         for tl in self.timelogs:
@@ -182,7 +194,7 @@ class IssueRecord:
             by_date[tl.spent_at] += tl.time_spent_seconds
         return by_date
 
-    def timelogs_by_user(self) -> Dict[str, int]:
+    def timelogs_by_user(self) -> dict[str, int]:
         by_user = {}
         for tl in self.timelogs:
             if not tl.user_name:
@@ -197,6 +209,7 @@ class IssueRecord:
             time += tl.time_spent_seconds
         return time
 
+
 # ---------------------------
 # Attribution / mapping logic
 # ---------------------------
@@ -207,12 +220,11 @@ class Attributor:
     - contribs: ordered list of contributor display names
     - attribution() returns a dict {contrib_name: fraction(0..1)} summing to 1.0 (or all zeros).
     """
-    def __init__(self, contribs: List[str]):
-        if len(contribs) != 5:
-            raise ValueError("contribs must be a list of 5 names")
+
+    def __init__(self, contribs: list[str]):
         self.contribs = contribs
 
-    def attribution_for_issue(self, issue: IssueRecord) -> Dict[str, float]:
+    def attribution_for_issue(self, issue: IssueRecord) -> dict[str, float]:
         names_found = issue.all_names_set()
         # intersection with contributors
         active = [c for c in self.contribs if c in names_found]
@@ -223,12 +235,12 @@ class Attributor:
 
         primary = self.contribs[0]
 
-        # Only active primary case:
+        #  Juste le assignee, on lui donne 100%
         if set(active) == {primary}:
             result[primary] = 1.0
             return result
 
-        # Otherwise:
+        # Sinon, on donne 60% au assignee, et on split le 40% avec les autres
         if primary in active:
             result[primary] = 0.60
             others = [a for a in active if a != primary]
@@ -236,38 +248,38 @@ class Attributor:
                 share_each = 0.40 / len(others)
                 for o in others:
                     result[o] = share_each
-            # If no others (shouldn't happen because we handled single primary above) then primary remains 100%
             return result
-        # Primary not active -> split 100% evenly among active
+        # pas de assignee? On va juste diviser également pour le moment
         share_each = 1.0 / len(active)
         for a in active:
             result[a] = share_each
         return result
 
+
 # ---------------------------
 # CSV writer / mapper
 # ---------------------------
 class CsvExporter:
-    def __init__(self, out_path: str, start_date: dt.date, end_date: dt.date, contribs: List[str] | None):
+    def __init__(
+        self, out_path: str, start_date: dt.date, end_date: dt.date, contribs: list[str] | None
+    ):
         self.out_path = out_path
         self.dates = list(daterange(start_date, end_date)) if start_date is not None else None
         self.contribs = contribs
 
-    def header(self) -> List[str]:
-        hdr = [
-            "iid", "title"
-        ]
+    def header(self) -> list[str]:
+        hdr = ["iid", "title"]
         # contributor pivot columns (percent allocation)
         for c in self.contribs:
             hdr.append(f"{c}")
         hdr.append("original_estimate")  # human readable
         # per-day columns: time left and time spent
         i = 1
-        for d in self.dates:
-            hdr.append(f"left {i}")   # estimate minus cumulative up to that date (seconds)
+        for _ in self.dates:
+            hdr.append(f"left {i}")  # estimate minus cumulative up to that date (seconds)
             hdr.append(f"spent {i}")  # time spent on that date (seconds)
             i += 1
-        hdr.append('Total tâche')
+        hdr.append("Total tâche")
         for c in self.contribs:
             hdr.append(f"total {c}")
         return hdr
@@ -275,37 +287,47 @@ class CsvExporter:
     def write_prod_backlog(self, issues):
         with open(self.out_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow([
-                'Numero',
-                'Type',
-                'Description',
-                'Complétion',
-                'Dépendances',
-                'Priorité',
-                'Sprint',
-                'Estimation initiale',
-                'Temps écoulé à date',
-                'Estimation temps à complétion',
-                'Statut'
-            ])
+            writer.writerow(
+                [
+                    "Numero",
+                    "Type",
+                    "Description",
+                    "Complétion",
+                    "Dépendances",
+                    "Priorité",
+                    "Sprint",
+                    "Estimation initiale",
+                    "Temps écoulé à date",
+                    "Estimation temps à complétion",
+                    "Statut",
+                ]
+            )
 
             for issue in issues:
-                writer.writerow([
-                    issue.iid,
-                    issue.title,
-                    issue.issue_type,
-                    '', #completion
-                    '', #deps
-                    2, #priorite
-                    issue.sprint,
-                    format_gitlab_duration(issue.estimate_seconds),
-                    format_gitlab_duration(issue.total_timelogs()), #calcul total a faire
-                    0, #estimations apres revision
-                    format_gitlab_duration(issue.total_timelogs()) if issue.closed_at is not None else '', #total si complet
-                    'complet' if issue.closed_at is not None else 'en cours' if issue.total_timelogs() > 0 else 'non-débutée'
-                ])
+                writer.writerow(
+                    [
+                        issue.iid,
+                        issue.title,
+                        issue.issue_type,
+                        "",  # completion
+                        "",  # deps
+                        2,  # priorite
+                        issue.sprint,
+                        format_gitlab_duration(issue.estimate_seconds),
+                        format_gitlab_duration(issue.total_timelogs()),  # calcul total a faire
+                        0,  # estimations apres revision
+                        format_gitlab_duration(issue.total_timelogs())
+                        if issue.closed_at is not None
+                        else "",  # total si complet
+                        "complet"
+                        if issue.closed_at is not None
+                        else "en cours"
+                        if issue.total_timelogs() > 0
+                        else "non-débutée",
+                    ]
+                )
 
-    def write(self, issues: List[IssueRecord], attributor: Attributor):
+    def write(self, issues: list[IssueRecord], attributor: Attributor):
         # prepare totals accumulators
         per_date_total_spent = {d: 0 for d in self.dates}
         per_contrib_total = {c: 0 for c in self.contribs}
@@ -341,7 +363,7 @@ class CsvExporter:
 
             # contributor-specific time tally: use timelogs by user and map to fixed contributors
             by_user = issue.timelogs_by_user()
-            # Add per contrib total time by direct mapping (only sum timelogs where user matches a fixed contributor)
+            #  calculate recored time per user
             for user_name, seconds in by_user.items():
                 if user_name in per_contrib_total:
                     per_contrib_total[user_name] += seconds
@@ -349,12 +371,12 @@ class CsvExporter:
                     pass
 
             issue_total_timelogs = sum(by_user.values())
-            row['Total tâche'] = issue_total_timelogs
+            row["Total tâche"] = issue_total_timelogs
             for c in self.contribs:
                 # allocate portion of issue_total_timelogs by attribution fraction
                 alloc = issue_total_timelogs * attr.get(c, 0.0)
                 per_contrib_total[c] += alloc
-                row[f"total {c}"] = by_user[c] if c in by_user else 0 
+                row[f"total {c}"] = by_user.get(c, 0)
 
             rows.append(row)
 
@@ -371,11 +393,11 @@ class CsvExporter:
                     out.append(r.get(f"{c}", 0.0))
                 out.append(r.get("original_estimate", ""))
                 i = 0
-                for d in self.dates:
+                for _d in self.dates:
                     out.append(format_gitlab_duration(r.get(f"left {i}", "")))
                     out.append(format_gitlab_duration(r.get(f"spent {i}", "")))
                     i += 1
-                out.append(format_gitlab_duration(r.get('Total tâche')))
+                out.append(format_gitlab_duration(r.get("Total tâche")))
                 for c in self.contribs:
                     out.append(format_gitlab_duration(r.get(f"total {c}")))
                 writer.writerow(out)
@@ -383,19 +405,21 @@ class CsvExporter:
         print(f"Wrote CSV to {self.out_path}")
 
 
-def extract_issues_from_graphql_response(resp: Dict[str, Any], sprint: int) -> List[IssueRecord]:
+def extract_issues_from_graphql_response(resp: dict[str, Any], sprint: int) -> list[IssueRecord]:
     print(resp)
     issues_nodes = safe_get(resp, "project", "issues", "nodes", default=[]) or []
     return [IssueRecord.from_graphql_node(n, sprint) for n in issues_nodes]
 
 
-env_path = Path('./.env')
+env_path = Path("./.env")
 if env_path.exists():
     load_dotenv(dotenv_path=env_path)
 else:
-    print('ACCESS_TOKEN doit etre dans .env dans le dossier a partir du quel on execute ce script')
+    print("ACCESS_TOKEN doit etre dans .env dans le dossier a partir du quel on execute ce script")
     sys.exit(1)
-transport = HTTPXTransport(url=GITLAB_URL, headers={'Authorization': os.getenv('GITLAB_ACCESS_TOKEN')})
+transport = HTTPXTransport(
+    url=GITLAB_URL, headers={"Authorization": os.getenv("GITLAB_ACCESS_TOKEN")}
+)
 client = Client(transport=transport)
 
 query = gql(
@@ -443,27 +467,53 @@ query($fullPath: ID!, $milestoneTitle: [String]) {
 )
 
 milestones = [
-    {'name': 'Sprint 1', 'start_date': parse_date('2025-10-14'), 'end_date': parse_date('2025-11-04')},
-    {'name': 'Sprint 2', 'start_date': parse_date('2025-11-04'), 'end_date': parse_date('2025-11-18')},
-    {'name': 'Sprint 3', 'start_date': parse_date('2025-11-18'), 'end_date': parse_date('2025-12-09')}
+    {
+        "name": "Sprint 1",
+        "start_date": parse_date("2025-10-14"),
+        "end_date": parse_date("2025-11-04"),
+    },
+    {
+        "name": "Sprint 2",
+        "start_date": parse_date("2025-11-04"),
+        "end_date": parse_date("2025-11-18"),
+    },
+    {
+        "name": "Sprint 3",
+        "start_date": parse_date("2025-11-18"),
+        "end_date": parse_date("2025-12-09"),
+    },
 ]
 
-contributors = ['Arthure Gélinas', 'Sanabria Florez, Andres Fernando', 'Vanier, Louis', 'Gagnon, Dany', 'Tshimpangila Tshimanga, Sublime']
+contributors = [
+    "Arthure Gélinas",
+    "Sanabria Florez, Andres Fernando",
+    "Vanier, Louis",
+    "Gagnon, Dany",
+    "Tshimpangila Tshimanga, Sublime",
+]
 
 all_issues = []
 curr_sprint = 1
-# collect all issues in all milestones, generate the sprint backlog each time, then generate the product backlog
+# collect all issues in all milestones, generate the sprint backlog each time
 for milestone in milestones:
     variable_values = {
         "fullPath": "gagnon.dany/inm5151-pp-a2025-equipe1",
-        "milestoneTitle": milestone['name']
+        "milestoneTitle": milestone["name"],
     }
-    issues = extract_issues_from_graphql_response(client.execute(query, variable_values=variable_values), curr_sprint)
+    issues = extract_issues_from_graphql_response(
+        client.execute(query, variable_values=variable_values), curr_sprint
+    )
     attributor = Attributor(contributors)
-    csv_exporter = CsvExporter(f"{milestone['name']} backlog.csv", milestone['start_date'], milestone['end_date'], contributors)
+    csv_exporter = CsvExporter(
+        f"{milestone['name']} backlog.csv",
+        milestone["start_date"],
+        milestone["end_date"],
+        contributors,
+    )
     csv_exporter.write(issues, attributor)
     all_issues += issues
     curr_sprint += 1
 
+# and finally generate product backlog
 prod_backlog_exporter = CsvExporter("Product backlog.csv", None, None, None)
 prod_backlog_exporter.write_prod_backlog(all_issues)
