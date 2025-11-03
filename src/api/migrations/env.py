@@ -1,7 +1,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from core.db import Base
@@ -66,7 +66,7 @@ async def run_migrations_online() -> None:
     """
     connectable: AsyncEngine = create_async_engine(get_url())
     async with connectable.connect() as connection:
-        await connection.execute(text("select 1"))
+        await connection.execute(select(1))
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()
 

@@ -37,7 +37,7 @@ async def login(request: Request, body: LoginRequest, db: DbSession):
     user = await User.get_user_by_username(db, body.username)
     if not user or not pwd_context.verify(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid authentication")
-    make_session(request, user)
+    await make_session(request, user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -74,6 +74,6 @@ async def register(request: Request, body: RegisterRequest, db: DbSession):
 
     await db.refresh(user)
 
-    make_session(request, user)
+    await make_session(request, user)
 
     return user

@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from sqlalchemy import text
 from redis import asyncio as aioredis
 
 import auth
@@ -20,7 +21,7 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
 
     async with engine.connect() as conn:
-        await conn.execute("select 1")
+        await conn.execute(text("select 1"))
 
     try:
         yield

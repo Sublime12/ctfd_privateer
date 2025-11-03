@@ -15,8 +15,4 @@ COPY . /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 EXPOSE 8000
 
-RUN adduser --system --no-create-home nonroot $DOCKER_USER
-USER $DOCKER_USER 
-
-ENTRYPOINT ["./entrypoint.sh"]
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
