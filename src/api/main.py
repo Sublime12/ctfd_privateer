@@ -37,8 +37,7 @@ def create_app() -> FastAPI:
     app.add_middleware(RedisSessionMiddleware)
 
     origins = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
+        "https://privateer.localhost",
     ]
 
     app.add_middleware(
