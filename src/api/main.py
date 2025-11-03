@@ -1,53 +1,30 @@
-import os
 from contextlib import asynccontextmanager
 
-import anyio
 from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
-from sqlalchemy import create_engine
-from sqlmodel import SQLModel
-
 import auth
 import challenge
 import scoreboard
 from auth.session import RedisSessionMiddleware
 from core.settings import settings
-
-DB_URL = (
-    getattr(settings, "postgres_url", None)
-    or getattr(settings, "database_url", None)
-    or os.environ.get("POSTGRES_URL")
-)
-engine = create_engine(DB_URL) if DB_URL else None
-
+from core.db import engine, Base
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.redis = aioredis.from_url(settings.redis_url, decode_responses=True)
-    try:
-        await app.state.redis.ping()
-    except Exception as e:
-        raise RuntimeError(f"Failed to connect to Redis at {settings.redis_url}: {e}") from e
+    await app.state.redis.ping()
 
-    if engine is not None:
-        try:
-            await anyio.to_thread.run_sync(SQLModel.metadata.create_all, engine)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
 
-            def _check_db():
-                with engine.connect() as connection:
-                    connection.exec_driver_sql("SELECT 1")
-
-            await anyio.to_thread.run_sync(_check_db)
-        except Exception as e:
-            print(f"Database initialization/connectivity failed: {e}")
-    else:
-        print("Warning: No DB URL configured (set core.settings or POSTGRES_URL)")
+    async with engine.connect() as conn:
+        conn.execute("select 1")
 
     try:
         yield
     finally:
-        if hasattr(app.state, "redis"):
-            await app.state.redis.close()
+        await app.state.redis.close()
+        await engine.dispose()
 
 
 def create_app() -> FastAPI:
