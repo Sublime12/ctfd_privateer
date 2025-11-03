@@ -62,7 +62,7 @@ api-job:
     PYTHONPATH: "$CI_PROJECT_DIR/src/api"
 
   before_script:
-    - apt-get update && apt-get install -y make netcat-openbsd
+    - apt-get update
     - python -m venv .venv && . .venv/bin/activate
     - pip install --upgrade pip
     - pip install -r src/api/requirements.txt
