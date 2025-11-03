@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from sqlalchemy import text
 from redis import asyncio as aioredis
+from sqlalchemy import text
 
 import auth
 import challenge
@@ -34,7 +35,6 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Privateer", lifespan=lifespan)
 
     app.add_middleware(RedisSessionMiddleware)
-
     app.include_router(auth.router)
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)
