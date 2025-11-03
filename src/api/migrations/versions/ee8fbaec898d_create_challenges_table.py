@@ -1,21 +1,20 @@
-"""Create challenges table
+"""create challenges table
 
-Revision ID: 4c1bd2ea07b6
-Revises:
-Create Date: 2025-10-31 22:52:30.602556
+Revision ID: ee8fbaec898d
+Revises: 24d133917d56
+Create Date: 2025-11-02 22:48:07.113015
 
 """
 
 from collections.abc import Sequence
 
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
-from alembic import op
-
 # revision identifiers, used by Alembic.
-revision: str = "4c1bd2ea07b6"
-down_revision: str | Sequence[str] | None = None
+revision: str = "ee8fbaec898d"
+down_revision: str | Sequence[str] | None = "24d133917d56"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -26,13 +25,13 @@ def upgrade() -> None:
     op.create_table(
         "challenges",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("name", sa.String(length=100), nullable=False),
-        sa.Column("description", sa.String(length=2000), nullable=False),
+        sa.Column("name", sa.String(length=255), nullable=False),
+        sa.Column("description", sa.Text(), nullable=False),
         sa.Column("visible", sa.Boolean(), nullable=False),
         sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
         sa.Column("updated_at", sa.DateTime(), nullable=True),
         sa.Column("tags", postgresql.ARRAY(sa.String()), nullable=False),
-        sa.Column("flag", sa.String(length=2000), nullable=False),
+        sa.Column("flag", sa.Text(), nullable=False),
         sa.Column("points", sa.Integer(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
     )

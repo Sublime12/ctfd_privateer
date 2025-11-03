@@ -1,7 +1,7 @@
 import itertools
 from datetime import UTC, datetime
 
-from challenges.challenge_datamodels import (
+from .datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,

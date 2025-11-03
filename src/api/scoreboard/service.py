@@ -1,7 +1,7 @@
 import itertools
 from datetime import UTC, datetime
 
-from scoreboard.scoreboard_datamodels import (
+from .datamodels import (
     ScoreboardEntry,
     ScoreboardEntryCreate,
     ScoreboardEntryUpdate,
