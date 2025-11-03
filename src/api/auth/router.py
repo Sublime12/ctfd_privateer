@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.db import get_session
@@ -36,8 +37,43 @@ async def login(request: Request, body: LoginRequest, db: DbSession):
     user = await User.get_user_by_username(db, body.username)
     if not user or not pwd_context.verify(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid authentication")
+    make_session(request, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
     request.state.session["username"] = user.username
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+class UserOut(BaseModel):
+    id: int
+    username: str
+
+    class Config:
+        from_attributes = True
+
+
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+async def register(request: Request, body: RegisterRequest, db: DbSession):
+    user = await User.get_user_by_username(db, body.username)
+    if user:
+        raise HTTPException(status_code=401, detail="Username taken")
+    user = User(
+        username=body.username,
+        password_hash=pwd_context.hash(body.password),
+    )
+    db.add(user)
+    try:
+        await db.commit()
+    except IntegrityError as e:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Username is already taken") from e
+
+    await db.refresh(user)
+
+    make_session(request, user)
+
+    return user
