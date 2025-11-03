@@ -1,8 +1,10 @@
 from logging.config import fileConfig
+
 from alembic import context
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from core.db import Base
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+
+from core.db import Base
 from core.settings import settings
 
 # this is the Alembic Config object, which provides
@@ -19,6 +21,7 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
+
 
 def get_url() -> str:
     return settings.postgres_url
@@ -46,11 +49,13 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
+
 def do_run_migrations(connection):
     # standard Alembic config, but inside a function we can call from run_sync
     context.configure(connection=connection, target_metadata=target_metadata)
     with context.begin_transaction():
         context.run_migrations()
+
 
 async def run_migrations_online() -> None:
     """Run migrations in 'online' mode.
@@ -70,4 +75,5 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     import asyncio
+
     asyncio.run(run_migrations_online())

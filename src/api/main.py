@@ -2,12 +2,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
+
 import auth
 import challenge
 import scoreboard
 from auth.session import RedisSessionMiddleware
+from core.db import Base, engine
 from core.settings import settings
-from core.db import engine, Base
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

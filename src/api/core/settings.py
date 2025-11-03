@@ -1,7 +1,7 @@
 import secrets
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 # https://fastapi.tiangolo.com/advanced/settings/#create-the-settings-object
