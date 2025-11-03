@@ -6,6 +6,6 @@ const open = ref(false)
 </script>
 
 <template>
+  <RouterLink :to="getPath(ROUTENAME.LIST_CHALLENGE)">Go to Challenges</RouterLink>
   <RouterView />
-  
 </template>
