@@ -10,8 +10,8 @@ import { queryClient } from './core/auth';
 const app = createApp(App);
 const vueQueryPluginOptions: VueQueryPluginOptions = {
   queryClient: queryClient,
-}
-app.use(VueQueryPlugin, vueQueryPluginOptions)
+};
+app.use(VueQueryPlugin, vueQueryPluginOptions);
 app.use(createPinia());
 app.use(router);
 app.mount('#app');
