@@ -31,7 +31,6 @@ export async function me() {
 }
 
 export function useMe() {
-  let client = useQueryClient();
   const query = useQuery({
     queryKey: ['me'],
     queryFn: me,
@@ -42,7 +41,7 @@ export function useMe() {
 
   const isAuth = computed(() => !!query.data.value);
 
-  const refresh = () => client.invalidateQueries({ queryKey: ['me'] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['me'] });
 
   return {
     ...query,
