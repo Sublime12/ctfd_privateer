@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink } from 'vue-router';
 import { useMe } from '@/core/auth';
 import { ref, computed } from 'vue';
 const open = ref(false);
