@@ -1,3 +1,3 @@
 <template>
-  <h1 class="text-4xl text-center pt-4">Privateer</h1>
+  <h1 class="pt-4 text-center text-4xl">Privateer</h1>
 </template>

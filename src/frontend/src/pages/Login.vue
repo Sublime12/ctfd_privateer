@@ -1,24 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useMutation } from '@tanstack/vue-query'
-import type { AxiosError } from 'axios'
-import { login, type LoginPayload, type ErrorBody, queryClient } from '@/core/auth'
+import { ref } from 'vue';
+import { useMutation } from '@tanstack/vue-query';
+import type { AxiosError } from 'axios';
+import { login, type LoginPayload, type ErrorBody, queryClient } from '@/core/auth';
 import { router } from '@/router';
 
 const username = ref('');
 const password = ref('');
 
-const {
-  mutateAsync,
-  isPending,
-  isError,
-  error,
-  reset,
-} = useMutation<void, AxiosError<ErrorBody>, LoginPayload>({
+const { mutateAsync, isPending, isError, error, reset } = useMutation<
+  void,
+  AxiosError<ErrorBody>,
+  LoginPayload
+>({
   mutationFn: login,
   onSuccess: () => {
     queryClient.setQueryData(['me'], { username: username.value });
-    router.push('/challenges')
+    router.push('/challenges');
   },
 });
 
@@ -28,7 +26,6 @@ async function onSubmit(e: Event) {
   if (!username.value || !password.value) return;
   await mutateAsync({ username: username.value.trim(), password: password.value });
 }
-
 </script>
 
 <template>
@@ -43,7 +40,12 @@ async function onSubmit(e: Event) {
             >S'inscrire</a
           >
         </p>
-        <p v-if="isError" class="text-sm text-center mt-2 font-medium text-red-600" role="alert" aria-live="polite">
+        <p
+          v-if="isError"
+          class="mt-2 text-center text-sm font-medium text-red-600"
+          role="alert"
+          aria-live="polite"
+        >
           {{ error?.response?.data.detail }}
         </p>
       </div>
@@ -60,7 +62,7 @@ async function onSubmit(e: Event) {
               autocomplete="username"
               required
               :disabled="isPending"
-              class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-zinc-900 outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 sm:text-sm/6 disabled:opacity-60"
+              class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-zinc-900 outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>
@@ -77,7 +79,7 @@ async function onSubmit(e: Event) {
               autocomplete="current-password"
               required
               :disabled="isPending"
-              class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-zinc-900 outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 sm:text-sm/6 disabled:opacity-60"
+              class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-zinc-900 outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>

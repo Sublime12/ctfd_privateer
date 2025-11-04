@@ -7,21 +7,21 @@ const toggle = () => {
   open.value = !open.value;
 };
 
-const { isAuth } = useMe()
+const { isAuth } = useMe();
 const authLinks = [
-  { name: "Home", path: '/' },
-  { name: "Challenges", path: '/challenges' },
-  { name: "Scoreboards", path: '/scoreboards' },
+  { name: 'Home', path: '/' },
+  { name: 'Challenges', path: '/challenges' },
+  { name: 'Scoreboards', path: '/scoreboards' },
 ];
 const guestLinks = [
-  { name: "Home", path: '/' },
-  { name: "Login", path: '/auth/login' }
+  { name: 'Home', path: '/' },
+  { name: 'Login', path: '/auth/login' },
 ];
-const links = computed(() => (isAuth ? authLinks : guestLinks))
+const links = computed(() => (isAuth ? authLinks : guestLinks));
 </script>
 
 <template>
-  <nav class="font-barlow flex flex-row-reverse pt-6 pr-12 text-xl uppercase absolute right-0">
+  <nav class="font-barlow absolute right-0 flex flex-row-reverse pt-6 pr-12 text-xl uppercase">
     <button
       type="button"
       :aria-pressed="open"
@@ -49,7 +49,11 @@ const links = computed(() => (isAuth ? authLinks : guestLinks))
     >
       <li v-for="(link, i) in links" :key="link.path" class="elementNavbar flex items-center">
         <RouterLink :to="link.path" class="link-underline">{{ link.name }}</RouterLink>
-        <span v-if="i !== links.length - 1" class="mx-1 h-6 bg-white xl:w-0.5" aria-hidden="true"></span>
+        <span
+          v-if="i !== links.length - 1"
+          class="mx-1 h-6 bg-white xl:w-0.5"
+          aria-hidden="true"
+        ></span>
       </li>
     </ul>
   </nav>
