@@ -7,5 +7,7 @@ import GlobalDialog from '@/components/dialogs/GlobalDialog.vue';
   <div id="app">
     <GlobalDialog />
     <RouterView />
+    
+
   </div>
 </template>
