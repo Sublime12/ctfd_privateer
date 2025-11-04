@@ -4,7 +4,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 const routes = [
   { path: '/', component: Home },
-  { path: '/challenge', component: Challenge },
+  { path: '/challenges', component: Challenge },
 ];
 
 export const router = createRouter({
