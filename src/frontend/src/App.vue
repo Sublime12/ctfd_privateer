@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GlobalDialog from '@/components/dialogs/GlobalDialog.vue';
+import Footer from '@/components/Footer.vue'
 
 </script>
 
@@ -7,5 +8,7 @@ import GlobalDialog from '@/components/dialogs/GlobalDialog.vue';
   <div id="app">
     <GlobalDialog />
     <RouterView />
+    
+
   </div>
 </template>

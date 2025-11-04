@@ -127,7 +127,7 @@
             text-transform: uppercase;
       }
     }
-    @apply font-barlow font-thin;
+    @apply font-barlow font-thin text-white cursor-pointer;
   }
 
   .popup{
