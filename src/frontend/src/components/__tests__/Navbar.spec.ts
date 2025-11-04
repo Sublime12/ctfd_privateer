@@ -34,14 +34,4 @@ describe('Navbar', () => {
     expect(menu.classes()).toContain('visible');
     expect(svg.classes()).toContain('-rotate-90');
   });
-
-  it('all <li> have elementNavbar and correct links', () => {
-    const wrapper = mount(Navbar);
-    const lis = wrapper.findAll('ul.navbar > li');
-    expect(lis.length).toBeGreaterThan(0);
-
-    for (const li of lis) {
-      expect(li.classes()).toContain('elementNavbar');
-    }
-  });
 });

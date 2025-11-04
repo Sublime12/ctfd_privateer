@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { useMe } from '@/core/auth';
 import { ref, computed } from 'vue';
 const open = ref(false);
@@ -58,5 +59,3 @@ const links = computed(() => (isAuth ? authLinks : guestLinks));
     </ul>
   </nav>
 </template>
-
-<style></style>
