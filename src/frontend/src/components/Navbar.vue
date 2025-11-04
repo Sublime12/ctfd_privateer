@@ -18,10 +18,11 @@ const guestLinks = [
   { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
 ];
-const links = computed(() => (isAuth ? authLinks : guestLinks));
+const links = computed(() => (isAuth.value ? authLinks : guestLinks));
 </script>
 
 <template>
+  {{ isAuth }}
   <nav class="font-barlow absolute right-0 flex flex-row-reverse pt-6 pr-12 text-xl uppercase">
     <button
       type="button"
