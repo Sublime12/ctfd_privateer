@@ -1,10 +1,23 @@
 <script setup lang="ts">
+import { useMe } from '@/core/auth';
 import { ref, computed } from 'vue';
 const open = ref(false);
 const label = computed(() => (open.value ? 'open menu' : 'close menu'));
 const toggle = () => {
   open.value = !open.value;
 };
+
+const { isAuth } = useMe()
+const authLinks = [
+  { name: "Home", path: '/' },
+  { name: "Challenges", path: '/challenges' },
+  { name: "Scoreboards", path: '/scoreboards' },
+];
+const guestLinks = [
+  { name: "Home", path: '/' },
+  { name: "Login", path: '/auth/login' }
+];
+const links = computed(() => (isAuth.value ? authLinks : guestLinks))
 </script>
 
 <template>
@@ -34,14 +47,9 @@ const toggle = () => {
       class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] bg-gray-400 px-6 py-3 text-xl text-white opacity-0 transition-all duration-300 ease-in-out"
       :class="open ? 'visible opacity-100' : 'invisible opacity-0'"
     >
-      <li class="elementNavbar">
-        <a href="/" class="link-underline">Home</a>
-      </li>
-
-      <span class="mx-1 h-6 bg-white xl:w-0.5" aria-hidden="true"></span>
-
-      <li class="elementNavbar">
-        <a href="/auth/login" class="link-underline">Log in</a>
+      <li v-for="(link, i) in links" :key="link.path" class="elementNavbar flex items-center">
+        <RouterLink :to="link.path" class="link-underline">{{ link.name }}</RouterLink>
+        <span v-if="i !== links.length - 1" class="mx-1 h-6 bg-white xl:w-0.5" aria-hidden="true"></span>
       </li>
     </ul>
   </nav>

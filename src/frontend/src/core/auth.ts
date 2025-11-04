@@ -1,5 +1,7 @@
 import { QueryClient } from "@tanstack/query-core";
 import api from "./api"
+import { computed } from "vue";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 
 export type LoginPayload = { username: string; password: string }
 
@@ -20,4 +22,27 @@ export interface User {
 export async function me() {
   const res = await api.get<User>('/me');
   return res.data
+}
+
+
+export function useMe() {
+  const queryClient = useQueryClient()
+
+  const query = useQuery({
+    queryKey: ['me'],
+    queryFn: me,
+    retry: false,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  })
+
+  const isAuth = computed(() => !!query.data.value)
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['me'] })
+
+  return {
+    ...query,
+    isAuth,
+    refresh,
+  }
 }
