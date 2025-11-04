@@ -17,7 +17,7 @@ const guestLinks = [
   { name: "Home", path: '/' },
   { name: "Login", path: '/auth/login' }
 ];
-const links = computed(() => (isAuth.value ? authLinks : guestLinks))
+const links = computed(() => (isAuth ? authLinks : guestLinks))
 </script>
 
 <template>
