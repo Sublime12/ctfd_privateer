@@ -20,8 +20,14 @@ export interface User {
 }
 
 export async function me() {
-  const res = await api.get<User>('/me');
-  return res.data
+  try {
+    const res = await api.get<User>('/me');
+    return res.data
+  } catch (e: any) {
+    // guest
+    if (e?.response?.status === 401) return null
+    throw e
+  }
 }
 
 
