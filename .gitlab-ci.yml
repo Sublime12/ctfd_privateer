@@ -39,6 +39,7 @@ frontend-job:
     - apt-get update && apt-get install -y make
     - npm ci --prefix src/frontend
   script:
+    - npm --prefix src/frontend run format:check
     - npm --prefix src/frontend run test
 
 
