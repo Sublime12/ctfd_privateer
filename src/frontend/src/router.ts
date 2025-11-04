@@ -19,7 +19,7 @@ export function getPath(name: ROUTENAME): string {
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
-  { path: getPath(ROUTENAME.LIST_CHALLENGE), component: ListChallenge },
+  { path: getPath(ROUTENAME.LIST_CHALLENGE), name: ROUTENAME.LIST_CHALLENGE, component: ListChallenge },
 ]
 
 export const router = createRouter({
