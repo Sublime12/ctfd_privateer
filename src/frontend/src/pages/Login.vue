@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { ref } from 'vue'
+import { useMutation } from '@tanstack/vue-query'
 import type { AxiosError } from 'axios'
 import { login, type LoginPayload, type ErrorBody } from '@/core/auth'
 import { router } from '@/router';
@@ -8,8 +8,6 @@ import { router } from '@/router';
 
 const username = ref('');
 const password = ref('');
-
-const client = useQueryClient();
 
 const {
   mutateAsync,
@@ -20,9 +18,9 @@ const {
 } = useMutation<void, AxiosError<ErrorBody>, LoginPayload>({
   mutationFn: login,
   onSuccess: () => {
-    router.push('/challenge')
+    router.push('/challenges')
   },
-})
+});
 
 async function onSubmit(e: Event) {
   e.preventDefault();
@@ -41,9 +39,6 @@ async function onSubmit(e: Event) {
   <div class="flex min-h-screen flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
     <div class="w-full max-w-sm space-y-10">
       <div>
-        <p v-if="isError" class="text-sm text-red-600" role="alert" aria-live="polite">
-          {{ error }}
-        </p>
         <h2 class="mt-10 text-center text-2xl font-bold tracking-tight text-zinc-950">Connexion</h2>
         <p class="text-center text-sm/6 text-zinc-500">
           Nouveau au CTF?
@@ -51,6 +46,9 @@ async function onSubmit(e: Event) {
           <a href="/auth/register" class="font-semibold text-blue-600 hover:text-blue-500"
             >S'inscrire</a
           >
+        </p>
+        <p v-if="isError" class="text-sm text-center mt-2 font-medium text-red-600" role="alert" aria-live="polite">
+          {{ error?.response?.data.detail }}
         </p>
       </div>
       <form class="space-y-6" @submit="onSubmit" novalidate>
