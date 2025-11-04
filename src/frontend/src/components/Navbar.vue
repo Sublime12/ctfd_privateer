@@ -8,7 +8,7 @@ const toggle = () => {
 </script>
 
 <template>
-  <nav class="font-barlow flex flex-row-reverse pt-6 pr-12 text-xl uppercase">
+  <nav class="font-barlow flex flex-row-reverse pt-6 pr-12 text-xl uppercase absolute right-0">
     <button
       type="button"
       :aria-pressed="open"
@@ -35,13 +35,13 @@ const toggle = () => {
       :class="open ? 'visible opacity-100' : 'invisible opacity-0'"
     >
       <li class="elementNavbar">
-        <a href="#" class="link-underline">Informations</a>
+        <a href="/" class="link-underline">Home</a>
       </li>
 
       <span class="mx-1 h-6 bg-white xl:w-0.5" aria-hidden="true"></span>
 
       <li class="elementNavbar">
-        <a href="#" class="link-underline">Log in</a>
+        <a href="/auth/login" class="link-underline">Log in</a>
       </li>
     </ul>
   </nav>
