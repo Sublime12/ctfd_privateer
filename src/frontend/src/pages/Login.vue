@@ -2,9 +2,8 @@
 import { ref } from 'vue'
 import { useMutation } from '@tanstack/vue-query'
 import type { AxiosError } from 'axios'
-import { login, type LoginPayload, type ErrorBody } from '@/core/auth'
+import { login, type LoginPayload, type ErrorBody, queryClient } from '@/core/auth'
 import { router } from '@/router';
-
 
 const username = ref('');
 const password = ref('');
@@ -18,6 +17,7 @@ const {
 } = useMutation<void, AxiosError<ErrorBody>, LoginPayload>({
   mutationFn: login,
   onSuccess: () => {
+    queryClient.setQueryData(['me'], { username: username.value });
     router.push('/challenges')
   },
 });
@@ -26,11 +26,7 @@ async function onSubmit(e: Event) {
   e.preventDefault();
   reset();
   if (!username.value || !password.value) return;
-  try {
-    await mutateAsync({ username: username.value.trim(), password: password.value });
-  } catch (e) {
-    console.error('e', e);
-  }
+  await mutateAsync({ username: username.value.trim(), password: password.value });
 }
 
 </script>
@@ -100,7 +96,7 @@ async function onSubmit(e: Event) {
             :disabled="isPending"
             class="flex w-full justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60"
           >
-            <span v-if="isPending">Connexion…</span>
+            <span v-if="isPending">Connexion...</span>
             <span v-else>Log in</span>
           </button>
         </div>

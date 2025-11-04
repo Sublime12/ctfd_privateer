@@ -32,6 +32,18 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class MeOut(BaseModel):
+    username: str
+
+
+@router.get("/me", response_model=MeOut)
+async def me(request: Request):
+    username = request.state.session.get("username")
+    if username:
+        return {"username": username}
+    raise HTTPException(status_code=401, detail="Not authenticated")
+
+
 @router.post("/login")
 async def login(request: Request, body: LoginRequest, db: DbSession):
     user = await User.get_user_by_username(db, body.username)
