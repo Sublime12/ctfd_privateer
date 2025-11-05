@@ -67,7 +67,15 @@ Privateer est configuré pour fonctionner avec SSL même en développement. Pour
 
 Il faut ensuite installer le certificat racine dans ton navigateur de développement. Les instructions diffèrent par navigateur, et parfois par système d'exploitation.
 
-2) Démarrer l'application — deux options
+2.b) Initialisation des données
+
+Des scripts permettent de générer un jeu de données minimales pour démo ou développement local. Les commandes dans le Makefile permettent de
+
+- seed: insertion simple sans validation des données. Attention, des doublons pourraient être créés
+- truncate: destruction simple de toutes les données dans la base de données
+- regenerate: truncate + seed
+
+3) Démarrer l'application — deux options
 
 Option A — Avec le Makefile (recommandé)
 
@@ -100,7 +108,7 @@ docker compose -f compose.yaml down
 
 Note : le `Makefile` utilise `docker compose --profile dev` pour les commandes `up`/`restart`.
 
-3) Accès
+4) Accès
 
 - Frontend : https://privateer.localhost
 - API : https://privateer.localhost/api

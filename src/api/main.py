@@ -1,3 +1,6 @@
+import argparse
+import asyncio
+import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -11,6 +14,7 @@ import scoreboard
 from auth.session import RedisSessionMiddleware
 from core.db import Base, engine
 from core.settings import settings
+from scripts.seed import seed, truncate, truncate_and_seed
 
 
 @asynccontextmanager
@@ -54,6 +58,34 @@ def create_app() -> FastAPI:
 
     return app
 
+
+def check_scripts(script):
+    """
+    Check if we want to run a script, i.e. seeding.
+    This method will bail out before running the app if so.
+    """
+    if script is None:
+        return
+
+    script_handlers = {"truncate": truncate, "seed": seed, "regenerate_db": truncate_and_seed}
+
+    handler = script_handlers[script]
+
+    if handler is None:
+        all_scripts = ", ".join([k for k, _ in script_handlers])
+        print(f"script must be one of {all_scripts}")
+        sys.exit(1)
+    else:
+        asyncio.run(handler())
+        sys.exit(0)
+
+
+# check args, we might bail out before running the app
+PROG_DESC = "Runs the app, unless the script argument is sent"
+parser = argparse.ArgumentParser(description=PROG_DESC)
+parser.add_argument("-s", "--script", required=False)
+script_args = vars(parser.parse_known_args()[0])
+check_scripts(script_args["script"])
 
 app = create_app()
 

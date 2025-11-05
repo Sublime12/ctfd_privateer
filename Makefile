@@ -14,6 +14,9 @@ up:
 down:
 	$(COMPOSE) down
 
+down-v:
+	$(COMPOSE) down -v
+
 restart:
 	$(COMPOSE) down && $(COMPOSE) --profile dev up -d
 
@@ -45,6 +48,12 @@ api-generate-migration:
 	docker exec --env-file .env -it api alembic revision --autogenerate -m "$(REV_NAME)"
 api-migrate:
 	docker exec --env-file .env -it api alembic upgrade head
+api-regenerate:
+	docker exec --env-file .env -it api python3 main.py --script regenerate_db
+api-truncate:
+	docker exec --env-file .env -it api python3 main.py --script truncate 
+api-seed:
+	docker exec --env-file .env -it api python3 main.py --script seed
 
 test-frontend:
 	npm --prefix $(FRONTEND_DIR) run test
