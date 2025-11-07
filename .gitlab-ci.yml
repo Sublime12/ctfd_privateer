@@ -28,7 +28,6 @@ commit-prefix-check:
     fi
     echo "All commit messages match."
 
-
 frontend-job:
   stage: test
   image: node:22
@@ -71,4 +70,3 @@ api-job:
     - ruff format . --check
     - ruff check .
     - pytest -q
-
