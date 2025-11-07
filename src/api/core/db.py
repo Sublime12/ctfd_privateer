@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 
+from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
 
@@ -13,6 +14,18 @@ engine = create_async_engine(
     pool_pre_ping=True,
     echo=False,
 )
+
+
+def get_sync_engine():
+    """
+    the generate schemas would like to access this
+    """
+    # were going to rebuild the settings to make sure it uses
+    # raw postgre_url to connect with the sync driver
+    url_pieces = settings.postgres_url.split(":")[1:]
+    url_pieces.insert(0, "postgresql+psycopg2")
+    return create_engine(":".join(url_pieces))
+
 
 SessionLocal = async_sessionmaker(
     bind=engine,
