@@ -1,0 +1,7 @@
+fastapi[all]
+sqlalchemy
+pytest
+ruff==0.6.9
+alembic
+redis
+asyncpg

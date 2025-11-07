@@ -1,0 +1,4 @@
+ tls:
+  certificates:
+    - certFile: "/certs/privateer.localhost+1.pem"
+      keyFile: "/certs/privateer.localhost+1-key.pem"
