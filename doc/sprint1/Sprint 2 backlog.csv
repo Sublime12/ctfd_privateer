@@ -1,0 +1,12 @@
+iid,title,Arthure Gélinas,"Sanabria Florez, Andres Fernando","Vanier, Louis","Gagnon, Dany","Tshimpangila Tshimanga, Sublime",original_estimate,left 1,spent 1,left 2,spent 2,left 3,spent 3,left 4,spent 4,left 5,spent 5,left 6,spent 6,left 7,spent 7,left 8,spent 8,left 9,spent 9,left 10,spent 10,left 11,spent 11,left 12,spent 12,left 13,spent 13,left 14,spent 14,left 15,spent 15,Total tâche,total Arthure Gélinas,"total Sanabria Florez, Andres Fernando","total Vanier, Louis","total Gagnon, Dany","total Tshimpangila Tshimanga, Sublime"
+106,"En tant qu'utilisateur, je veux voir ma progression sur le scoreboard sous la forme d'un graphique",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+105,"En tant qu'utilisateur, je veux pouvoir afficher la liste des challenges",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+104,"En tant qu’utilisateur, je veux pouvoir consulter la liste de toutes les équipes existantes",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+103,"En tant qu'utilisateur leader d’équipe, je veux pouvoir ajouter ou retirer des membres de mon équipe",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+102,"En tant qu'utilisateur membre d’une équipe, je veux pouvoir quitter l’équipe",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+101,"En tant qu’utilisateur, je veux pouvoir rejoindre une équipe existante",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+100,"En tant que utilisateur, je veux pouvoir créer une nouvelle équipe",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+95,Monitoring des ressources conteneurs d’un challenge,1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+55,"En tant qu'admin, je veux pouvoir marquer un challenge comme caché.",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+54,"En tant qu'utilisateur, je veux être limité en nombre de tentatives.",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+51,"En tant qu'utilisateur, je veux savoir si mon flag est correct ou incorrect après l'avoir soumis.",1.0,0.0,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

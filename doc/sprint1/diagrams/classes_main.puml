@@ -1,0 +1,83 @@
+@startuml classes_main
+set namespaceSeparator none
+class "Challenge" as api.challenge.datamodels.Challenge {
+  created_at : datetime
+  id : int
+  updated_at : datetime | None
+  visible : bool
+}
+class "Challenge" as api.challenge.models.challenge.Challenge {
+  created_at : Mapped[DateTime]
+  description : Mapped[str]
+  flag : Mapped[str]
+  id : Mapped[int]
+  name : Mapped[str]
+  points : Mapped[int]
+  tags : Mapped[list[str]]
+  updated_at : Mapped[datetime | None]
+  visible : Mapped[bool]
+}
+class "ChallengeCreate" as api.challenge.datamodels.ChallengeCreate {
+  description : str | None
+  flag : Optional[str]
+  points : Optional[int]
+  tags : Optional[list[str]]
+  title : Optional[str]
+}
+class "ChallengeUpdate" as api.challenge.datamodels.ChallengeUpdate {
+  description : str | None
+  flag : str | None
+  points : int | None
+  tags : list[str] | None
+  title : str | None
+  visible : bool | None
+}
+class "ConfigDict" as api.challenge.datamodels.Challenge.ConfigDict {
+  from_attributes : bool
+}
+class "LoginFormRequest" as api.auth.router.LoginFormRequest {
+  password : str | None
+  username : str
+}
+class "RedisSessionMiddleware" as api.auth.session.RedisSessionMiddleware {
+  dispatch(request: Request, call_next)
+}
+class "ScoreboardEntry" as api.scoreboard.datamodels.ScoreboardEntry {
+  created_at : Optional[datetime]
+  id : int
+  last_solve_at : datetime | None
+  model_config
+  score : Optional[int]
+  updated_at : datetime | None
+}
+class "ScoreboardEntryCreate" as api.scoreboard.datamodels.ScoreboardEntryCreate {
+  initial_score : Optional[int]
+  solves : Optional[list[SolveRecord]]
+  user_id : Optional[int]
+  username : str | None
+  clean_username(v: str | None) -> str | None
+  unique_and_limit_solves(v: list[SolveRecord]) -> list[SolveRecord]
+}
+class "ScoreboardEntryUpdate" as api.scoreboard.datamodels.ScoreboardEntryUpdate {
+  add_solve : SolveRecord | None
+  remove_solve_challenge_id : int | None
+  username : str | None
+  clean_username(v: str | None) -> str | None
+}
+class "SolveRecord" as api.scoreboard.datamodels.SolveRecord {
+  challenge_id : Optional[int]
+  points : Optional[int]
+  solved_at : Optional[datetime]
+  ensure_tz(v: datetime) -> datetime
+}
+class "User" as api.auth.models.user.User {
+  created_at : Mapped[DateTime]
+  id : Mapped[int]
+  password_hash : Mapped[str]
+  updated_at : Mapped[DateTime]
+  username : Mapped[str]
+  get_user_by_username(db: AsyncSession, username: str) -> 'User | None'
+}
+api.challenge.datamodels.Challenge --|> api.challenge.datamodels.ChallengeCreate
+api.scoreboard.datamodels.ScoreboardEntry --|> api.scoreboard.datamodels.ScoreboardEntryCreate
+@enduml

@@ -51,10 +51,13 @@ api-migrate:
 api-regenerate:
 	docker exec --env-file .env -it api python3 main.py --script regenerate_db
 api-truncate:
-	docker exec --env-file .env -it api python3 main.py --script truncate 
+	docker exec --env-file .env -it api python3 main.py --script truncate
 api-seed:
 	docker exec --env-file .env -it api python3 main.py --script seed
-
+api-db-schema:
+	docker exec --env-file .env -it api python3 main.py --schemas
+api-class-diagram:
+	pyreverse -o puml -p main src/api
 test-frontend:
 	npm --prefix $(FRONTEND_DIR) run test
 

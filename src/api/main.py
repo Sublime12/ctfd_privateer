@@ -14,6 +14,7 @@ import scoreboard
 from auth.session import RedisSessionMiddleware
 from core.db import Base, engine
 from core.settings import settings
+from scripts.generate_schemas import generate_database_schema
 from scripts.seed import seed, truncate, truncate_and_seed
 
 
@@ -36,7 +37,7 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Privateer", lifespan=lifespan)
+    app = FastAPI(title="Privateer", lifespan=lifespan, docs_url="/swagger", root_path="/api")
 
     app.add_middleware(RedisSessionMiddleware)
 
@@ -80,17 +81,29 @@ def check_scripts(script):
         sys.exit(0)
 
 
+def generate_schemas():
+    """
+    Generate db and entity schemas
+    """
+    generate_database_schema()
+    sys.exit(0)
+
+
 # check args, we might bail out before running the app
 PROG_DESC = "Runs the app, unless the script argument is sent"
 parser = argparse.ArgumentParser(description=PROG_DESC)
 parser.add_argument("-s", "--script", required=False)
-script_args = vars(parser.parse_known_args()[0])
-check_scripts(script_args["script"])
+parser.add_argument("--schemas", action=argparse.BooleanOptionalAction)
+cli_args = vars(parser.parse_known_args()[0])
+check_scripts(cli_args["script"])
+
+if cli_args["schemas"]:
+    generate_schemas()
 
 app = create_app()
 
 
-@app.get("/api")
+@app.get("/")
 async def root(request: Request):
     session = getattr(request.state, "session", {}) or {}
     username = session.get("username") or "World"

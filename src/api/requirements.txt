@@ -1,5 +1,8 @@
 fastapi[all]
 sqlalchemy
+sqlalchemy_schemadisplay
+sqlalchemy-data-model-visualizer
+psycopg2-binary
 pytest
 ruff==0.6.9
 alembic
