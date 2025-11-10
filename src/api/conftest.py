@@ -1,4 +1,5 @@
 import pytest
+import logging
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 # Replace 'Base' with your SQLAlchemy declarative base
@@ -8,7 +9,7 @@ from main import app
 from httpx import ASGITransport, AsyncClient
 from py_pglite import PGliteManager
 
-from scripts.seed import seed
+from scripts.seed import truncate_and_seed
 
 
 # --- Session-Scoped Engine Fixture ---
@@ -28,7 +29,9 @@ async def async_engine():
         await conn.run_sync(Base.metadata.create_all)
 
     # 1.1 And seed the database
-    await seed()
+    await truncate_and_seed()
+    logging.basicConfig()
+    logging.getLogger("sqlAlchemy.engine").setLevel(logging.INFO)
 
     yield engine
 
@@ -49,13 +52,11 @@ async def async_session(async_engine):
     )
 
     # Start a transaction for the test
-    async with AsyncTestingSessionLocal() as session:
-        # Wrap the whole test in a transaction
-        async with session.begin():
-            # Yield the session to the test
-            yield session
-            # This rollback is the magic for test isolation!
-            await session.rollback()
+    async with AsyncTestingSessionLocal() as session, session.begin():
+        # Yield the session to the test
+        yield session
+        # This rollback is the magic for test isolation!
+        await session.rollback()
 
 
 @pytest.fixture(scope="function")

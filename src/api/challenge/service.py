@@ -144,7 +144,7 @@ class ChallengeService:
     async def with_challenge(self, id: int):
         async for db in self.db:
             result = await db.execute(select(ChallengeDB).where(ChallengeDB.id == id))
-            chal = result.scalars().one()
+            chal = result.scalars().first()
             if chal is None:
                 raise HTTPException(status_code=404, detail="Challenge not found")
             return chal
@@ -182,9 +182,9 @@ class ChallengeService:
     async def update_challenge(self, cid: int, payload: ChallengeUpdate) -> Challenge | None:
         # TODO => Missing an admin or challenge owner check
         chal = await self.with_challenge(id=cid)
-        for var, val in vars(payload).items():
-            setattr(chal, var, val) if val else None
 
+        for var, value in vars(payload).items():
+            setattr(chal, var, value) if value else None
         chal.updated_at = datetime.now(UTC)
         async for db in self.db:
             await db.commit()
