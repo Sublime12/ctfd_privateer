@@ -1,12 +1,14 @@
 import itertools
 from datetime import UTC, datetime
 
+from core.db import get_session
 from .datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
 )
 
+# keeping for copying over to test DB
 _store: dict[int, Challenge] = {
     1: Challenge(
         title="challenge 1",
@@ -129,58 +131,59 @@ _store: dict[int, Challenge] = {
 }
 _id_counter = itertools.count(1)
 
+async def with_challenge(id: int):
+    async for session in get_session():
+        result = session.execute(select(Challenge).where(Challenge.id = cid).scalars().first()
+        if result is None:
+            raise HTTPException(status_code=404, detail="Challenge not found")
+        yield result
 
-def list_challenges(include_hidden: bool = False) -> list[Challenge]:
-    items = list(_store.values())
+
+async def list_challenges(include_hidden: bool = False) -> list[Challenge]:
+    query = select(Challenge)
     if not include_hidden:
-        items = [c for c in items if c.visible]
-    return items
+        query = query.where(Challenge.visible = True).order_by(Challenge.id)
+    async for session in get_session():
+        return session.execute(query).scalars()
 
 
-def create_challenge(payload: ChallengeCreate) -> Challenge:
-    cid = next(_id_counter)
-    now = datetime.now(UTC)
-    challenge = Challenge(
-        id=cid,
-        title=payload.title,
-        description=payload.description,
-        tags=payload.tags,
-        points=payload.points,
-        flag=payload.flag,
-        visible=True,
-        created_at=now,
-        updated_at=None,
-    )
-    _store[cid] = challenge
-    return challenge
+async def create_challenge(payload: ChallengeCreate) -> Challenge:
+    # TODO => Missing an admin or challenge designer check
+    async for session in get_session():
+        return session.execute(
+            insert(Challenge).values(
+                title=payload.title,
+                description=payload.description,
+                tags=pauload.tags,
+                points=payload.points,
+                flag=payload.flag,
+                visible=True
+            ).returning(challenge)
+        ).scalars().first()
 
 
-def get_challenge(cid: int) -> Challenge | None:
-    return _store.get(cid)
+async def get_challenge(cid: int) -> Challenge | None:
+    async with chal as with_challenge(cid):
+        # TODO => Missing an admin check if challenge is not visible
+        # ^ above check could be delegated to with_challenge
+        return chal
 
 
-def update_challenge(cid: int, payload: ChallengeUpdate) -> Challenge | None:
-    existing = _store.get(cid)
-    if not existing:
-        return None
-    data = existing.model_dump()
-    if payload.title is not None:
-        data["title"] = payload.title
-    if payload.description is not None:
-        data["description"] = payload.description
-    if payload.tags is not None:
-        data["tags"] = payload.tags
-    if payload.points is not None:
-        data["points"] = payload.points
-    if payload.flag is not None:
-        data["flag"] = payload.flag
-    if payload.visible is not None:
-        data["visible"] = payload.visible
-    data["updated_at"] = datetime.now(UTC)
-    updated = Challenge(**data)
-    _store[cid] = updated
-    return updated
+async def update_challenge(cid: int, payload: ChallengeUpdate) -> Challenge | None:
+    # TODO => Missing an admin or challenge owner check
+    async with chal as with_challenge(cid):
+        for var, val in vars(payload).items():
+            setattr(chal, var, val) if val else None
 
+        chal.updated_at = datetime.now(UTC)
+        session.add(chal)
+        session.commit()
+        session.refresh(chal)
+        return chal
 
-def delete_challenge(cid: int) -> bool:
-    return _store.pop(cid, None) is not None
+async def delete_challenge(cid: int) -> bool:
+    # TODO => Missing an admin or challenge owner check
+    async with chal as with_challenge(cid):
+        session.delete(chal)
+        session.commit()
+        return True
