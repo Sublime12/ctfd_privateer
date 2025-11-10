@@ -8,3 +8,6 @@ ruff==0.6.9
 alembic
 redis
 asyncpg
+trio
+pytest-anyio
+py-pglite

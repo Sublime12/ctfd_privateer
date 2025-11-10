@@ -1,7 +1,12 @@
 import itertools
 from datetime import UTC, datetime
 
-from core.db import get_session
+from fastapi import HTTPException
+from sqlalchemy import insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from challenge.models import Challenge as ChallengeDB
+
 from .datamodels import (
     Challenge,
     ChallengeCreate,
@@ -11,7 +16,7 @@ from .datamodels import (
 # keeping for copying over to test DB
 _store: dict[int, Challenge] = {
     1: Challenge(
-        title="challenge 1",
+        name="challenge 1",
         description="First challenge",
         tags=["easy", "intro"],
         points=100,
@@ -22,7 +27,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     2: Challenge(
-        title="challenge 2",
+        name="challenge 2",
         description="Second challenge",
         tags=["medium"],
         points=200,
@@ -33,7 +38,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     3: Challenge(
-        title="challenge 3",
+        name="challenge 3",
         description="""
             Duis magna ligula, posuere a suscipit vel, volutpat quis elit. Cras vel \
             mi luctus, mollis orci ac, sagittis diam. Vivamus facilisis metus ac \
@@ -52,7 +57,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     4: Challenge(
-        title="challenge 4",
+        name="challenge 4",
         description="Fourth challenge",
         tags=["easy", "fun"],
         points=150,
@@ -63,7 +68,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     5: Challenge(
-        title="challenge 5",
+        name="challenge 5",
         description="Fifth challenge",
         tags=["medium", "puzzle"],
         points=250,
@@ -74,7 +79,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     6: Challenge(
-        title="challenge 6",
+        name="challenge 6",
         description="First challenge",
         tags=["easy", "intro"],
         points=100,
@@ -85,7 +90,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     7: Challenge(
-        title="challenge 7",
+        name="challenge 7",
         description="Second challenge",
         tags=["medium"],
         points=200,
@@ -96,7 +101,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     8: Challenge(
-        title="challenge 8",
+        name="challenge 8",
         description="Third challenge",
         tags=["hard"],
         points=300,
@@ -107,7 +112,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     9: Challenge(
-        title="challenge 9",
+        name="challenge 9",
         description="Fourth challenge",
         tags=["easy", "fun"],
         points=150,
@@ -118,7 +123,7 @@ _store: dict[int, Challenge] = {
         updated_at=None,
     ),
     10: Challenge(
-        title="challenge 10",
+        name="challenge 10",
         description="Fifth challenge",
         tags=["medium", "puzzle"],
         points=250,
@@ -131,59 +136,65 @@ _store: dict[int, Challenge] = {
 }
 _id_counter = itertools.count(1)
 
-async def with_challenge(id: int):
-    async for session in get_session():
-        result = session.execute(select(Challenge).where(Challenge.id = cid).scalars().first()
-        if result is None:
-            raise HTTPException(status_code=404, detail="Challenge not found")
-        yield result
 
+class ChallengeService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
 
-async def list_challenges(include_hidden: bool = False) -> list[Challenge]:
-    query = select(Challenge)
-    if not include_hidden:
-        query = query.where(Challenge.visible = True).order_by(Challenge.id)
-    async for session in get_session():
-        return session.execute(query).scalars()
+    async def with_challenge(self, id: int):
+        async for db in self.db:
+            result = await db.execute(select(ChallengeDB).where(ChallengeDB.id == id))
+            chal = result.scalars().one()
+            if chal is None:
+                raise HTTPException(status_code=404, detail="Challenge not found")
+            return chal
 
+    async def list_challenges(self, include_hidden: bool = False) -> list[Challenge]:
+        query = select(ChallengeDB)
+        if not include_hidden:
+            query = query.where(ChallengeDB.visible).order_by(ChallengeDB.id)
+        async for db in self.db:
+            results = await db.execute(query)
+            return [Challenge.model_validate(c) for c in results.scalars()]
 
-async def create_challenge(payload: ChallengeCreate) -> Challenge:
-    # TODO => Missing an admin or challenge designer check
-    async for session in get_session():
-        return session.execute(
-            insert(Challenge).values(
-                title=payload.title,
-                description=payload.description,
-                tags=pauload.tags,
-                points=payload.points,
-                flag=payload.flag,
-                visible=True
-            ).returning(challenge)
-        ).scalars().first()
+    async def create_challenge(self, payload: ChallengeCreate) -> Challenge | None:
+        # TODO => Missing an admin or challenge designer check
+        async for db in self.db:
+            result = await db.execute(
+                insert(ChallengeDB)
+                .values(
+                    name=payload.name,
+                    description=payload.description,
+                    tags=payload.tags,
+                    points=payload.points,
+                    flag=payload.flag,
+                    visible=True,
+                )
+                .returning(ChallengeDB)
+            )
+            return Challenge.model_validate(result.scalars().one())
 
-
-async def get_challenge(cid: int) -> Challenge | None:
-    async with chal as with_challenge(cid):
+    async def get_challenge(self, cid: int) -> Challenge | None:
+        return Challenge.model_validate(await self.with_challenge(id=cid))
         # TODO => Missing an admin check if challenge is not visible
         # ^ above check could be delegated to with_challenge
-        return chal
 
-
-async def update_challenge(cid: int, payload: ChallengeUpdate) -> Challenge | None:
-    # TODO => Missing an admin or challenge owner check
-    async with chal as with_challenge(cid):
+    async def update_challenge(self, cid: int, payload: ChallengeUpdate) -> Challenge | None:
+        # TODO => Missing an admin or challenge owner check
+        chal = await self.with_challenge(id=cid)
         for var, val in vars(payload).items():
             setattr(chal, var, val) if val else None
 
         chal.updated_at = datetime.now(UTC)
-        session.add(chal)
-        session.commit()
-        session.refresh(chal)
-        return chal
+        async for db in self.db:
+            await db.commit()
+            await db.refresh(chal)
+            return Challenge.model_validate(chal)
 
-async def delete_challenge(cid: int) -> bool:
-    # TODO => Missing an admin or challenge owner check
-    async with chal as with_challenge(cid):
-        session.delete(chal)
-        session.commit()
-        return True
+    async def delete_challenge(self, cid: int) -> bool:
+        # TODO => Missing an admin or challenge owner check
+        chal = await self.with_challenge(id=cid)
+        async for db in self.db:
+            await db.delete(chal)
+            await db.flush()
+            return True
