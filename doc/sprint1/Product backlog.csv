@@ -1,0 +1,64 @@
+Numero,Type,Description,Complétion,Dépendances,Priorité,Sprint,Estimation initiale,Temps écoulé à date,Estimation temps à complétion,Statut
+111,Creation composante Home.vue,TASK,,,2,1,,,0,,non-débutée
+91,Génération des rapports de type backlog,TASK,,,2,1,5h,7h,0,,en cours
+90,"En tant qu'utilisateur, je veux pouvoir clicker sur un challenge et voir sa description",TASK,,,2,1,2h,3h,0,3h,complet
+89,"En tant qu'utilisateur, je veux pouvoir voir les challenges",TASK,,,2,1,5h,6h,0,6h,complet
+87,ajouter le vuerouter,TASK,,,2,1,1h,1h,0,1h,complet
+86,creation composante footer,TASK,,,2,1,1h,1h,0,,en cours
+84,Exécuter les tests a partir de la racine du projet,ISSUE,,,2,1,30m,,0,,complet
+81,Définir modèles/interfaces pour le Scoreboard (backend Pydantic + frontend TS),ISSUE,,,2,1,5h,6h,0,6h,complet
+80,Définir modèles/interfaces pour les Challenges (backend Pydantic + frontend TS),TASK,,,2,1,5h,9h30m,0,9h30m,complet
+77,Update tailwind pour utiliser avec vite,TASK,,,2,1,1h,2h,0,2h,complet
+76,Styles globales front-end,TASK,,,2,1,2h,3h30m,0,3h30m,complet
+74,Ajouter sqlachemy et connecter l'api a la base de données,TASK,,,2,1,6h,9h30m,0,9h30m,complet
+73,Deplace requirements.txt de . a src/api,TASK,,,2,1,,,0,,complet
+72,Enlever le makefile duplicat,TASK,,,2,1,,,0,,complet
+70,CI/CD pour les commits,TASK,,,2,1,,,0,,complet
+68,Orchestration des conteneurs,TASK,,,2,1,5h,4h30m,0,4h30m,complet
+67,Tier 3 - Client distribué,TASK,,,2,1,6h,,0,,non-débutée
+65,Tier 1 - Persistence centralisée,TASK,,,2,1,,,0,,non-débutée
+64,"En tant qu'utilisateur, je veux voir la description d'un challenge, les tags et pouvoir soumettre un flag ainsi de lancer le challenge.",TASK,,,2,1,4h,4h30m,0,4h30m,complet
+63,"En tant qu'utilisateur, je veux une liste de challenges montrant categorie, titre, points, afin de choisir lequel tenter ou valider",TASK,,,2,1,2h,,0,,complet
+62,"En tant qu'utilisateur, je veux une liste claire avec états “chargement” et “vide”, afin de comprendre rapidement l'information.",TASK,,,2,1,3d7h,,0,,non-débutée
+61,"En tant qu'utilisateur, je veux un champ mot de passe avec option afficher/masquer, afin de vérifier ma saisie sans erreur",TASK,,,2,1,3d7h,,0,,non-débutée
+60,"En tant qu'utilisateur, je veux un champ texte avec label et message d'erreur, afin de saisir des données simplement.",TASK,,,2,1,,,0,,non-débutée
+59,"En tant qu'utilisateur, je veux un champ texte avec label et message d'erreur, afin de saisir des données simplement.",TASK,,,2,1,,,0,,non-débutée
+58,"En tant qu'utilisateur, je veux des boutons cohérents avec états (hover, focus), afin d'interagir de manière fiable",TASK,,,2,1,1h30m,45m,0,45m,complet
+57,"En tant qu'utilisateur, je veux des boutons cohérents avec états (hover, focus), afin d'interagir de manière fiable",TASK,,,2,1,,,0,,non-débutée
+56,"En tant qu'utilisateur, je veux une en-tête avec navigation claire et accès rapide (login/logout), afin de me déplacer facilement dans l'application",TASK,,,2,1,,,0,,non-débutée
+53,"En tant qu'utilisateur, je veux que mon score soit mis à jour automatiquement si mon flag est correct.",TASK,,,2,1,,,0,,non-débutée
+52,"En tant qu'utilisateur, je veux savoir si mon flag est correct ou incorrect après l'avoir soumis.",TASK,,,2,1,,,0,,non-débutée
+50,"En tant qu'utilisateur, je veux pouvoir soumettre un flag pour un challenge.",TASK,,,2,1,,,0,,non-débutée
+49,"En tant qu'admin, je veux supprimer un challenge pour retirer ceux qui ne sont plus nécessaires.",TASK,,,2,1,2h,1h,0,,en cours
+48,"En tant qu'admin, je veux modifier un challenge existant pour mettre à jour ses informations.",TASK,,,2,1,2h,1h,0,,en cours
+47,"En tant qu'admin, je veux créer un challenge pour l'ajouter à la plateforme.",TASK,,,2,1,3h,1h30m,0,,en cours
+39,"En tant qu'utilisateur, je veux une en-tête avec navigation claire et accès rapide (login/logout), afin de me déplacer facilement dans l'application",TASK,,,2,1,2h,6h,0,6h,complet
+38,Initialiser projet Vue.js,TASK,,,2,1,4h,6h,0,6h,complet
+37,Frontend,ISSUE,,,2,1,,,0,,non-débutée
+36,"En tant qu'utilisateur, je veux voir le scoreboard afin de comparer ma progression à celle des autres.",TASK,,,2,1,,,0,,non-débutée
+35,Scoreboard,ISSUE,,,2,1,,,0,,non-débutée
+34,Infrastructure,ISSUE,,,2,1,,,0,,non-débutée
+33,"En tant qu'utilisateur, je veux changer mon mot de passe afin de sécuriser mon compte.",TASK,,,2,1,,,0,,non-débutée
+32,"En tant qu'utilisateur, je veux pouvoir me déconnecter afin de quitter la plateforme.",TASK,,,2,1,,,0,,non-débutée
+17,"En tant qu'utilisateur, je veux pouvoir me connecter afin d'accéder à la plateforme.",TASK,,,2,1,5h,3h30m,0,,en cours
+16,"En tant qu'utilisateur, je veux pouvoir créer un compte afin de participer au CTF.",TASK,,,2,1,,,0,,non-débutée
+1,Authentification,ISSUE,,,2,1,,,0,,non-débutée
+106,"En tant qu'utilisateur, je veux voir ma progression sur le scoreboard sous la forme d'un graphique",TASK,,,2,2,,,0,,non-débutée
+105,"En tant qu'utilisateur, je veux pouvoir afficher la liste des challenges",TASK,,,2,2,,,0,,non-débutée
+104,"En tant qu’utilisateur, je veux pouvoir consulter la liste de toutes les équipes existantes",TASK,,,2,2,,,0,,non-débutée
+103,"En tant qu'utilisateur leader d’équipe, je veux pouvoir ajouter ou retirer des membres de mon équipe",TASK,,,2,2,,,0,,non-débutée
+102,"En tant qu'utilisateur membre d’une équipe, je veux pouvoir quitter l’équipe",TASK,,,2,2,,,0,,non-débutée
+101,"En tant qu’utilisateur, je veux pouvoir rejoindre une équipe existante",TASK,,,2,2,,,0,,non-débutée
+100,"En tant que utilisateur, je veux pouvoir créer une nouvelle équipe",TASK,,,2,2,,,0,,non-débutée
+95,Monitoring des ressources conteneurs d’un challenge,ISSUE,,,2,2,,,0,,non-débutée
+55,"En tant qu'admin, je veux pouvoir marquer un challenge comme caché.",TASK,,,2,2,,,0,,non-débutée
+54,"En tant qu'utilisateur, je veux être limité en nombre de tentatives.",TASK,,,2,2,,,0,,non-débutée
+51,"En tant qu'utilisateur, je veux savoir si mon flag est correct ou incorrect après l'avoir soumis.",TASK,,,2,2,,,0,,non-débutée
+110,Notifications globales,TASK,,,2,3,,,0,,non-débutée
+109,Notifications intra-équipe,TASK,,,2,3,,,0,,non-débutée
+107,"En tant qu'utilisateur, je veux voir mes ""first bloods"" sur le scoreboard",TASK,,,2,3,,,0,,non-débutée
+97,Documentation - Guide d’utilisateur et scripts,ISSUE,,,2,3,,,0,,non-débutée
+96,Intégration du tableau de bord de l’orchestrateur des challenges,ISSUE,,,2,3,,,0,,non-débutée
+94,Intégration externe - Discord,ISSUE,,,2,3,,,0,,non-débutée
+93,Support participants - support par challenge,ISSUE,,,2,3,,,0,,non-débutée
+92,Support participants - support général,ISSUE,,,2,3,,,0,,non-débutée
