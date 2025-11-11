@@ -1,7 +1,7 @@
 import Challenge from './pages/Challenge.vue';
 import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
-import Login from './pages/Login.vue';
+import Login from './pages/auth/Login.vue';
 
 const routes = [
   { path: '/', component: Home, meta: {} },

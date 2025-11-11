@@ -2,7 +2,6 @@
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
 import challengeHeader from '@/img/challenge_header.png';
 import HeaderPage from '@/components/HeaderPage.vue';
-import { computed, onMounted } from 'vue';
 import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
 
 const { data: challenges, isFetching } = useListChallengesQuery();
@@ -17,6 +16,11 @@ const { data: challenges, isFetching } = useListChallengesQuery();
     :overlay="true"
     align="center"
   />
+  <div
+    class="flex h-[720px] items-center justify-center bg-gray-200 bg-[url(src/assets/img/challenge_header.png)] bg-contain bg-center"
+  >
+    <div class="font-barlow text-6xl font-bold text-white">CHALLENGES</div>
+  </div>
 
   <div class="flex flex-wrap justify-center space-y-2 space-x-2 py-4">
     <div v-if="isFetching">Loading challenges...</div>
