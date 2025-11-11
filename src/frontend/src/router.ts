@@ -1,33 +1,16 @@
-import App from '@/App.vue';
-import ListChallenge from '@/components/challenges/ListChallenge.vue';
-import Home from '@/views/Home.vue';
-import { assertNever } from '@/utils';
-import { createRouter, createWebHashHistory } from 'vue-router';
-
-export enum ROUTENAME {
-  LIST_CHALLENGE = 'list-challenges',
-}
-
-export function getPath(name: ROUTENAME): string {
-  switch (name) {
-    case ROUTENAME.LIST_CHALLENGE:
-      return '/challenge';
-    default:
-      assertNever(name);
-  }
-}
+import Challenge from './pages/Challenge.vue';
+import Home from './pages/Home.vue';
+import { createRouter, createWebHistory } from 'vue-router';
+import Login from './pages/Login.vue';
 
 const routes = [
-  { path: '/', name: 'Home', component: Home },
-  {
-    path: getPath(ROUTENAME.LIST_CHALLENGE),
-    name: ROUTENAME.LIST_CHALLENGE,
-    component: ListChallenge,
-  },
+  { path: '/', component: Home, meta: {} },
+  { path: '/challenges', component: Challenge, meta: { auth: true } },
+  { path: '/auth/login', component: Login, meta: { guest: true } },
 ];
 
 export const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 });
 
