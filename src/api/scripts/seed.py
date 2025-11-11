@@ -5,8 +5,8 @@ from sqlalchemy import delete, insert
 from challenge.models import Challenge
 from core.db import get_session
 
-# TODO => small seed for now so its all fine in a single file
 cur_date_timestamp = datetime.now(UTC)
+# basic challenge for tests and seed
 chal_simple = {
     "name": "Simple challenge",
     "description": "Can you guess my name. Im a Leet Haxxor.",
@@ -17,6 +17,7 @@ chal_simple = {
 }
 
 
+# not visible by default
 chal_hidden = {
     "name": "Ninja challenge",
     "description": "youll never find me",
@@ -25,6 +26,30 @@ chal_hidden = {
     "flag": "FLAG-SHORYUKEN",
     "points": 70,
 }
+
+
+# just some more data
+chal_complex = {
+    "name": "WEB IS REALLY FUN",
+    "description": "The web is an insecure platform by design and by operation",
+    "visible": True,
+    "tags": ["Advanced", "Web"],
+    "flag": "FLAG-FOO-BAR",
+    "points": 90,
+}
+
+
+# points is 3 digits, for now sole representant of PWN
+chal_complex_2 = {
+    "name": "PWN 2 WIN",
+    "description": "This challenge does not require payment for victory. Or does it?",
+    "visible": True,
+    "tags": ["Advanced", "PWN"],
+    "flag": "FLAG-FOO-BAZ-BAT",
+    "points": 100,
+}
+
+all_challenges = [chal_simple, chal_hidden, chal_complex, chal_complex_2]
 
 
 async def truncate():
@@ -49,13 +74,11 @@ async def seed():
     print("Seeding database")
     print("Seeding challenges")
     async for session in get_session():
-        result = await session.scalars(
-            insert(Challenge).returning(Challenge), [chal_simple, chal_hidden]
-        )
+        result = await session.scalars(insert(Challenge).returning(Challenge), all_challenges)
         chals = result.all()
         await session.commit()
-        chal_simple["id"] = next(c for c in chals if c.name == chal_simple["name"]).id
-        chal_hidden["id"] = next(c for c in chals if c.name == chal_hidden["name"]).id
+        for c in chals:
+            next(chal for chal in all_challenges if chal["name"] == c.name)["id"] = c.id
 
 
 async def truncate_and_seed():
