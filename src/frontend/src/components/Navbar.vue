@@ -11,6 +11,7 @@ const { isAuth } = useMe();
 const guestLinks = [
   { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
+  { name: 'Register', path: '/auth/register' },
 ];
 
 const authLinks = [

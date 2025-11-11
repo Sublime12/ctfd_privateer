@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 
 export type LoginPayload = { username: string; password: string };
+export type RegisterPayload = { username: string; password: string };
 
 export type ErrorBody = { detail?: string };
 
@@ -38,6 +39,11 @@ export function loginOnClient(me: any = null) {
 
 export async function login(payload: LoginPayload) {
   const res = await api.post<void>('/auth/login', payload);
+  return res.data;
+}
+
+export async function register(payload: RegisterPayload) {
+  const res = await api.post<void>('/auth/register', payload);
   return res.data;
 }
 

@@ -53,9 +53,9 @@ async function onSubmit(e: Event) {
           {{ error?.response?.data.detail }}
         </p>
       </div>
-      <form class="space-y-6" @submit="onSubmit" novalidate>
+      <form class="space-y-5" @submit="onSubmit" novalidate>
         <div>
-          <label for="email" class="block text-sm/6 font-medium text-zinc-800"
+          <label for="username" class="block text-sm/6 font-medium text-zinc-800"
             >Nom d'utilisateur</label
           >
           <div class="mt-2">
@@ -89,7 +89,7 @@ async function onSubmit(e: Event) {
         </div>
 
         <div>
-          <Button type="submit" variant="default" :disabled="isPending" class="w-full">
+          <Button type="submit" variant="default" :disabled="isPending" class="mt-4 w-full">
             <span v-if="isPending">Connexion...</span>
             <span v-else>Log in</span>
           </Button>
