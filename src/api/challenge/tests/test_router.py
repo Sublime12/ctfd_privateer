@@ -2,7 +2,7 @@ import pytest
 from fastapi import status
 from httpx import AsyncClient
 
-from scripts.seed import chal_hidden, chal_simple
+from scripts.seed import all_challenges
 
 
 async def _create_challenge_as_admin(async_client: AsyncClient, payload=None):
@@ -30,13 +30,14 @@ async def test_non_admin_can_list_visible_challenges(async_client: AsyncClient):
     assert r.status_code == status.HTTP_200_OK
     # TODO => setup something in test DB
     listed = r.json()
-    assert len(listed) == 1
+    assert len(listed) == len([c for c in all_challenges if c["visible"]])
 
 
 @pytest.mark.anyio
 async def test_non_admin_cannot_set_visibility(async_client: AsyncClient):
     # Admin hides the challenge
     headers = {}
+    chal_simple = next(c for c in all_challenges if c["visible"])
 
     r = await async_client.patch(
         f"/api/challenges/{chal_simple['id']}/visibility",
@@ -50,6 +51,7 @@ async def test_non_admin_cannot_set_visibility(async_client: AsyncClient):
 async def test_admin_can_set_visibility(async_client: AsyncClient):
     # Admin hides the challenge
     headers = {"X-Admin": "true"}
+    chal_simple = next(c for c in all_challenges if c["visible"])
 
     r = await async_client.patch(
         f"/api/challenges/{chal_simple['id']}/visibility",
@@ -63,6 +65,7 @@ async def test_admin_can_set_visibility(async_client: AsyncClient):
 @pytest.mark.anyio
 async def test_admin_can_update_challenge(async_client: AsyncClient):
     headers = {"X-Admin": "true"}
+    chal_simple = next(c for c in all_challenges if c["visible"])
     r = await async_client.put(
         f"/api/challenges/{chal_simple['id']}", json={"name": "Updated"}, headers=headers
     )
@@ -73,6 +76,7 @@ async def test_admin_can_update_challenge(async_client: AsyncClient):
 @pytest.mark.anyio
 async def test_admin_can_delete_challenge(async_client: AsyncClient):
     headers = {"X-Admin": "true"}
+    chal_simple = next(c for c in all_challenges if c["visible"])
     r = await async_client.delete(f"/api/challenges/{chal_simple['id']}", headers=headers)
     assert r.status_code == status.HTTP_204_NO_CONTENT
 
@@ -86,6 +90,7 @@ async def test_non_admin_cannot_create(async_client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_non_admin_cannot_get_invisible(async_client: AsyncClient):
+    chal_hidden = next(c for c in all_challenges if not c["visible"])
     r = await async_client.get(f"/api/challenges/{chal_hidden['id']}")
     assert r.status_code == status.HTTP_404_NOT_FOUND
 
@@ -93,6 +98,7 @@ async def test_non_admin_cannot_get_invisible(async_client: AsyncClient):
 @pytest.mark.anyio
 async def test_admin_can_get_invisible(async_client: AsyncClient):
     headers = {"X-Admin": "true"}
+    chal_hidden = next(c for c in all_challenges if not c["visible"])
     r = await async_client.get(f"/api/challenges/{chal_hidden['id']}", headers=headers)
     assert r.status_code == status.HTTP_200_OK
     assert r.json()["name"] == chal_hidden["name"]
