@@ -1,3 +1,4 @@
+import cookie from 'js-cookie';
 import api from './api';
 import { computed } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
@@ -5,6 +6,35 @@ import { useQuery } from '@tanstack/vue-query';
 export type LoginPayload = { username: string; password: string };
 
 export type ErrorBody = { detail?: string };
+
+const loggedInToken = 'integ';
+
+export function logoutOnClient() {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(loggedInToken);
+  cookie.remove('auth');
+}
+
+export function isClientLoggedIn() {
+  if (typeof window === 'undefined') return;
+  const item = window.localStorage.getItem(loggedInToken);
+  if (!item) return false;
+  const now = new Date();
+  if (now.getTime() > Number(item)) {
+    window.localStorage.removeItem(loggedInToken);
+    return false;
+  }
+  return true;
+}
+
+export function loginOnClient(me: any = null) {
+  if (typeof window === 'undefined') return;
+  const ttl = 7200000;
+  const now = new Date();
+  const value = (now.getTime() + ttl).toString();
+
+  window.localStorage.setItem(loggedInToken, value);
+}
 
 export async function login(payload: LoginPayload) {
   const res = await api.post<void>('/auth/login', payload);
