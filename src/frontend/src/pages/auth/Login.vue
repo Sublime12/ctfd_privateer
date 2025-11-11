@@ -40,9 +40,9 @@ async function onSubmit(e: Event) {
         <p class="text-center text-sm/6">
           Nouveau au CTF?
           {{ ' ' }}
-          <a href="/auth/register" class="text-primary hover:text-primary/90 font-semibold"
-            >S'inscrire</a
-          >
+          <RouterLink to="/auth/register" class="text-primary hover:text-primary/90 font-semibold">
+            S'inscrire
+          </RouterLink>
         </p>
         <p
           v-if="isError"

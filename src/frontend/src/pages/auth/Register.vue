@@ -96,9 +96,9 @@ async function onSubmit(e: Event) {
         <p class="text-center text-sm/6">
           Déjà un compte?
           {{ ' ' }}
-          <a href="/auth/login" class="text-primary hover:text-primary/90 font-semibold"
-            >Se connecter</a
-          >
+          <RouterLink to="/auth/login" class="text-primary hover:text-primary/90 font-semibold">
+            Se connecter
+          </RouterLink>
         </p>
       </form>
     </div>
