@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import GlobalDialog from '@/components/dialogs/GlobalDialog.vue';
 import Navbar from '@/components/Navbar.vue';
-import Footer from './components/Footer.vue';
+import { VueQueryDevtools } from '@tanstack/vue-query-devtools';
+import { Toaster } from '@/components/ui/sonner';
+import 'vue-sonner/style.css';
 </script>
 
 <template>
-  <div id="app" class="flex min-h-screen flex-col">
-    <Navbar />
-    <GlobalDialog />
-
-    <main class="grow">
-      <RouterView />
-    </main>
-    <Footer />
-  </div>
+  <Navbar />
+  <GlobalDialog />
+  <RouterView />
+  <Toaster />
+  <VueQueryDevtools />
 </template>

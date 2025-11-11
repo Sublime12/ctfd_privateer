@@ -1,6 +1,4 @@
-<script setup lang="ts">
-import { ref, watch } from 'vue';
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <form class="flex flex-col gap-3">

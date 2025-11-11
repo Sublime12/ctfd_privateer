@@ -1,0 +1,84 @@
+import cookie from 'js-cookie';
+import api from './api';
+import { computed } from 'vue';
+import { useQuery } from '@tanstack/vue-query';
+
+export type LoginPayload = { username: string; password: string };
+export type RegisterPayload = { username: string; password: string };
+
+export type ErrorBody = { detail?: string };
+
+const loggedInToken = 'integ';
+
+export function logoutOnClient() {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(loggedInToken);
+  cookie.remove('auth');
+}
+
+export function isClientLoggedIn() {
+  if (typeof window === 'undefined') return;
+  const item = window.localStorage.getItem(loggedInToken);
+  if (!item) return false;
+  const now = new Date();
+  if (now.getTime() > Number(item)) {
+    window.localStorage.removeItem(loggedInToken);
+    return false;
+  }
+  return true;
+}
+
+export function loginOnClient(me: any = null) {
+  if (typeof window === 'undefined') return;
+  const ttl = 7200000;
+  const now = new Date();
+  const value = (now.getTime() + ttl).toString();
+
+  window.localStorage.setItem(loggedInToken, value);
+}
+
+export async function login(payload: LoginPayload) {
+  const res = await api.post<void>('/auth/login', payload);
+  return res.data;
+}
+
+export async function register(payload: RegisterPayload) {
+  const res = await api.post<void>('/auth/register', payload);
+  return res.data;
+}
+
+export async function logout(payload: LoginPayload) {
+  const res = await api.post<void>('/auth/logout', payload);
+  return res.data;
+}
+
+export interface User {
+  id: number;
+  username: string;
+}
+
+export async function me() {
+  try {
+    const res = await api.get<User>('/auth/me');
+    return res.data;
+  } catch (e: any) {
+    // guest
+    if (e?.response?.status === 401) return null;
+    throw e;
+  }
+}
+
+export function useMe() {
+  const query = useQuery({
+    queryKey: ['me'],
+    queryFn: me,
+    retry: false,
+  });
+
+  const isAuth = computed(() => !!query.data.value);
+
+  return {
+    ...query,
+    isAuth,
+  };
+}

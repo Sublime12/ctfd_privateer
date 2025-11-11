@@ -1,10 +1,10 @@
 import argparse
 import asyncio
+import inspect
 import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from redis import asyncio as aioredis
 from sqlalchemy import text
 
@@ -21,7 +21,10 @@ from scripts.seed import seed, truncate, truncate_and_seed
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.redis = aioredis.from_url(settings.redis_url, decode_responses=True)
-    await app.state.redis.ping()
+    res = app.state.redis.ping()
+
+    if inspect.isawaitable(res):
+        await res
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -40,19 +43,6 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Privateer", lifespan=lifespan, docs_url="/swagger", root_path="/api")
 
     app.add_middleware(RedisSessionMiddleware)
-
-    origins = [
-        "https://privateer.localhost",
-    ]
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
     app.include_router(auth.router)
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)

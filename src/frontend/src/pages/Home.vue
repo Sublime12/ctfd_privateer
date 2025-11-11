@@ -7,7 +7,7 @@
     <div class="side-line-left">
       <img
         class="brand-vertical"
-        src="../img/logo_bn_wht_no_icon.png"
+        src="../assets/img/logo_bn_wht_no_icon.png"
         alt="Privateer vertical logo"
       />
     </div>
@@ -15,7 +15,7 @@
     <div class="side-line-right right-line"></div>
 
     <div class="flex items-center justify-center justify-items-center">
-      <img src="../img/flag.png" alt="" class="" />
+      <img src="../assets/img/flag.png" alt="" class="" />
       <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white">CTF</h1>
     </div>
     <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
@@ -26,7 +26,8 @@
 
 <style scoped>
 .home {
-  background-image: url('../img/home_header.png');
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('../assets/img/home_header.png');
   background-size: cover;
   background-position: center;
   height: 100vh;

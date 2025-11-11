@@ -1,43 +1,31 @@
-import App from '@/App.vue';
-import ListChallenge from '@/components/challenges/ListChallenge.vue';
-import Home from '@/views/Home.vue';
-import Scoreboard from './views/Scoreboard.vue';
-import { assertNever } from '@/utils';
-import { createRouter, createWebHashHistory } from 'vue-router';
-
-export enum ROUTENAME {
-  LIST_CHALLENGE = 'list-challenges',
-  SCOREBOARD = 'scoreboard',
-}
-
-export function getPath(name: ROUTENAME): string {
-  switch (name) {
-    case ROUTENAME.LIST_CHALLENGE:
-      return '/challenge';
-    case ROUTENAME.SCOREBOARD:
-      return '/scoreboard';
-    default:
-      assertNever(name);
-  }
-}
+import Challenge from './pages/Challenge.vue';
+import Home from './pages/Home.vue';
+import { createRouter, createWebHistory } from 'vue-router';
+import Login from './pages/auth/Login.vue';
+import { isClientLoggedIn } from './core/auth';
+import Logout from './pages/auth/Logout.vue';
+import Register from './pages/auth/Register.vue';
+import Scoreboard from './pages/Scoreboard.vue';
 
 const routes = [
-  { path: '/', name: 'Home', component: Home },
-  {
-    path: getPath(ROUTENAME.LIST_CHALLENGE),
-    name: ROUTENAME.LIST_CHALLENGE,
-    component: ListChallenge,
-  },
-  {
-    path: getPath(ROUTENAME.SCOREBOARD),
-    name: ROUTENAME.SCOREBOARD,
-    component: Scoreboard,
-  },
+  { path: '/', component: Home, meta: { auth: false, guest: false } },
+  { path: '/challenges', component: Challenge, meta: { auth: true } },
+  { path: '/scoreboard', component: Scoreboard, meta: { auth: true } },
+  { path: '/auth/login', component: Login, meta: { guest: true } },
+  { path: '/auth/register', component: Register, meta: { guest: true } },
+  { path: '/auth/logout', component: Logout, meta: { auth: true } },
 ];
 
 export const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+});
+
+router.beforeEach(async (to) => {
+  const authed = isClientLoggedIn();
+  if (to.meta.guest && authed) return { path: '/challenges' };
+  if (to.meta.auth && !authed) return { path: '/auth/login', query: { redirect: to.fullPath } };
+  return true;
 });
 
 export default router;
