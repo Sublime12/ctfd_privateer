@@ -4,9 +4,7 @@ import Navbar from '@/components/Navbar.vue';
 </script>
 
 <template>
-  <div id="app">
-    <Navbar />
-    <GlobalDialog />
-    <RouterView />
-  </div>
+  <Navbar />
+  <!--<GlobalDialog />-->
+  <RouterView />
 </template>

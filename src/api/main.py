@@ -44,19 +44,6 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Privateer", lifespan=lifespan, docs_url="/swagger", root_path="/api")
 
     app.add_middleware(RedisSessionMiddleware)
-
-    origins = [
-        "https://privateer.localhost",
-    ]
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
     app.include_router(auth.router)
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)
