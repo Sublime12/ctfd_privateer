@@ -18,11 +18,13 @@
             :to="{ name: 'list-challenges' }"
             class="link-underline cursor-pointer uppercase"
           >
-            btn1
+            Challenges
           </router-link>
         </li>
         <li>
-          <a href=""><button class="link-underline cursor-pointer">btn2</button></a>
+          <router-link :to="{ name: 'scoreboard' }" class="link-underline cursor-pointer uppercase"
+            >Scoreboard</router-link
+          >
         </li>
         <li>
           <a href=""><button class="link-underline cursor-pointer">btn3</button></a>
