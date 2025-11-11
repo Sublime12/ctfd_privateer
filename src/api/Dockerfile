@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY src/api/requirements.txt /app/api/requirements.txt
-RUN pip install --no-cache-dir -r /app/api/requirements.txt
+RUN pip install --default-timeout=1000 --no-cache-dir -r /app/api/requirements.txt
 
 FROM base AS dev
 RUN pip install --no-cache-dir uvicorn[standard] watchdog pytest

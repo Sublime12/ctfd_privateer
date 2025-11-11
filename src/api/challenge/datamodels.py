@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Tag constraints
 TAG_MAX_LENGTH = 30
@@ -8,7 +8,8 @@ TAGS_MAX = 10
 
 
 class ChallengeCreate(BaseModel):
-    title: str = Field(..., min_length=1)
+    model_config = ConfigDict(from_attributes=True)
+    name: str = Field(..., min_length=1)
     description: str | None = Field(None, max_length=2000)
     tags: list[str] = Field(default_factory=list)
     points: int = Field(0, ge=0, le=10000)
@@ -36,7 +37,8 @@ class ChallengeCreate(BaseModel):
 
 
 class ChallengeUpdate(BaseModel):
-    title: str | None = None
+    model_config = ConfigDict(from_attributes=True)
+    name: str | None = None
     description: str | None = Field(None, max_length=2000)
     tags: list[str] | None = None
     points: int | None = Field(None, ge=0, le=10000)
@@ -68,10 +70,13 @@ class ChallengeUpdate(BaseModel):
 
 
 class Challenge(ChallengeCreate):
+    model_config = ConfigDict(from_attributes=True)
+    name: str | None = None
+    description: str | None = Field(None, max_length=2000)
+    tags: list[str] | None = None
+    points: int | None = Field(None, ge=0, le=10000)
+    flag: str | None = Field(None, min_length=1, max_length=200)
+    visible: bool | None = None
     id: int
-    visible: bool = True
     created_at: datetime
     updated_at: datetime | None = None
-
-    class ConfigDict:
-        from_attributes = True
