@@ -4,6 +4,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from auth.dependencies import get_session
 from core.db import Base
 
 # Replace 'Base' with your SQLAlchemy declarative base
@@ -62,6 +63,10 @@ async def async_session(async_engine):
         await session.rollback()
 
 
+async def default_super_admin_session():
+    return {"username": "admin@privateer.localhost"}
+
+
 @pytest.fixture(scope="function")
 async def async_client(async_session):
     # Override the dependency for the database session in FastAPI
@@ -69,6 +74,7 @@ async def async_client(async_session):
         yield async_session
 
     app.dependency_overrides["get_session"] = override_get_session
+    app.dependency_overrides[get_session] = default_super_admin_session
 
     logger = logging.getLogger("uvicorn")
     logger.warn("getting a new async client")
@@ -78,4 +84,5 @@ async def async_client(async_session):
         yield client
 
     # Clean up the dependency override
-    del app.dependency_overrides["get_session"]
+    if "get_session" in app.dependency_overrides:
+        del app.dependency_overrides["get_session"]
