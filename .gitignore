@@ -266,6 +266,9 @@ Thumbs.db:encryptable
 ehthumbs.db
 ehthumbs_vista.db
 
+### Vite js ###
+src/frontend/.vite
+
 # Dump file
 *.stackdump
 
