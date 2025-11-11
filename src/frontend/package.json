@@ -40,6 +40,7 @@
     "@fsouza/prettierd": "^0.26.2",
     "@tailwindcss/postcss": "^4.1.16",
     "@tailwindcss/vite": "^4.1.15",
+    "@tanstack/vue-query-devtools": "^5.91.0",
     "@testing-library/vue": "^8.1.0",
     "@types/node": "^24.10.0",
     "@vitejs/plugin-vue": "^6.0.1",

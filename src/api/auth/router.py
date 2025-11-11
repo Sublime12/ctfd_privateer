@@ -26,7 +26,6 @@ class LoginFormRequest(BaseModel):
 
 
 class MeOut(BaseModel):
-    id: int
     username: str
 
 

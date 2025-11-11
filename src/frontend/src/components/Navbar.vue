@@ -1,15 +1,25 @@
 <script setup lang="ts">
+import { useMe } from '@/core/auth';
 import { ref, computed } from 'vue';
-import { useRoute } from 'vue-router';
 const open = ref(false);
 const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
 const label = computed(() => (open.value ? 'Close menu' : 'Open menu'));
 
+const { isAuth } = useMe();
+
 const guestLinks = [
   { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
 ];
+
+const authLinks = [
+  { name: 'Home', path: '/' },
+  { name: 'Challenges', path: '/challenges' },
+  { name: 'Scoreboards', path: '/scoreboards' },
+];
+
+const links = computed(() => (isAuth.value ? authLinks : guestLinks));
 </script>
 
 <template>
@@ -41,7 +51,7 @@ const guestLinks = [
       class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] bg-gray-400 px-6 py-3 text-xl text-white opacity-0 transition-all duration-300 ease-in-out"
       :class="open ? 'visible opacity-100' : 'invisible opacity-0'"
     >
-      <li v-for="link in guestLinks" :key="link.path" class="elementNavbar" role="none">
+      <li v-for="link in links" :key="link.path" class="elementNavbar" role="none">
         <RouterLink :to="link.path" v-slot="{ href, isActive, navigate }">
           <a
             :href="href"
