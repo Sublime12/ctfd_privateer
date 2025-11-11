@@ -4,28 +4,23 @@ import type { Challenge } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { toRefs } from 'vue';
 
-
-const props = defineProps<{challenge: Challenge}>();
+const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
 
 const dialog = useDialogStore();
 
 function openModal() {
-  dialog.show(ChallengeModalCard, {challenge: challenge});
+  dialog.show(ChallengeModalCard, { challenge: challenge });
 }
 </script>
 
 <template>
-  <div class="h-60 w-[400px] bg-[#2E78A7] rounded-2xl flex justify-center items-center">
+  <div class="flex h-60 w-[400px] items-center justify-center rounded-2xl bg-[#2E78A7]">
     <div class="flex flex-col items-center">
-      <span 
-        @click="openModal()"
-        class="text-2xl text-white font-barlow font-bold cursor-pointer"
-      >
+      <span @click="openModal()" class="font-barlow cursor-pointer text-2xl font-bold text-white">
         {{ challenge.title }}
       </span>
       <span class="text-white">{{ challenge.points }} points</span>
-    
     </div>
   </div>
 </template>

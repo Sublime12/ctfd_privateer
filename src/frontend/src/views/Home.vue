@@ -1,67 +1,66 @@
 <script setup lang="ts">
 import Footer from '@/components/Footer.vue';
-
 </script>
 
 <template>
-    <div class="min-h-screen bg-cover bg-center bg-no-repeat home flex items-center flex-col justify-center">
-        
-        <div class="side-line-left">
-          <img class="brand-vertical" src="../img/logo_bn_wht_no_icon.png" alt="Privateer vertical logo" />
-        </div>
-        <div class="left-line"></div>
-        <div class="side-line-right right-line"></div>
+  <div
+    class="home flex min-h-screen flex-col items-center justify-center bg-cover bg-center bg-no-repeat"
+  >
+    <div class="side-line-left">
+      <img
+        class="brand-vertical"
+        src="../img/logo_bn_wht_no_icon.png"
+        alt="Privateer vertical logo"
+      />
+    </div>
+    <div class="left-line"></div>
+    <div class="side-line-right right-line"></div>
 
+    <div class="flex items-center justify-center justify-items-center">
+      <img src="../img/flag.png" alt="" class="" />
+      <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white">CTF</h1>
+    </div>
+    <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    </h2>
+  </div>
 
-        <div class="flex justify-center justify-items-center items-center ">
-            <img src="../img/flag.png" alt="" class="">
-            <h1 class="title-ctf text-white text-center self-end text-9xl -ml-30">CTF</h1>
-        </div>
-        <h2 class="font-poppins text-4xl text-white font-extralight tracking-wide uppercase mt-10">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</h2>
-     </div>        
-
-   
-    <Footer></Footer>
+  <Footer></Footer>
 </template>
 
 <style scoped>
-
-.home{
-
-    background-image: url('../img/home_header.png');
-    background-size: cover; 
-    background-position: center; 
-    height: 100vh;
+.home {
+  background-image: url('../img/home_header.png');
+  background-size: cover;
+  background-position: center;
+  height: 100vh;
 }
-.home::before{
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.2); 
-    z-index: 0;
+.home::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.2);
+  z-index: 0;
 }
 
-.home > *{
-    position: relative;
-    z-index: 1;
+.home > * {
+  position: relative;
+  z-index: 1;
 }
-
-
-
 
 .side-line-left {
   position: absolute;
-  
+
   top: 2rem;
   left: 4.5rem;
   transform: translateX(-50%);
   z-index: 3;
-  pointer-events: none; 
+  pointer-events: none;
 }
 
 .brand-vertical {
   display: block;
- 
+
   height: clamp(72px, 18vh, 140px);
   width: auto;
 }
@@ -86,20 +85,20 @@ import Footer from '@/components/Footer.vue';
   z-index: 2;
 }
 
-
 .title-ctf::after {
-  content: "_";
+  content: '_';
   animation: blink 1s steps(1) infinite;
   margin-left: 2px;
 }
 
 @keyframes blink {
-  0%, 50% {
+  0%,
+  50% {
     opacity: 1;
   }
-  50.01%, 100% {
+  50.01%,
+  100% {
     opacity: 0;
   }
 }
-
 </style>
