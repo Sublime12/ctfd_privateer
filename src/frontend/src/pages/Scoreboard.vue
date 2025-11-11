@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import scoreboardHeader from '@/img/scoreboard_header.png';
+import scoreboardHeader from '@/assets/img/scoreboard_header.png';
 import HeaderPage from '@/components/HeaderPage.vue';
 </script>
 
