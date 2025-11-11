@@ -14,10 +14,7 @@
 
       <ul class="footer-btn flex flex-col items-center gap-4 md:flex-row md:gap-12">
         <li>
-          <router-link
-            :to="{ name: 'list-challenges' }"
-            class="link-underline cursor-pointer uppercase"
-          >
+          <router-link to="/challenges" class="link-underline cursor-pointer uppercase">
             btn1
           </router-link>
         </li>

@@ -7,7 +7,7 @@ const { data: challenges, isFetching } = useListChallengesQuery();
 
 <template>
   <div
-    class="flex h-[720px] items-center justify-center bg-gray-200 bg-[url(src/img/challenge_header.png)] bg-contain bg-center"
+    class="flex h-[720px] items-center justify-center bg-gray-200 bg-[url(src/assets/img/challenge_header.png)] bg-contain bg-center"
   >
     <div class="font-barlow text-6xl font-bold text-white">CHALLENGES</div>
   </div>
