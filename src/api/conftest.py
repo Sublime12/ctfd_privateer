@@ -1,14 +1,14 @@
-import pytest
 import logging
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from core.db import Base
 
 # Replace 'Base' with your SQLAlchemy declarative base
 from core.settings import settings
-from core.db import Base
 from main import app
-from httpx import ASGITransport, AsyncClient
-from py_pglite import PGliteManager
-
 from scripts.seed import truncate_and_seed
 
 

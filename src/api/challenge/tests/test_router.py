@@ -1,10 +1,8 @@
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
-from httpx import AsyncClient, ASGITransport
-from scripts.seed import chal_simple, chal_hidden
+from httpx import AsyncClient
 
-from main import app
+from scripts.seed import chal_hidden, chal_simple
 
 
 async def _create_challenge_as_admin(async_client: AsyncClient, payload=None):

@@ -1,13 +1,13 @@
-import logging
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from .service import ChallengeService
 from core.db import get_session
+
 from .datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
 )
+from .service import ChallengeService
 
 
 def get_challenge_service(session=Depends(get_session)):
