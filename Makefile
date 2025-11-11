@@ -1,11 +1,10 @@
-.PHONY: test-frontend test fastapi certs-install
+.PHONY: test-frontend test fastapi certs-install api-generate-migration api-migrate api-seed api-truncate api-regenerate api-db-schema api-class-diagram
 
 ifneq (,$(wildcard ./.env))
 include .env
 export
 endif
 
-FRONTEND_DIR=src/frontend
 COMPOSE := docker compose
 
 up:
@@ -59,7 +58,7 @@ api-db-schema:
 api-class-diagram:
 	pyreverse -o puml -p main src/api
 test-frontend:
-	npm --prefix $(FRONTEND_DIR) run test
+	docker exec --env-file .env -it frontend npm --prefix /app run test
 
 certs-install:
 	script/install-local-certs.sh
