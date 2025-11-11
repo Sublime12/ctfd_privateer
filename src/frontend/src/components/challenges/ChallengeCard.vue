@@ -12,6 +12,10 @@ const dialog = useDialogStore();
 function openModal() {
   dialog.show(ChallengeModalCard, { challenge: challenge });
 }
+
+function openEditModal() {
+  dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true });
+}
 </script>
 
 <template>
@@ -24,6 +28,15 @@ function openModal() {
 
       <div class="flex flex-row items-center">
         <span v-for="tag in challenge.tags">&nbsp;{{ tag }}&nbsp;</span>
+      </div>
+      <div class="pt-3">
+        <button
+          @click.stop="openEditModal()"
+          class="rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
+          type="button"
+        >
+          Modifier
+        </button>
       </div>
     </div>
   </div>
