@@ -2,6 +2,7 @@ import Challenge from './pages/Challenge.vue';
 import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from './pages/auth/Login.vue';
+import { isClientLoggedIn } from './core/auth';
 
 const routes = [
   { path: '/', component: Home, meta: {} },
@@ -12,6 +13,13 @@ const routes = [
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+});
+
+router.beforeEach(async (to) => {
+  const authed = isClientLoggedIn();
+  if (to.meta.guest && authed) return { path: '/challenges' };
+  if (to.meta.auth && !authed) return { path: '/auth/login', query: { redirect: to.fullPath } };
+  return true;
 });
 
 export default router;

@@ -62,8 +62,6 @@ export function useMe() {
     queryKey: ['me'],
     queryFn: me,
     retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
   });
 
   const isAuth = computed(() => !!query.data.value);
