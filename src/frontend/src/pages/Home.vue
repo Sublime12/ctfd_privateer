@@ -30,7 +30,8 @@ import Footer from '@/components/Footer.vue';
 
 <style scoped>
 .home {
-  background-image: url('../assets/img/home_header.png');
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('../assets/img/home_header.png');
   background-size: cover;
   background-position: center;
   height: 100vh;
