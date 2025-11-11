@@ -15,12 +15,16 @@ function openModal() {
 </script>
 
 <template>
-  <div class="flex h-60 w-[400px] items-center justify-center rounded-2xl bg-[#2E78A7]">
+  <div class="m-4 flex h-60 w-[400px] items-center justify-center rounded-2xl bg-[#2E78A7]">
     <div class="flex flex-col items-center">
       <span @click="openModal()" class="font-barlow cursor-pointer text-2xl font-bold text-white">
-        {{ challenge.title }}
+        {{ challenge.name }}
       </span>
       <span class="text-white">{{ challenge.points }} points</span>
+
+      <div class="flex flex-row items-center">
+        <span v-for="tag in challenge.tags">&nbsp;{{ tag }}&nbsp;</span>
+      </div>
     </div>
   </div>
 </template>

@@ -39,6 +39,8 @@ fmt:
 
 lint:
 	ruff check . --fix
+frontend-fmt:
+	docker exec --env-file .env -it frontend npm --prefix /app run -s format
 
 test: test-api
 test-api:
@@ -47,6 +49,8 @@ api-generate-migration:
 	docker exec --env-file .env -it api alembic revision --autogenerate -m "$(REV_NAME)"
 api-migrate:
 	docker exec --env-file .env -it api alembic upgrade head
+api-migrate-down:
+	docker exec --env-file .env -it api alembic downgrade $(REV)
 api-regenerate:
 	docker exec --env-file .env -it api python3 main.py --script regenerate_db
 api-truncate:

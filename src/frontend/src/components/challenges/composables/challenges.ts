@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 const ChallengeSchema = z.object({
   id: z.number(),
-  title: z.string(),
+  name: z.string(),
   description: z.string(),
   tags: z.array(z.string()),
   points: z.number(),
@@ -19,8 +19,22 @@ export type Challenge = z.infer<typeof ChallengeSchema>;
 
 export async function listChallenges() {
   const { data } = await api.get('/challenges/');
-  console.log('data: ', data);
-  return ListChallengeSchema.parse(data);
+  let byTags = {};
+  try {
+    let challenges = ListChallengeSchema.parse(data);
+    for (const chal of challenges) {
+      for (const tag of chal.tags) {
+        if (!byTags[tag]) {
+          byTags[tag] = [];
+        }
+        byTags[tag].push(chal);
+      }
+    }
+    return byTags;
+  } catch (e) {
+    console.log(e);
+    return {};
+  }
 }
 
 export function useListChallengesQuery() {
