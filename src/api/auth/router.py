@@ -90,3 +90,11 @@ async def register(request: Request, body: RegisterRequest, db: DbSession):
     await make_session(request, user)
 
     return user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(request: Request) -> Response:
+    request.state.session.clear()
+    request.state.mark_session_dirty()
+    await request.state.rotate_sid()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

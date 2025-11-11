@@ -3,11 +3,13 @@ import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from './pages/auth/Login.vue';
 import { isClientLoggedIn } from './core/auth';
+import Logout from './pages/auth/Logout.vue';
 
 const routes = [
   { path: '/', component: Home, meta: {} },
   { path: '/challenges', component: Challenge, meta: { auth: true } },
   { path: '/auth/login', component: Login, meta: { guest: true } },
+  { path: '/auth/logout', component: Logout, meta: { auth: true } },
 ];
 
 export const router = createRouter({

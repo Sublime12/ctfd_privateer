@@ -41,6 +41,11 @@ export async function login(payload: LoginPayload) {
   return res.data;
 }
 
+export async function logout(payload: LoginPayload) {
+  const res = await api.post<void>('/auth/logout', payload);
+  return res.data;
+}
+
 export interface User {
   id: number;
   username: string;
