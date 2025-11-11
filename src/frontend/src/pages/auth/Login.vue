@@ -37,8 +37,8 @@ async function onSubmit(e: Event) {
   <div class="flex min-h-screen flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
     <div class="w-full max-w-sm space-y-10">
       <div>
-        <h2 class="mt-10 text-center text-2xl font-bold tracking-tight text-zinc-950">Connexion</h2>
-        <p class="text-center text-sm/6 text-zinc-500">
+        <h2 class="mt-10 text-center text-2xl font-bold tracking-tight">Connexion</h2>
+        <p class="text-center text-sm/6">
           Nouveau au CTF?
           {{ ' ' }}
           <a href="/auth/register" class="font-semibold text-blue-600 hover:text-blue-500"
@@ -56,7 +56,7 @@ async function onSubmit(e: Event) {
       </div>
       <form class="space-y-6" @submit="onSubmit" novalidate>
         <div>
-          <label for="email" class="block text-sm/6 font-medium text-zinc-800"
+          <label for="email" class="block text-sm/6 font-medium text-zinc-100"
             >Nom d'utilisateur</label
           >
           <div class="mt-2">
@@ -67,13 +67,13 @@ async function onSubmit(e: Event) {
               autocomplete="username"
               required
               :disabled="isPending"
-              class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-zinc-900 outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
+              class="block w-full rounded-md bg-zinc-900 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-800 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>
 
         <div>
-          <label for="password" class="block text-sm/6 font-medium text-zinc-800"
+          <label for="password" class="block text-sm/6 font-medium text-zinc-100"
             >Mot de passe</label
           >
           <div class="mt-2">
@@ -84,16 +84,8 @@ async function onSubmit(e: Event) {
               autocomplete="current-password"
               required
               :disabled="isPending"
-              class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-zinc-900 outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
+              class="block w-full rounded-md bg-zinc-900 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-800 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
             />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <div class="text-sm/6">
-            <a href="/auth/forgot-password" class="font-semibold text-blue-600 hover:text-blue-500"
-              >Mot de passe oublié?</a
-            >
           </div>
         </div>
 

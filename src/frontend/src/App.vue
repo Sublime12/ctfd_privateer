@@ -5,8 +5,10 @@ import { VueQueryDevtools } from '@tanstack/vue-query-devtools';
 </script>
 
 <template>
-  <Navbar />
-  <GlobalDialog />
-  <RouterView />
-  <VueQueryDevtools />
+  <div class="bg-zinc-950 text-zinc-50">
+    <Navbar />
+    <GlobalDialog />
+    <RouterView />
+    <VueQueryDevtools />
+  </div>
 </template>

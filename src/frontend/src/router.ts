@@ -6,7 +6,7 @@ import { isClientLoggedIn } from './core/auth';
 import Logout from './pages/auth/Logout.vue';
 
 const routes = [
-  { path: '/', component: Home, meta: {} },
+  { path: '/', component: Home, meta: { auth: false, guest: false } },
   { path: '/challenges', component: Challenge, meta: { auth: true } },
   { path: '/auth/login', component: Login, meta: { guest: true } },
   { path: '/auth/logout', component: Logout, meta: { auth: true } },
