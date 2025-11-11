@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
-import {
-  Challenge,
-  listChallenges,
-  useListChallengesQuery,
-} from '@/components/challenges/composables/challenges';
-import { computed, onMounted } from 'vue';
+import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
 
 const { data: challenges, isFetching } = useListChallengesQuery();
 </script>

@@ -17,7 +17,7 @@ const ListChallengeSchema = z.array(ChallengeSchema);
 
 export type Challenge = z.infer<typeof ChallengeSchema>;
 
-async function listChallenges() {
+export async function listChallenges() {
   const { data } = await api.get('/challenges/');
   console.log('data: ', data);
   return ListChallengeSchema.parse(data);

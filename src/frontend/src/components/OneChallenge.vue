@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import FlagInput from '@/components/FlagInput.vue';
-import { ref } from 'vue';
 //-----Font Awesome -----//
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { library } from '@fortawesome/fontawesome-svg-core';
