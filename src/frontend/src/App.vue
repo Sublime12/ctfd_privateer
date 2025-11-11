@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import GlobalDialog from '@/components/dialogs/GlobalDialog.vue';
 import Navbar from '@/components/Navbar.vue';
-
 </script>
 
 <template>
@@ -9,7 +8,5 @@ import Navbar from '@/components/Navbar.vue';
     <Navbar />
     <GlobalDialog />
     <RouterView />
-    
-
   </div>
 </template>

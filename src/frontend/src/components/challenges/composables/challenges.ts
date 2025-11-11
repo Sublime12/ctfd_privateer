@@ -1,5 +1,5 @@
-import api from "@/core/api";
-import { useQuery } from "@tanstack/vue-query";
+import api from '@/core/api';
+import { useQuery } from '@tanstack/vue-query';
 import { z } from 'zod';
 
 const ChallengeSchema = z.object({
@@ -12,14 +12,14 @@ const ChallengeSchema = z.object({
   visible: z.boolean(),
   created_at: z.string().nullable().optional(),
   updated_at: z.string().nullable().optional(),
-})
+});
 const ListChallengeSchema = z.array(ChallengeSchema);
 
 export type Challenge = z.infer<typeof ChallengeSchema>;
 
 async function listChallenges() {
   const { data } = await api.get('/challenges/');
-  console.log("data: ", data);
+  console.log('data: ', data);
   return ListChallengeSchema.parse(data);
 }
 
