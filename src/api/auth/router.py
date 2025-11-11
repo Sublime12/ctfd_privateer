@@ -1,7 +1,12 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response, status
+from passlib.context import CryptContext
 from pydantic import BaseModel
 
-router = APIRouter()
+from api.auth.models.user import User
+from api.core.db import DbSession
+
+router = APIRouter(prefix="/api")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def require_user(request: Request):
@@ -13,15 +18,24 @@ def require_user(request: Request):
 
 class LoginFormRequest(BaseModel):
     username: str
-    password: str | None = None
+    password: str
+
+
+class MeOut(BaseModel):
+    username: str
+
+
+async def make_session(request: Request, user: User):
+    request.state.session["uid"] = user.id
+    request.state.session["username"] = user.username
+    request.state.mark_session_dirty()
+    await request.state.rotate_sid()
 
 
 @router.post("/login")
-async def login(request: Request, form: LoginFormRequest):
-    if form.username != "admin" or form.password != "password":
+async def login(request: Request, body: LoginFormRequest, db: DbSession):
+    user = await User.get_user_by_username(db, body.username)
+    if not user or not pwd_context.verify(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid authentication")
-    request.state.session["uid"] = 1
-    request.state.session["username"] = form.username
-    request.state.mark_session_dirty()
-    await request.state.rotate_sid()
-    return {"ok": True}
+    await make_session(request, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
