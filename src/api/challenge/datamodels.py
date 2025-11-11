@@ -71,7 +71,12 @@ class ChallengeUpdate(BaseModel):
 
 class Challenge(ChallengeCreate):
     model_config = ConfigDict(from_attributes=True)
+    name: str | None = None
+    description: str | None = Field(None, max_length=2000)
+    tags: list[str] | None = None
+    points: int | None = Field(None, ge=0, le=10000)
+    flag: str | None = Field(None, min_length=1, max_length=200)
+    visible: bool | None = None
     id: int
-    visible: bool = True
     created_at: datetime
     updated_at: datetime | None = None

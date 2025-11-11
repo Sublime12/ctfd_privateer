@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from .service import ChallengeService
@@ -75,6 +76,4 @@ async def set_visibility(cid: int, visible: bool, admin: bool = Depends(is_admin
     updated = await get_challenge_service().update_challenge(
         cid=cid, payload=ChallengeUpdate(visible=visible)
     )
-    if not updated:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     return updated

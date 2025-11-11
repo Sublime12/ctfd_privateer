@@ -1,4 +1,5 @@
 import itertools
+import logging
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
@@ -140,11 +141,11 @@ _id_counter = itertools.count(1)
 class ChallengeService:
     def __init__(self, db: AsyncSession):
         self.db = db
+        self.logger = logging.getLogger("uvicorn")
 
     async def with_challenge(self, id: int):
         async for db in self.db:
-            result = await db.execute(select(ChallengeDB).where(ChallengeDB.id == id))
-            chal = result.scalars().first()
+            chal = await db.get(ChallengeDB, id)
             if chal is None:
                 raise HTTPException(status_code=404, detail="Challenge not found")
             return chal
@@ -155,7 +156,7 @@ class ChallengeService:
             query = query.where(ChallengeDB.visible).order_by(ChallengeDB.id)
         async for db in self.db:
             results = await db.execute(query)
-            return [Challenge.model_validate(c) for c in results.scalars()]
+        return [Challenge.model_validate(c) for c in results.scalars()]
 
     async def create_challenge(self, payload: ChallengeCreate) -> Challenge | None:
         # TODO => Missing an admin or challenge designer check
@@ -172,7 +173,7 @@ class ChallengeService:
                 )
                 .returning(ChallengeDB)
             )
-            return Challenge.model_validate(result.scalars().one())
+        return Challenge.model_validate(result.scalars().one())
 
     async def get_challenge(self, cid: int) -> Challenge | None:
         return Challenge.model_validate(await self.with_challenge(id=cid))
@@ -184,12 +185,15 @@ class ChallengeService:
         chal = await self.with_challenge(id=cid)
 
         for var, value in vars(payload).items():
-            setattr(chal, var, value) if value else None
+            setattr(chal, var, value) if value is not None else None
+
         chal.updated_at = datetime.now(UTC)
+        # force update emit via autoflush
         async for db in self.db:
+            db.flush()
             await db.commit()
-            await db.refresh(chal)
-            return Challenge.model_validate(chal)
+            chal = await self.with_challenge(id=cid)
+        return Challenge.model_validate(chal)
 
     async def delete_challenge(self, cid: int) -> bool:
         # TODO => Missing an admin or challenge owner check
@@ -197,4 +201,5 @@ class ChallengeService:
         async for db in self.db:
             await db.delete(chal)
             await db.flush()
-            return True
+            await db.commit()
+        return True

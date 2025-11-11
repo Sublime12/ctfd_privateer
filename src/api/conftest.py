@@ -23,6 +23,7 @@ def anyio_backend():
 async def async_engine():
     # Use a separate test database URL!
     engine = create_async_engine(settings.postgres_url.replace("@db:", "@db-test:"), echo=True)
+    engine.execution_options(isolation_level="AUTOCOMMIT")
 
     # 1. Create all tables before the test session starts
     async with engine.begin() as conn:
@@ -48,9 +49,11 @@ async def async_engine():
 async def async_session(async_engine):
     # Create a sessionmaker that binds to the engine
     AsyncTestingSessionLocal = async_sessionmaker(
-        autocommit=False, autoflush=False, bind=async_engine, class_=AsyncSession
+        autoflush=False, bind=async_engine, class_=AsyncSession
     )
 
+    logger = logging.getLogger("uvicorn")
+    logger.warn("getting a new async session")
     # Start a transaction for the test
     async with AsyncTestingSessionLocal() as session, session.begin():
         # Yield the session to the test
@@ -66,6 +69,9 @@ async def async_client(async_session):
         yield async_session
 
     app.dependency_overrides["get_session"] = override_get_session
+
+    logger = logging.getLogger("uvicorn")
+    logger.warn("getting a new async client")
 
     # Use httpx.AsyncClient to test the FastAPI app
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
