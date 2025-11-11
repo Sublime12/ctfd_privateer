@@ -5,10 +5,12 @@ import Login from './pages/auth/Login.vue';
 import { isClientLoggedIn } from './core/auth';
 import Logout from './pages/auth/Logout.vue';
 import Register from './pages/auth/Register.vue';
+import Scoreboard from './pages/Scoreboard.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
   { path: '/challenges', component: Challenge, meta: { auth: true } },
+  { path: '/scoreboard', component: Scoreboard, meta: { auth: true } },
   { path: '/auth/login', component: Login, meta: { guest: true } },
   { path: '/auth/register', component: Register, meta: { guest: true } },
   { path: '/auth/logout', component: Logout, meta: { auth: true } },

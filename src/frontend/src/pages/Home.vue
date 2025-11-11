@@ -1,6 +1,4 @@
-<script setup lang="ts">
-import Footer from '@/components/Footer.vue';
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <div
@@ -24,8 +22,6 @@ import Footer from '@/components/Footer.vue';
       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
     </h2>
   </div>
-
-  <Footer></Footer>
 </template>
 
 <style scoped>
