@@ -9,4 +9,5 @@ import { VueQueryDevtools } from '@tanstack/vue-query-devtools';
   <GlobalDialog />
   <RouterView />
   <VueQueryDevtools />
+  <Toaster />
 </template>

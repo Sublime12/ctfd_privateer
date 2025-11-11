@@ -2,16 +2,10 @@
 import { ref } from 'vue';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import type { AxiosError } from 'axios';
-import {
-  login,
-  type LoginPayload,
-  type ErrorBody,
-  loginOnClient,
-  register,
-  RegisterPayload,
-} from '@/core/auth';
+import { type ErrorBody, loginOnClient, register, RegisterPayload } from '@/core/auth';
 import { router } from '@/router';
 import { Button } from '@/components/ui/button';
+import { toast } from 'vue-sonner';
 
 const username = ref('');
 const password = ref('');
@@ -36,6 +30,9 @@ async function onSubmit(e: Event) {
   reset();
   if (!username.value || !password.value) return;
   await mutateAsync({ username: username.value.trim(), password: password.value });
+  toast(`Le compte CTF ${username.value} a bien été créé !`, {
+    description: 'Commencer votre CTF',
+  });
 }
 </script>
 
