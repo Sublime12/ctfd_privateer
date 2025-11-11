@@ -9,3 +9,6 @@ alembic
 redis
 asyncpg
 passlib
+trio
+pytest-anyio
+py-pglite
