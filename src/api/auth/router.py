@@ -26,6 +26,7 @@ class LoginFormRequest(BaseModel):
 
 
 class MeOut(BaseModel):
+    id: int
     username: str
 
 
@@ -39,13 +40,13 @@ async def make_session(request: Request, user: User):
 DbSession = Annotated[AsyncSession, Depends(get_session)]
 
 
-@router.post("/login")
+@router.post("/login", response_model=MeOut)
 async def login(request: Request, body: LoginFormRequest, db: DbSession):
     user = await User.get_user_by_username(db, body.username)
     if not user or not pwd_context.verify(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid authentication")
     await make_session(request, user)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return user
 
 
 @router.get("/me", response_model=MeOut)

@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import type { AxiosError } from 'axios';
-import { login, type LoginPayload, type ErrorBody, useMe } from '@/core/auth';
+import { login, type LoginPayload, type ErrorBody, useMe, loginOnClient } from '@/core/auth';
 import { router } from '@/router';
 
 const username = ref('');
@@ -18,8 +18,9 @@ const { mutateAsync, isPending, isError, error, reset } = useMutation<
   LoginPayload
 >({
   mutationFn: login,
-  onSuccess: async () => {
-    client.setQueryData(['me'], { id: 0, username: username.value });
+  onSuccess: async (user) => {
+    client.setQueryData(['me'], user);
+    loginOnClient(user);
     await router.push('/challenges');
   },
 });
