@@ -21,6 +21,10 @@ const { mutateAsync, isPending, isError, error, reset } = useMutation<
   onSuccess: async (user) => {
     client.setQueryData(['me'], user);
     loginOnClient(user);
+    console.log('crating toast');
+    toast(`Le compte CTF ${username.value} a bien été créé !`, {
+      description: 'Commencer votre CTF',
+    });
     await router.push('/challenges');
   },
 });
@@ -30,9 +34,6 @@ async function onSubmit(e: Event) {
   reset();
   if (!username.value || !password.value) return;
   await mutateAsync({ username: username.value.trim(), password: password.value });
-  toast(`Le compte CTF ${username.value} a bien été créé !`, {
-    description: 'Commencer votre CTF',
-  });
 }
 </script>
 
