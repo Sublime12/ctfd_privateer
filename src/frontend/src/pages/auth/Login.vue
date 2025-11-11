@@ -1,24 +1,15 @@
 <script setup lang="ts">
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { ref } from 'vue';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import type { AxiosError } from 'axios';
-import { login, type LoginPayload, type ErrorBody, useMe, loginOnClient } from '@/core/auth';
+import { login, type LoginPayload, type ErrorBody, loginOnClient } from '@/core/auth';
 import { router } from '@/router';
+import { Button } from '@/components/ui/button';
 
 const username = ref('');
 const password = ref('');
 
 const client = useQueryClient();
-
-const { isAuth } = useMe();
 
 const { mutateAsync, isPending, isError, error, reset } = useMutation<
   void,
@@ -49,7 +40,7 @@ async function onSubmit(e: Event) {
         <p class="text-center text-sm/6">
           Nouveau au CTF?
           {{ ' ' }}
-          <a href="/auth/register" class="font-semibold text-blue-600 hover:text-blue-500"
+          <a href="/auth/register" class="text-primary hover:text-primary/90 font-semibold"
             >S'inscrire</a
           >
         </p>
@@ -75,7 +66,7 @@ async function onSubmit(e: Event) {
               autocomplete="username"
               required
               :disabled="isPending"
-              class="block w-full rounded-md bg-zinc-50 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
+              class="focus:outline-primary block w-full rounded-md bg-zinc-50 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>
@@ -92,20 +83,16 @@ async function onSubmit(e: Event) {
               autocomplete="current-password"
               required
               :disabled="isPending"
-              class="block w-full rounded-md bg-zinc-50 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 disabled:opacity-60 sm:text-sm/6"
+              class="focus:outline-primary block w-full rounded-md bg-zinc-50 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>
 
         <div>
-          <button
-            type="submit"
-            :disabled="isPending"
-            class="flex w-full justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm/6 font-semibold text-zinc-50 shadow-xs hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60"
-          >
+          <Button type="submit" variant="default" :disabled="isPending" class="w-full">
             <span v-if="isPending">Connexion...</span>
             <span v-else>Log in</span>
-          </button>
+          </Button>
         </div>
       </form>
     </div>

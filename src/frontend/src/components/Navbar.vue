@@ -65,7 +65,7 @@ const links = computed(() => (isAuth.value ? authLinks : guestLinks));
             class="link-underline"
             role="menuitem"
             :aria-current="isActive ? 'page' : undefined"
-            :class="isActive ? 'underline' : ''"
+            :class="isActive ? 'font-medium' : ''"
           >
             {{ link.name }}
           </a>
