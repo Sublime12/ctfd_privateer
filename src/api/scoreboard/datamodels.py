@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SOLVES_MAX = 1000
 
+# class Submission(BaseModel)
+
 
 class SolveRecord(BaseModel):
     challenge_id: int = Field(..., ge=1)

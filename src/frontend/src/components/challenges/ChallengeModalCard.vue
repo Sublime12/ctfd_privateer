@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { Challenge } from '@/components/challenges/composables/challenges';
-import { toRefs, ref } from 'vue';
 import api from '@/core/api';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { useQueryClient } from '@tanstack/vue-query';
 import { listChallenges } from '@/components/challenges/composables/challenges';
+import {
+  useCheckChallengeSolvedQuery,
+  useSubmitFlagMutation,
+} from '@/components/challenges/composables/challenges';
+import { computed, onMounted, ref, toRefs, watch } from 'vue';
+
 
 const props = defineProps<{ challenge: Challenge; editMode?: boolean }>();
 const { challenge, editMode } = toRefs(props as any);
@@ -56,6 +61,23 @@ async function save() {
 
 function cancel() {
   dialog.close();
+}
+
+const submissionFlag = ref('');
+
+const { mutateAsync: submitFlag } = useSubmitFlagMutation();
+
+const { data: submissionStatus, refetch } = useCheckChallengeSolvedQuery(challenge);
+const isValidFlag = computed(() => {
+  if (!submissionStatus.value) {
+    return false;
+  }
+  return submissionStatus.value.is_valid;
+});
+
+async function handleFlagUpdate() {
+  await submitFlag({ flag: flag.value, challengeId: challenge.value.id });
+  await refetch();
 }
 </script>
 <template>
@@ -124,25 +146,33 @@ function cancel() {
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
-          <div class="flex items-end justify-between space-x-3">
+          <div class="flex items-end justify-between space-x-3" v-if="!isValidFlag">
             <div class="flex w-1/2 flex-col">
-              <label for="submission" class="font-bold">Entrez le flag</label>
+              <label for="submission">Entrez le flag</label>
               <input
                 class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
                 placeholder=""
                 type=""
                 name="submission"
                 id="submission"
+                v-model="submissionFlag"
               />
             </div>
             <button
-              class="h-10 w-1/2 cursor-not-allowed rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
+              class="h-10 w-1/2 cursor-pointer rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
               type="button"
+              @click="handleFlagUpdate"
             >
-              Vérifier
+              Verifier
             </button>
           </div>
-        </form>
+          <div
+            v-else
+            class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
+          >
+            The challenge has been validated
+          </div>
+        </form>        
       </template>
     </div>
   </div>
