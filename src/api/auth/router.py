@@ -32,6 +32,7 @@ class MeOut(BaseModel):
 async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
     request.state.session["username"] = user.username
+    request.state.session["adminsitrator"] = user.administrator
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
 

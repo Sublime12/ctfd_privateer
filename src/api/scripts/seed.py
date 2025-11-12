@@ -1,7 +1,10 @@
+import os
 from datetime import UTC, datetime
 
+from passlib.context import CryptContext
 from sqlalchemy import delete, insert
 
+from auth.models import User
 from challenge.models import Challenge
 from core.db import get_session
 
@@ -51,6 +54,20 @@ chal_complex_2 = {
 
 all_challenges = [chal_simple, chal_hidden, chal_complex, chal_complex_2]
 
+simple_admin = {"username": "simple.admin@privateer.localhost", "administrator": True}
+user_joe_io = {"username": "joe@team_a.io", "administrator": False}
+user_jill_io = {"username": "jill@team_a.io", "administrator": False}
+super_admins = os.getenv("SUPER_ADMINS", "").split(";")
+all_users = [simple_admin, user_joe_io, user_jill_io]
+
+for sa in super_admins:
+    all_users.append({"username": sa, "administrator": True})
+
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+for user in all_users:
+    user["password_hash"] = pwd_context.hash("privateer")
+
 
 async def truncate():
     """
@@ -62,6 +79,10 @@ async def truncate():
     async for session in get_session():
         await session.execute(delete(Challenge))
         await session.commit()
+    print("Truncating users")
+    async for session in get_session():
+        await session.execute(delete(User))
+        await session.commit()
 
 
 # Keep in mind dependency order with foreign keys should be opposite of
@@ -72,6 +93,14 @@ async def seed():
     Be wary of data here, it has to be production worthy.
     """
     print("Seeding database")
+    print("Seeding users")
+    async for session in get_session():
+        result = await session.scalars(insert(User).returning(User), all_users)
+        users = result.all()
+        await session.commit()
+        for u in users:
+            next(user for user in all_users if user["username"] == u.username)["id"] = u.id
+
     print("Seeding challenges")
     async for session in get_session():
         result = await session.scalars(insert(Challenge).returning(Challenge), all_challenges)
