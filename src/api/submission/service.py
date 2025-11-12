@@ -1,32 +1,47 @@
-from datetime import UTC, datetime
+from sqlalchemy import desc, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from scoreboard.datamodels import (
-    ScoreboardEntry,
-    SolveRecord,
-)
-
-from . import service
+from challenge.service import ChallengeService
+from core.db import get_session
+from submission.models.submission import Submission
 
 
-def record_solve(
-    user_id: int, challenge_id: int, points: int, solved_at: datetime | None = None
-) -> ScoreboardEntry:
-    if solved_at is None:
-        solved_at = datetime.now(UTC)
+class SubmissionService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self.chal_service = ChallengeService(get_session())
 
-    entry = service.find_entry_by_user(user_id)
-    if entry is None:
-        payload = service.ScoreboardEntryCreate(
-            user_id=user_id, username=None, initial_score=0, solves=[]
-        )
-        entry = service.create_entry(payload)
+    async def create(
+        self,
+        challenge_id: int,
+        user_id: int,
+        flag: str,
+        has_succeeded: bool | None,
+    ) -> Submission:
+        challenge = await self.chal_service.get_challenge(cid=challenge_id)
+        assert challenge
+        if not has_succeeded:
+            has_succeeded = flag == challenge.flag
 
-    solve = SolveRecord(challenge_id=challenge_id, points=points, solved_at=solved_at)
-    return service._add_solve_to_entry(entry, solve)
+        submission: Submission = Submission()
+        submission.user_id = user_id
+        submission.challenge_id = challenge_id
+        submission.flag = flag
+        submission.has_succeeded = has_succeeded
 
+        async for db in self.db:
+            db.add(submission)
+            await db.commit()
+        assert submission
+        return submission
 
-def remove_solve(user_id: int, challenge_id: int) -> ScoreboardEntry:
-    entry = service.find_entry_by_user(user_id)
-    if entry is None:
-        raise ValueError("no scoreboard entry for user")
-    return service._remove_solve_from_entry(entry, challenge_id)
+    async def get_latest(self, challenge_id: int, user_id: int) -> Submission | None:
+        async for db in self.db:
+            result = await db.execute(
+                select(Submission)
+                .where(Submission.user_id == user_id, Submission.challenge_id == challenge_id)
+                .order_by(desc(Submission.submitted_at))
+                .limit(1)
+            )
+            return result.scalars().first()
+        return None
