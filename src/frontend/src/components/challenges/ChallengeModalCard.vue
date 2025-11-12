@@ -36,9 +36,7 @@ async function save() {
     payload.flag = flag.value;
     payload.visible = Boolean(visible.value);
 
-    const resp = await api.put(`/challenges/${challenge.value.id}`, payload, {
-      headers: { 'X-Admin': 'true' },
-    });
+    const resp = await api.put(`/challenges/${challenge.value.id}`, payload);
 
     console.log('Saved challenge (server DB):', resp.data);
 

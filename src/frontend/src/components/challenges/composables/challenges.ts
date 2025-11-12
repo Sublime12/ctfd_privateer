@@ -31,7 +31,7 @@ export async function listChallenges() {
       }
     }
 
-    const sortedByTags: Record<string, unknown[]> = {};
+    const sortedByTags: Record<string, Challenge[]> = {};
     const tags = Object.keys(byTags).sort((a, b) =>
       a.localeCompare(b, undefined, { sensitivity: 'base' }),
     );
@@ -39,7 +39,7 @@ export async function listChallenges() {
       const arr = (byTags[t] || [])
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-      sortedByTags[t] = arr as unknown[];
+      sortedByTags[t] = arr as Challenge[];
     }
     return sortedByTags;
   } catch (e) {
@@ -49,7 +49,7 @@ export async function listChallenges() {
 }
 
 export function useListChallengesQuery() {
-  const query = useQuery<Challenge[], Error>({
+  const query = useQuery<Record<string, Challenge[]>, Error>({
     queryKey: ['challenges'],
     queryFn: listChallenges,
   });

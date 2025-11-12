@@ -7,12 +7,6 @@ const api = axios.create({
   withCredentials: true,
 });
 
-try {
-  if (typeof import.meta !== 'undefined' && (import.meta as any).env?.DEV) {
-    api.defaults.headers['X-Admin'] = 'true';
-  }
-} catch (e) {}
-
 api.interceptors.response.use(
   (response) => response,
   async (err) => {
