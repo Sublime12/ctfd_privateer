@@ -8,13 +8,13 @@ class Submission(Base):
     __tablename__ = "submissions"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["user_id"],  # Column in THIS table
-            ["users.id"],  # Target table and column (uses string name)
+            ["user_id"],
+            ["users.id"],
             ondelete="CASCADE",
         ),
         ForeignKeyConstraint(
-            ["challenge_id"],  # Column in THIS table
-            ["challenges.id"],  # Target table and column (uses string name)
+            ["challenge_id"],
+            ["challenges.id"],
             ondelete="CASCADE",
         ),
     )
@@ -27,7 +27,7 @@ class Submission(Base):
     submitted_at: Mapped[DateTime] = mapped_column(
         DateTime(
             timezone=True
-        ),  # Note: Postgres timestamp without tz was used, this might be better
+        ),
         nullable=False,
         server_default=func.now(),
     )

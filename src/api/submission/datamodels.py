@@ -18,14 +18,5 @@ class SubmissionStatus(BaseModel):
             is_valid=submission.has_succeeded,
         )
 
-
-#    def __init__(self):
-#        self.challenge_id = None
-#        self.user_id = None
-#        self.flag = None
-#        self.is_valid = None
-
-
 class SubmissionRequest(BaseModel):
-    # id: int
     flag: str
