@@ -55,6 +55,7 @@ export async function logout(payload: LoginPayload) {
 export interface User {
   id: number;
   username: string;
+  administrator?: boolean;
 }
 
 export async function me() {
