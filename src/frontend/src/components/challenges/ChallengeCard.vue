@@ -9,21 +9,69 @@ const { challenge } = toRefs(props);
 
 const dialog = useDialogStore();
 
+const hiddenGray = 'rgb(131 131 131 / 0.9)';
+
 function openModal() {
   dialog.show(ChallengeModalCard, { challenge: challenge });
+}
+
+function openEditModal() {
+  dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true });
 }
 </script>
 
 <template>
-  <div class="m-4 flex h-60 w-[400px] items-center justify-center rounded-2xl bg-[#2E78A7]">
+  <div
+    @click="openModal()"
+    role="button"
+    tabindex="0"
+    @keydown.enter="openModal()"
+    :class="[
+      'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
+      challenge.visible ? 'bg-[#2E78A7] text-white' : 'bg-gray-300',
+    ]"
+    :style="challenge.visible ? {} : { color: hiddenGray }"
+  >
     <div class="flex flex-col items-center">
-      <span @click="openModal()" class="font-barlow cursor-pointer text-2xl font-bold text-white">
+      <span
+        :class="[
+          'font-barlow text-2xl font-bold',
+          challenge.visible ? 'text-white' : 'text-gray-700',
+        ]"
+      >
         {{ challenge.name }}
       </span>
-      <span class="text-white">{{ challenge.points }} points</span>
+      <span :class="challenge.visible ? 'text-white' : 'text-gray-700'"
+        >{{ challenge.points }} points</span
+      >
 
-      <div class="flex flex-row items-center">
-        <span v-for="tag in challenge.tags">&nbsp;{{ tag }}&nbsp;</span>
+      <div class="mt-3 flex flex-row items-center gap-2">
+        <span
+          v-for="tag in challenge.tags"
+          :key="tag"
+          :class="['rounded-md border px-3 py-0.5 text-sm font-medium', 'shadow-sm']"
+          :style="
+            challenge.visible
+              ? {
+                  borderColor: 'rgb(59 130 246 / 1)',
+                  color: 'rgb(29 78 216 / 1)',
+                  backgroundColor: 'rgb(239 246 255 / 1)',
+                }
+              : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
+          "
+          style="min-width: 40px; text-align: center"
+        >
+          {{ tag }}
+        </span>
+      </div>
+      <div class="mt-4">
+        <button
+          @click.stop="openEditModal()"
+          class="rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
+          type="button"
+        >
+          Modifier
+        </button>
       </div>
     </div>
   </div>

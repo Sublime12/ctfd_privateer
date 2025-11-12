@@ -19,7 +19,7 @@ export type Challenge = z.infer<typeof ChallengeSchema>;
 
 export async function listChallenges() {
   const { data } = await api.get('/challenges/');
-  let byTags = {};
+  let byTags: Record<string, Challenge[]> = {};
   try {
     let challenges = ListChallengeSchema.parse(data);
     for (const chal of challenges) {
@@ -30,7 +30,18 @@ export async function listChallenges() {
         byTags[tag].push(chal);
       }
     }
-    return byTags;
+
+    const sortedByTags: Record<string, Challenge[]> = {};
+    const tags = Object.keys(byTags).sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: 'base' }),
+    );
+    for (const t of tags) {
+      const arr = (byTags[t] || [])
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      sortedByTags[t] = arr as Challenge[];
+    }
+    return sortedByTags;
   } catch (e) {
     console.log(e);
     return {};
@@ -38,7 +49,7 @@ export async function listChallenges() {
 }
 
 export function useListChallengesQuery() {
-  const query = useQuery<Challenge[], Error>({
+  const query = useQuery<Record<string, Challenge[]>, Error>({
     queryKey: ['challenges'],
     queryFn: listChallenges,
   });

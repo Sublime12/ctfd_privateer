@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncIterator
 
 from sqlalchemy import create_engine
@@ -9,10 +10,12 @@ from core.settings import settings
 Base = declarative_base()
 metadata = Base.metadata
 
+echo_logs = os.getenv("ENVIRONMENT", "production") == "development"
+
 engine = create_async_engine(
     settings.postgres_url,
     pool_pre_ping=True,
-    echo=False,
+    echo=echo_logs,
 )
 
 
