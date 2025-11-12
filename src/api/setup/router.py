@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.auth.router import register_user_and_login
+from auth.router import register_user_and_login
 from core.db import get_session
 from setup.models.setting import Setting
 

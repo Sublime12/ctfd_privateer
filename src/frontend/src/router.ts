@@ -2,7 +2,7 @@ import Challenge from './pages/Challenge.vue';
 import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from './pages/auth/Login.vue';
-import { isClientLoggedIn } from './core/auth';
+import { isClientLoggedIn, isSetup } from './core/auth';
 import Logout from './pages/auth/Logout.vue';
 import Register from './pages/auth/Register.vue';
 import Scoreboard from './pages/Scoreboard.vue';
@@ -10,7 +10,7 @@ import Setup from './pages/Setup.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
-  { path: '/setup', component: Setup, meta: { auth: false, guest: true } },
+  { path: '/setup', component: Setup, meta: { auth: false, guest: true, setup: true } },
   { path: '/challenges', component: Challenge, meta: { auth: true } },
   { path: '/scoreboards', component: Scoreboard, meta: { auth: true } },
   { path: '/auth/login', component: Login, meta: { guest: true } },
@@ -25,6 +25,10 @@ export const router = createRouter({
 
 router.beforeEach(async (to) => {
   const authed = isClientLoggedIn();
+  const setup = isSetup();
+  if (!to.meta.setup && !setup) {
+    return { path: '/setup' };
+  }
   if (to.meta.guest && authed) return { path: '/challenges' };
   if (to.meta.auth && !authed) return { path: '/auth/login', query: { redirect: to.fullPath } };
   return true;

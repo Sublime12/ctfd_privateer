@@ -28,13 +28,60 @@ export function isClientLoggedIn() {
   return true;
 }
 
-export function loginOnClient(me: any = null) {
+const setupToken = 'setup';
+
+export function isSetup() {
+  if (typeof window === 'undefined') return;
+  const item = window.localStorage.getItem(setupToken);
+  if (!item) return false;
+  const now = new Date();
+  if (now.getTime() > Number(item)) {
+    window.localStorage.removeItem(loggedInToken);
+    return false;
+  }
+  return true;
+}
+
+export function setupOnClient() {
+  if (typeof window === 'undefined') return;
+  const ttl = 7200000;
+  const now = new Date();
+  const value = (now.getTime() + ttl).toString();
+
+  window.localStorage.setItem(setupToken, value);
+}
+
+export function loginOnClient() {
   if (typeof window === 'undefined') return;
   const ttl = 7200000;
   const now = new Date();
   const value = (now.getTime() + ttl).toString();
 
   window.localStorage.setItem(loggedInToken, value);
+}
+
+interface Setup {
+  name: string;
+  description: string;
+  is_setup: boolean;
+}
+
+export async function getSetup(payload: any) {
+  const res = await api.get<Setup>('/setup', payload);
+  return res.data;
+}
+
+export interface SetupPayload {
+  name: string;
+  description: string;
+  mode: string;
+  username: string;
+  password: string;
+}
+
+export async function setup(payload: SetupPayload) {
+  const res = await api.post<void>('/setup', payload);
+  return res.data;
 }
 
 export async function login(payload: LoginPayload) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod';
 import { Check, Circle, Dot } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -31,6 +31,11 @@ import {
   StepperTitle,
   StepperTrigger,
 } from '@/components/ui/stepper';
+import { useMutation, useQuery } from '@tanstack/vue-query';
+import { AxiosError } from 'axios';
+import { ErrorBody, getSetup, setup, setupOnClient, SetupPayload } from '@/core/auth';
+import { useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 
 const formSchema = [
   z.object({
@@ -65,9 +70,41 @@ const steps = [
   },
 ];
 
-function onSubmit(values: any) {
-  console.log(JSON.stringify(values, null, 2));
+async function onSubmit(values: SetupPayload) {
+  await mutateAsync(values);
 }
+
+const query = useQuery({
+  queryKey: ['setup'],
+  queryFn: getSetup,
+  retry: false,
+});
+
+const isSetup = computed(() => !!query.data.value?.is_setup);
+
+watch(isSetup, async (newVal, _) => {
+  if (newVal) {
+    setupOnClient();
+    await router.push('/challenges');
+  }
+});
+
+const router = useRouter();
+
+const { mutateAsync, isPending, isError, error, reset } = useMutation<
+  void,
+  AxiosError<ErrorBody>,
+  SetupPayload
+>({
+  mutationFn: setup,
+  onSuccess: async () => {
+    toast(`Le CTF a bien été créé !`, {
+      description: 'Commencer votre CTF',
+    });
+    setupOnClient();
+    await router.push('/challenges');
+  },
+});
 </script>
 
 <template>
@@ -224,7 +261,16 @@ function onSubmit(values: any) {
                 >
                   Next
                 </Button>
-                <Button v-if="stepIndex === 3" size="sm" type="submit"> Submit </Button>
+                <Button
+                  v-if="stepIndex === 3"
+                  size="sm"
+                  type="submit"
+                  variant="default"
+                  :disabled="isPending"
+                >
+                  <span v-if="isPending">En cours...</span>
+                  <span v-else>Soumettre</span>
+                </Button>
               </div>
             </div>
           </form>

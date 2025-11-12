@@ -20,10 +20,9 @@ const { mutateAsync, isPending, isError, error, reset } = useMutation<
   mutationFn: register,
   onSuccess: async (user) => {
     client.setQueryData(['me'], user);
-    loginOnClient(user);
-    console.log('crating toast');
-    toast(`Le compte CTF ${username.value} a bien été créé !`, {
-      description: 'Commencer votre CTF',
+    loginOnClient();
+    toast(`Le compte ${username.value} a bien été créé !`, {
+      description: 'Bonne chance !',
     });
     await router.push('/challenges');
   },

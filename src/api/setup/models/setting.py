@@ -1,6 +1,4 @@
-from collections.abc import Sequence
-
-from sqlalchemy import DateTime, Integer, Row, String, func, select
+from sqlalchemy import DateTime, Integer, String, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 

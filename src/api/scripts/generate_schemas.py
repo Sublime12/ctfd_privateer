@@ -1,8 +1,8 @@
-from api.setup.models.setting import Setting
 from sqlalchemy_data_model_visualizer import generate_data_model_diagram
 
 from auth.models import User
 from challenge.models import Challenge
+from setup.models.setting import Setting
 
 
 def generate_database_schema():
