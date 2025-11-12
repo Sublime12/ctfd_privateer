@@ -3,12 +3,17 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.acl import Action
+from auth.decorators import with_acl
 from auth.models.user import User
+from auth.dependencies import authorize, get_user_role, web_session
 from core.db import get_session
 
+ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 router = APIRouter(prefix="/auth")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -53,7 +58,7 @@ async def login(request: Request, body: LoginFormRequest, db: DbSession):
 
 
 @router.get("/me", response_model=MeOut)
-async def me(request: Request):
+async def me(request: Request, db: DbSession):
     username = request.state.session.get("username")
     affiliation = request.state.session.get("affiliation")
     if username:
@@ -61,6 +66,8 @@ async def me(request: Request):
             "username": username,
             "administrator": request.state.session.get("administrator", False),
             "affiliation": affiliation,
+            "team": request.state.session.get("team"),
+            "team_captain": request.state.session.get("team_captain", False)
         }
     raise HTTPException(status_code=401, detail="Not authenticated")
 
@@ -112,6 +119,12 @@ async def logout(request: Request) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/team", status_code=status.HTTP_204_NO_CONTENT)
-async def team(request: Request) -> Response:
-    await request.state.rotate_sid()
+@router.get("/team", status_code=status.HTTP_200_OK)
+@with_acl(ACL)
+async def team(request: Request, db: DbSession):
+    user_query = await db.execute(select(User).where(User.username == request.state.session.get("username")))
+    user = user_query.scalars().one()
+    if user.team is not None:
+        team_query = await db.execute(select(User).where(User.team == user.team))
+        return team_query.scalars().all()
+    return []

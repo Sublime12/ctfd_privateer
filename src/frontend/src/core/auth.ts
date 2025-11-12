@@ -108,6 +108,8 @@ export interface User {
   username: string;
   administrator?: boolean;
   affiliation: string;
+  team: string;
+  team_captain: boolean;
 }
 
 export async function me() {
@@ -134,10 +136,11 @@ export function useMe() {
     staleTime: 0,
   });
 
-  const isAuth = computed(() => !!query.data.value);
+  const isAuth = computed(() => !!query.data.username);
+  console.log({ ...query.data });
 
   return {
-    ...query,
+    ...query.data,
     isAuth,
   };
 }

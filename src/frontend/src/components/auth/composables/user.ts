@@ -8,7 +8,7 @@ const TeamMemberSchema = z.object({
 });
 const ListTeamMembersSchema = z.array(TeamMemberSchema);
 
-export type Challenge = z.infer<typeof ChallengeSchema>;
+export type TeamMember = z.infer<typeof TeamMemberSchema>;
 
 export async function listTeamMembers() {
   const { data } = await api.get('/auth/team');
@@ -22,7 +22,7 @@ export async function listTeamMembers() {
 }
 
 export function useListTeamMembersQuery() {
-  const query = useQuery<Challenge[], Error>({
+  const query = useQuery<TeamMember[], Error>({
     queryKey: ['team'],
     queryFn: listTeamMembers,
   });
