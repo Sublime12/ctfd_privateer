@@ -1,9 +1,11 @@
 import logging
 
 import pytest
+from fastapi import Depends, Request
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from auth.dependencies import get_user_role, web_session
 from core.db import Base
 
 # Replace 'Base' with your SQLAlchemy declarative base
@@ -52,8 +54,6 @@ async def async_session(async_engine):
         autoflush=False, bind=async_engine, class_=AsyncSession
     )
 
-    logger = logging.getLogger("uvicorn")
-    logger.warn("getting a new async session")
     # Start a transaction for the test
     async with AsyncTestingSessionLocal() as session, session.begin():
         # Yield the session to the test
@@ -65,17 +65,22 @@ async def async_session(async_engine):
 @pytest.fixture(scope="function")
 async def async_client(async_session):
     # Override the dependency for the database session in FastAPI
-    def override_get_session():
+    async def override_get_session():
         yield async_session
 
-    app.dependency_overrides["get_session"] = override_get_session
+    async def override_web_session(request: Request):
+        return {"username": "admin@privateer.localhost", "administrator": True}
 
-    logger = logging.getLogger("uvicorn")
-    logger.warn("getting a new async client")
+    async def override_get_user_role(session: dict = Depends(web_session)):
+        return "admin"
+
+    app.dependency_overrides["get_session"] = override_get_session
+    app.dependency_overrides[web_session] = override_web_session
+    app.dependency_overrides[get_user_role] = override_get_user_role
 
     # Use httpx.AsyncClient to test the FastAPI app
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 
     # Clean up the dependency override
-    del app.dependency_overrides["get_session"]
+    app.dependency_overrides.clear()
