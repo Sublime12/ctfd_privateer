@@ -7,6 +7,8 @@ import Logout from './pages/auth/Logout.vue';
 import Register from './pages/auth/Register.vue';
 import Scoreboard from './pages/Scoreboard.vue';
 import Setup from './pages/Setup.vue';
+import Informations from './pages/Informations.vue';
+import Parametres from './pages/Parametres.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -16,6 +18,8 @@ const routes = [
   { path: '/auth/login', component: Login, meta: { guest: true } },
   { path: '/auth/register', component: Register, meta: { guest: true } },
   { path: '/auth/logout', component: Logout, meta: { auth: true } },
+  { path: '/informations', component: Informations, meta: { auth: false, guest: false } },
+  { path: '/parametres', component: Parametres, meta: { auth: true, roles: ['admin'] } },
 ];
 
 export const router = createRouter({
