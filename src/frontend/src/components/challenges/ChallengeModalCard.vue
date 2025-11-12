@@ -21,6 +21,9 @@ const visible = ref(challenge?.value?.visible ?? true);
 
 const isEditing = ref(Boolean(editMode?.value ?? false));
 
+// color for hidden challenges (as requested)
+const hiddenGray = 'rgb(131 131 131 / 0.9)';
+
 async function save() {
   try {
     const payload: Record<string, unknown> = {};
@@ -58,7 +61,7 @@ function cancel() {
 </script>
 <template>
   <div>
-    <div class="flex items-center justify-between">
+  <div class="flex items-center justify-between pr-5">
       <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
       <div>
         <button
@@ -101,8 +104,16 @@ function cancel() {
       </template>
 
       <template v-else>
-        <div class="flex">
-          <span v-for="tag in challenge.tags">{{ tag }}-</span>
+        <div class="flex flex-row items-center gap-2 mt-2">
+          <span
+            v-for="tag in challenge.tags"
+            :key="tag"
+            :class="['px-3 py-0.5 text-sm font-medium rounded-md border shadow-sm']"
+            :style="challenge.visible ? { borderColor: 'rgb(59 130 246 / 1)', color: 'rgb(29 78 216 / 1)', backgroundColor: 'rgb(239 246 255 / 1)' } : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }"
+            style="min-width: 40px; text-align: center;"
+          >
+            {{ tag }}
+          </span>
         </div>
         <div class="text-md pt-3">{{ description }}</div>
 
@@ -110,8 +121,8 @@ function cancel() {
         <form method="post" class="pt-3">
           <div class="flex items-end justify-between space-x-3">
             <div class="flex w-1/2 flex-col">
-              <label for="submission">Entrez le flag</label>
-              <input
+                <label for="submission" class="font-bold">Entrez le flag</label>
+                <input
                 class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
                 placeholder=""
                 type=""
@@ -123,7 +134,7 @@ function cancel() {
               class="h-10 w-1/2 cursor-not-allowed rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
               type="button"
             >
-              Verifier
+              Vérifier
             </button>
           </div>
         </form>
