@@ -21,10 +21,9 @@ import Footer from '@/components/Footer.vue';
       <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white">CTF</h1>
     </div>
     <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      Cybersécurité. Compétition. Connaissance.
     </h2>
   </div>
-  \
 </template>
 
 <style scoped>
