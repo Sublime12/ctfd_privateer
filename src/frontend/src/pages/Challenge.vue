@@ -14,7 +14,9 @@ const { data: challenges, isFetching } = useListChallengesQuery();
   <div class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4">
     <div v-if="isFetching">Loading challenges...</div>
     <div v-else v-for="tag in Object.keys(challenges)" class="">
-      <h4 class="flex justify-center">{{ tag }}</h4>
+      <h4 class="flex justify-center text-2xl md:text-3xl font-extrabold uppercase tracking-wider my-4">
+        {{ tag }}
+      </h4>
       <div class="flex flex-row p-4">
         <div v-for="challenge in challenges[tag]">
           <ChallengeCard :challenge="challenge" />
