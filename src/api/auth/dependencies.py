@@ -24,24 +24,31 @@ async def get_user_role(session: dict = Depends(web_session)):
 async def authorize(
     request: Request, role: str = Depends(get_user_role), session: dict = Depends(web_session)
 ):
-    """Checks whether the current user can perform the action on this route."""
+    """
+    Checks whether the current user can perform the action on this route.
+
+    Authorization is granted for everything if you are a super admin (as defined in .env)
+
+    If no route is recognized, or no ACL defined for the route there is no auth check either.
+
+    If its a custom action not mapped from an HTTP verb as defined in auth.acl HTTP_ACTION_MAP
+    it is also authorized.
+    """
 
     if role == "sa":
         return True
 
-    # Retrieve metadata set on the route
     route = request.scope.get("route")
     if not route:
-        return True  # fallback: no route info
+        return True
 
     acl = getattr(route.endpoint, "_acl", None)
     if not acl:
-        return True  # No ACL on this endpoint
+        return True
 
-    # Determine action from HTTP method
     action = HTTP_ACTION_MAP[request.method]
     if not action:
-        return True  # skip unrecognized verbs
+        return True
 
     allowed_actions = acl.get(role, [])
     if action not in allowed_actions:
