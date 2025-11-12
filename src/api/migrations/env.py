@@ -11,6 +11,10 @@ from core.db import Base
 from core.settings import settings
 from setup.models import Setting
 
+#must import all models so that they are acknowledged by alembic
+from challenge.models import Challenge
+from auth.models import User
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

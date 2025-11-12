@@ -76,6 +76,3 @@ const ordinal = (n?: number | null) => {
           </TableRow>
         </TableBody>
       </Table>
-    </div>
-  </div>
-</template>

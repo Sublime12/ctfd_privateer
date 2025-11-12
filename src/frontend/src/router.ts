@@ -1,4 +1,5 @@
 import Challenge from './pages/Challenge.vue';
+import Profile from './pages/Profile.vue';
 import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from './pages/auth/Login.vue';
@@ -9,7 +10,7 @@ import Scoreboard from './pages/Scoreboard.vue';
 import Setup from './pages/Setup.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
-import Profile from './pages/Profile.vue';
+import Profile from './pages/Team.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -21,7 +22,8 @@ const routes = [
   { path: '/auth/logout', component: Logout, meta: { auth: true } },
   { path: '/settings/profile', component: SettingProfile, meta: { auth: true } },
   { path: '/settings/password', component: Password, meta: { auth: true } },
-  { path: '/profile', component: Profile, meta: { auth: true } },
+  { path: '/team', component: Team, meta: { auth: true } },
+  { path: '/auth/profile', component: Profile, meta: { auth: true } },
 ];
 
 export const router = createRouter({
