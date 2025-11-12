@@ -4,8 +4,11 @@ from alembic import context
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from auth.models import User  # noqa: F401
+from challenge.models import Challenge  # noqa: F401
 from core.db import Base
 from core.settings import settings
+from setup.models import Setting  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
