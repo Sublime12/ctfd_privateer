@@ -10,13 +10,13 @@ const label = computed(() => (open.value ? 'Close menu' : 'Open menu'));
 const { isAuth } = useMe();
 
 const guestLinks = [
+  { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
   { name: 'Register', path: '/auth/register' },
   { name: 'Informations', path: '/informations' },
 ];
 
 const authLinks = [
-  { name: 'Home', path: '/' },
   { name: 'Challenges', path: '/challenges' },
   { name: 'Scoreboards', path: '/scoreboards' },
   { name: 'Parametres', path: '/parametres' },
