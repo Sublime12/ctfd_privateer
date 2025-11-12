@@ -1,4 +1,3 @@
-import itertools
 import logging
 from datetime import UTC, datetime
 
@@ -23,7 +22,6 @@ class ChallengeService:
     async def with_challenge(self, id: int):
         async for db in self.db:
             chal = await db.get(ChallengeDB, id)
-            print('got chal')
             if chal is None:
                 raise HTTPException(status_code=404, detail="Challenge not found")
             return chal
@@ -54,7 +52,6 @@ class ChallengeService:
 
     async def get_challenge(self, cid: int) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
-        print(Challenge.model_validate(chal))
         return Challenge.model_validate(chal)
 
     async def update_challenge(self, cid: int, payload: ChallengeUpdate) -> Challenge | None:

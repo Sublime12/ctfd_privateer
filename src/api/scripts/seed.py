@@ -64,7 +64,6 @@ for sa in super_admins:
     all_users.append({"username": sa, "administrator": True})
 
 
-
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 for user in all_users:
     user["password_hash"] = pwd_context.hash("privateer")

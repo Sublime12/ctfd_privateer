@@ -7,10 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from core.db import Base
 from core.settings import settings
 
-
-from auth.models import user
-from challenge.models import challenge
-
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
