@@ -111,3 +111,8 @@ async def logout(request: Request) -> Response:
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/team", status_code=status.HTTP_204_NO_CONTENT)
+async def team(request: Request) -> Response:
+    await request.state.rotate_sid()
