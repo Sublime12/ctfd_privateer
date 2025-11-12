@@ -29,6 +29,9 @@ router.beforeEach(async (to) => {
   if (!to.meta.setup && !setup) {
     return { path: '/setup' };
   }
+  if (to.meta.setup && setup) {
+    return { path: '/' };
+  }
   if (to.meta.guest && authed) return { path: '/challenges' };
   if (to.meta.auth && !authed) return { path: '/auth/login', query: { redirect: to.fullPath } };
   return true;
