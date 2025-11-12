@@ -32,11 +32,13 @@ export async function listChallenges() {
     }
 
     const sortedByTags: Record<string, unknown[]> = {};
-    const tags = Object.keys(byTags).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    const tags = Object.keys(byTags).sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: 'base' }),
+    );
     for (const t of tags) {
-      const arr = (byTags[t] || []).slice().sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-      );
+      const arr = (byTags[t] || [])
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       sortedByTags[t] = arr as unknown[];
     }
     return sortedByTags;

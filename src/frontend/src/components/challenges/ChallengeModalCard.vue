@@ -28,7 +28,10 @@ async function save() {
     const payload: Record<string, unknown> = {};
     payload.name = name.value;
     payload.description = description.value;
-    payload.tags = tags.value.split(',').map((t: string) => t.trim()).filter(Boolean);
+    payload.tags = tags.value
+      .split(',')
+      .map((t: string) => t.trim())
+      .filter(Boolean);
     payload.points = Number(points.value);
     payload.flag = flag.value;
     payload.visible = Boolean(visible.value);
@@ -59,14 +62,10 @@ function cancel() {
 </script>
 <template>
   <div>
-  <div class="flex items-center justify-between pr-5">
+    <div class="flex items-center justify-between pr-5">
       <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
       <div>
-        <button
-          v-if="!isEditing"
-          @click="isEditing = true"
-          class="rounded bg-gray-200 px-3 py-1"
-        >
+        <button v-if="!isEditing" @click="isEditing = true" class="rounded bg-gray-200 px-3 py-1">
           Modifier
         </button>
       </div>
@@ -85,7 +84,7 @@ function cancel() {
           <input v-model="tags" class="rounded border p-2" />
 
           <label class="font-medium">Points</label>
-          <input type="number" v-model.number="points" class="rounded border p-2 w-32" />
+          <input type="number" v-model.number="points" class="w-32 rounded border p-2" />
 
           <label class="font-medium">Flag</label>
           <input v-model="flag" class="rounded border p-2" />
@@ -95,20 +94,30 @@ function cancel() {
           </label>
 
           <div class="pt-3">
-            <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">Enregistrer</button>
+            <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
+              Enregistrer
+            </button>
             <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Annuler</button>
           </div>
         </div>
       </template>
 
       <template v-else>
-        <div class="flex flex-row items-center gap-2 mt-2">
+        <div class="mt-2 flex flex-row items-center gap-2">
           <span
             v-for="tag in challenge.tags"
             :key="tag"
-            :class="['px-3 py-0.5 text-sm font-medium rounded-md border shadow-sm']"
-            :style="challenge.visible ? { borderColor: 'rgb(59 130 246 / 1)', color: 'rgb(29 78 216 / 1)', backgroundColor: 'rgb(239 246 255 / 1)' } : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }"
-            style="min-width: 40px; text-align: center;"
+            :class="['rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm']"
+            :style="
+              challenge.visible
+                ? {
+                    borderColor: 'rgb(59 130 246 / 1)',
+                    color: 'rgb(29 78 216 / 1)',
+                    backgroundColor: 'rgb(239 246 255 / 1)',
+                  }
+                : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
+            "
+            style="min-width: 40px; text-align: center"
           >
             {{ tag }}
           </span>
@@ -119,8 +128,8 @@ function cancel() {
         <form method="post" class="pt-3">
           <div class="flex items-end justify-between space-x-3">
             <div class="flex w-1/2 flex-col">
-                <label for="submission" class="font-bold">Entrez le flag</label>
-                <input
+              <label for="submission" class="font-bold">Entrez le flag</label>
+              <input
                 class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
                 placeholder=""
                 type=""

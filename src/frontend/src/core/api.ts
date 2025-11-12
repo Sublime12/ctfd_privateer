@@ -11,8 +11,7 @@ try {
   if (typeof import.meta !== 'undefined' && (import.meta as any).env?.DEV) {
     api.defaults.headers['X-Admin'] = 'true';
   }
-} catch (e) {
-}
+} catch (e) {}
 
 api.interceptors.response.use(
   (response) => response,
