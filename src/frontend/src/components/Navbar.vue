@@ -12,12 +12,14 @@ const guestLinks = [
   { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
   { name: 'Register', path: '/auth/register' },
+  { name: 'Informations', path: '/informations' },
 ];
 
 const authLinks = [
-  { name: 'Logout', path: '/auth/logout' },
   { name: 'Challenges', path: '/challenges' },
   { name: 'Scoreboards', path: '/scoreboards' },
+  { name: 'Parametres', path: '/parametres' },
+  { name: 'Logout', path: '/auth/logout' },
 ];
 
 const links = computed(() => (isAuth.value ? authLinks : guestLinks));

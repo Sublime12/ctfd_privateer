@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
 import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
-import scoreboardHeader from '@/assets/img/challenge_header.png';
+import challengeHeader from '@/assets/img/challenge_header.png';
 import HeaderPage from '@/components/HeaderPage.vue';
 const { data: challenges, isFetching } = useListChallengesQuery();
 </script>
 
 <template>
   <HeaderPage
-    :bg-src="scoreboardHeader"
-    title="SCOREBOARD"
+    :bg-src="challengeHeader"
+    title="CHALLENGES"
     height-class="h-[720px]"
     bg-fit="cover"
     :overlay="true"
