@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import Footer from '@/components/Footer.vue';
+import { getSetup } from '@/core/auth';
+import { useQuery } from '@tanstack/vue-query';
+
+const { data } = useQuery({
+  queryKey: ['setup'],
+  queryFn: getSetup,
+  retry: false,
+});
 </script>
 
 <template>
@@ -18,13 +25,14 @@ import Footer from '@/components/Footer.vue';
 
     <div class="flex items-center justify-center justify-items-center">
       <img src="../assets/img/flag.png" alt="" class="" />
-      <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white">CTF</h1>
+      <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white">
+        {{ data?.settings?.name }}
+      </h1>
     </div>
     <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      {{ data?.settings?.description }}
     </h2>
   </div>
-  \
 </template>
 
 <style scoped>

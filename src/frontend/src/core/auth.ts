@@ -61,8 +61,10 @@ export function loginOnClient() {
 }
 
 interface Setup {
-  name: string;
-  description: string;
+  settings: {
+    name: string;
+    description: string;
+  };
   is_setup: boolean;
 }
 
