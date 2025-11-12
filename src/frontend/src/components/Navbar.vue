@@ -24,7 +24,7 @@ const authLinks = [
 const links = computed(() => (isAuth.value ? authLinks : guestLinks));
 
 const route = useRoute();
-const isSetup = computed(() => route.path == '/setup');
+const isSetup = computed(() => route?.path == '/setup');
 </script>
 
 <template>
