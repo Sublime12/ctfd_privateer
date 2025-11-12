@@ -1,3 +1,4 @@
+import logging
 import os
 
 from fastapi import Depends, HTTPException, Request, status
@@ -7,16 +8,24 @@ from auth.acl import HTTP_ACTION_MAP
 SUPER_ADMINS = os.getenv("SUPER_ADMINS", "").split(";")
 
 
-async def get_session(request: Request) -> dict:
+async def web_session(request: Request) -> dict:
     return request.state.session
 
 
-async def authorize(request: Request, session: dict = Depends(get_session)):
+async def get_user_role(session: dict = Depends(web_session)):
+    user = session.get("username")
+    if user in SUPER_ADMINS:
+        return 'sa'
+    if user is not None:
+        is_admin = session.get("administrator", False)
+        return 'admin' if is_admin else 'user'
+    return None
+
+
+async def authorize(request: Request, role: str = Depends(get_user_role), session: dict = Depends(web_session)):
     """Checks whether the current user can perform the action on this route."""
 
-    user = session["username"]
-    # Super admin override
-    if user in SUPER_ADMINS:
+    if role == 'sa':
         return True
 
     # Retrieve metadata set on the route
@@ -32,9 +41,10 @@ async def authorize(request: Request, session: dict = Depends(get_session)):
     action = HTTP_ACTION_MAP[request.method]
     if not action:
         return True  # skip unrecognized verbs
-    user_role = "user"
+    print(f"user_role is {role}")
 
-    allowed_actions = acl.get(user_role, [])
+    allowed_actions = acl.get(role, [])
+    print(f"allowed_actions is {allowed_actions}")
     if action not in allowed_actions:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Access denied")
 

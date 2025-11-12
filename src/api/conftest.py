@@ -2,15 +2,17 @@ import logging
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from fastapi import Depends
 
-from auth.dependencies import get_session
 from core.db import Base
 
 # Replace 'Base' with your SQLAlchemy declarative base
 from core.settings import settings
 from main import app
 from scripts.seed import truncate_and_seed
+from auth.dependencies import web_session, get_user_role
 
 
 # --- Session-Scoped Engine Fixture ---
@@ -63,20 +65,24 @@ async def async_session(async_engine):
         await session.rollback()
 
 
-async def default_super_admin_session():
-    return {"username": "admin@privateer.localhost"}
-
-
 @pytest.fixture(scope="function")
 async def async_client(async_session):
+    logger = logging.getLogger("uvicorn")
     # Override the dependency for the database session in FastAPI
-    def override_get_session():
+    async def override_get_session():
         yield async_session
 
-    app.dependency_overrides["get_session"] = override_get_session
-    app.dependency_overrides[get_session] = default_super_admin_session
+    async def override_web_session(request: Request):
+        logger.warn('fetching overriden web session')
+        return {"username": "admin@privateer.localhost", "administrator": True}
 
-    logger = logging.getLogger("uvicorn")
+    async def override_get_user_role(session: dict = Depends(web_session)):
+        return 'admin'
+
+    app.dependency_overrides["get_session"] = override_get_session
+    app.dependency_overrides[web_session] = override_web_session 
+    app.dependency_overrides[get_user_role] = override_get_user_role
+
     logger.warn("getting a new async client")
 
     # Use httpx.AsyncClient to test the FastAPI app
@@ -84,5 +90,4 @@ async def async_client(async_session):
         yield client
 
     # Clean up the dependency override
-    if "get_session" in app.dependency_overrides:
-        del app.dependency_overrides["get_session"]
+    app.dependency_overrides.clear()

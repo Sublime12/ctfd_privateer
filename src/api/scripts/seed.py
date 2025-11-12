@@ -1,3 +1,4 @@
+import os
 from datetime import UTC, datetime
 
 from passlib.context import CryptContext
@@ -53,12 +54,16 @@ chal_complex_2 = {
 
 all_challenges = [chal_simple, chal_hidden, chal_complex, chal_complex_2]
 
-simple_admin = {"username": "simple.admin@privateer.localhost"}
-# this user is only super admin if you take it from the env file.
-# TODO => THIS COULD BE MAPPED AUTOMATICALLY BY PARSING THE ENV FILE
-super_admin = {"username": "admin@privateer.localhost"}
+simple_admin = {"username": "simple.admin@privateer.localhost", "administrator": True}
+user_joe_io = {"username": "joe@team_a.io", "administrator": False}
+user_jill_io = {"username": "jill@team_a.io", "administrator": False}
+super_admins = os.getenv("SUPER_ADMINS", "").split(";")
+all_users = [simple_admin, user_joe_io, user_jill_io]
 
-all_users = [simple_admin, super_admin]
+for sa in super_admins:
+    all_users.append({"username": sa, "administrator": True})
+
+
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 for user in all_users:
