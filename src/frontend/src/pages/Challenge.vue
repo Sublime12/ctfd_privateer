@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
 import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
+import challengeHeader from '@/assets/img/challenge_header.png';
+import HeaderPage from '@/components/HeaderPage.vue';
 const { data: challenges, isFetching } = useListChallengesQuery();
 </script>
 
 <template>
-  <div
-    class="flex h-[720px] items-center justify-center bg-gray-200 bg-[url(../assets/img/challenge_header.png)] bg-contain bg-center"
-  >
-    <div class="font-barlow text-6xl font-bold text-white">CHALLENGES</div>
-  </div>
+  <HeaderPage
+    :bg-src="challengeHeader"
+    title="CHALLENGES"
+    height-class="h-[720px]"
+    bg-fit="cover"
+    :overlay="true"
+    align="center"
+  />
 
   <div class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4">
     <div v-if="isFetching">Loading challenges...</div>
