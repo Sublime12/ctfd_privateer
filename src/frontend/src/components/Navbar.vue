@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useMe } from '@/core/auth';
 import { ref, computed } from 'vue';
+import { useRoute } from 'vue-router';
 const open = ref(false);
 const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
@@ -21,11 +22,15 @@ const authLinks = [
 ];
 
 const links = computed(() => (isAuth.value ? authLinks : guestLinks));
+
+const route = useRoute();
+const isSetup = computed(() => route?.path == '/setup');
 </script>
 
 <template>
   <nav
     class="font-barlow fixed inset-x-0 top-0 z-50 flex w-full flex-row-reverse pt-6 pr-12 text-xl uppercase"
+    v-if="!isSetup"
   >
     <button
       type="button"

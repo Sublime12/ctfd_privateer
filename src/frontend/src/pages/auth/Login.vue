@@ -19,7 +19,7 @@ const { mutateAsync, isPending, isError, error, reset } = useMutation<
   mutationFn: login,
   onSuccess: async (user) => {
     client.setQueryData(['me'], user);
-    loginOnClient(user);
+    loginOnClient();
     await router.push('/challenges');
   },
 });

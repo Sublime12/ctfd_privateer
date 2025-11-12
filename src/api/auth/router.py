@@ -72,24 +72,27 @@ class RegisterRequest(BaseModel):
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register(request: Request, body: RegisterRequest, db: DbSession):
-    user = await User.get_user_by_username(db, body.username)
-    if user:
-        raise HTTPException(status_code=401, detail="Username taken")
-    user = User(
-        username=body.username,
-        password_hash=pwd_context.hash(body.password),
-    )
+    user = await register_user_and_login(request, db, body.username, body.password)
+    return user
+
+
+async def register_user_and_login(
+    request: Request, db: DbSession, username: str, password: str, admin: bool = False
+) -> User:
+    existing = await User.get_user_by_username(db, username)
+    if existing:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username taken")
+
+    user = User(username=username, password_hash=pwd_context.hash(password), administrator=admin)
     db.add(user)
     try:
         await db.commit()
     except IntegrityError as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail="Username is already taken") from e
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username taken") from e
 
     await db.refresh(user)
-
     await make_session(request, user)
-
     return user
 
 
