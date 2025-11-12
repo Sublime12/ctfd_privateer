@@ -24,7 +24,7 @@ import Footer from '@/components/Footer.vue';
       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
     </h2>
   </div>
-  <Footer></Footer>
+  \
 </template>
 
 <style scoped>
