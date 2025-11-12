@@ -24,7 +24,7 @@ export async function listChallenges() {
     let challenges = ListChallengeSchema.parse(data);
     for (const chal of challenges) {
       // If a challenge has no tags, group it under 'Other'
-      const tagsToUse = (chal.tags && chal.tags.length > 0) ? chal.tags : ['Other'];
+      const tagsToUse = chal.tags && chal.tags.length > 0 ? chal.tags : ['Other'];
       for (const tag of tagsToUse) {
         if (!byTags[tag]) {
           byTags[tag] = [];

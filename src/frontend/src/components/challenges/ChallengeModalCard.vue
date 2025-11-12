@@ -123,18 +123,18 @@ function cancel() {
     </div>
 
     <div class="pt-3">
-        <template v-if="loading">
-          <div>Loading challenge...</div>
-        </template>
+      <template v-if="loading">
+        <div>Loading challenge...</div>
+      </template>
 
-        <template v-else-if="notFound">
-          <div class="text-red-600">Ce challenge n'est plus disponible.</div>
-          <div class="pt-3">
-            <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Fermer</button>
-          </div>
-        </template>
+      <template v-else-if="notFound">
+        <div class="text-red-600">Ce challenge n'est plus disponible.</div>
+        <div class="pt-3">
+          <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Fermer</button>
+        </div>
+      </template>
 
-        <template v-else-if="isEditing">
+      <template v-else-if="isEditing">
         <div class="flex flex-col space-y-2">
           <label class="font-medium">Nom</label>
           <input v-model="name" class="rounded border p-2" />
@@ -184,7 +184,7 @@ function cancel() {
             {{ tag }}
           </span>
         </div>
-  <div class="text-md pt-3" v-html="linkedDescription"></div>
+        <div class="text-md pt-3" v-html="linkedDescription"></div>
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
