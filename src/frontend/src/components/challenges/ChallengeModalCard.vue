@@ -21,7 +21,6 @@ const visible = ref(challenge?.value?.visible ?? true);
 
 const isEditing = ref(Boolean(editMode?.value ?? false));
 
-// color for hidden challenges (as requested)
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
 
 async function save() {
@@ -38,7 +37,6 @@ async function save() {
       headers: { 'X-Admin': 'true' },
     });
 
-    // log server response (what the DB returned right after update)
     console.log('Saved challenge (server DB):', resp.data);
 
     try {

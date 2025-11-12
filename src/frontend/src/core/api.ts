@@ -7,15 +7,11 @@ const api = axios.create({
   withCredentials: true,
 });
 
-// During local development, mark requests as admin so the backend returns
-// hidden challenges (this is temporary until real auth is wired).
-// Uses Vite's import.meta.env.DEV which is true in dev mode.
 try {
   if (typeof import.meta !== 'undefined' && (import.meta as any).env?.DEV) {
     api.defaults.headers['X-Admin'] = 'true';
   }
 } catch (e) {
-  // ignore if import.meta is not available in some environments
 }
 
 api.interceptors.response.use(

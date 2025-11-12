@@ -31,12 +31,9 @@ export async function listChallenges() {
       }
     }
 
-    // Return a new object with tag keys sorted alphabetically (case-insensitive)
-    // typed as an indexable record to satisfy TypeScript
     const sortedByTags: Record<string, unknown[]> = {};
     const tags = Object.keys(byTags).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
     for (const t of tags) {
-      // sort challenges within each tag alphabetically by name (case-insensitive)
       const arr = (byTags[t] || []).slice().sort((a, b) =>
         a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
       );

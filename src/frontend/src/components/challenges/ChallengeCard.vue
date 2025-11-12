@@ -9,7 +9,6 @@ const { challenge } = toRefs(props);
 
 const dialog = useDialogStore();
 
-// color for hidden challenges (as requested)
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
 
 function openModal() {
