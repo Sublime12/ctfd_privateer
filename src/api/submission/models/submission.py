@@ -25,9 +25,7 @@ class Submission(Base):
     flag: Mapped[str] = mapped_column(String, nullable=False)
     has_succeeded: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     submitted_at: Mapped[DateTime] = mapped_column(
-        DateTime(
-            timezone=True
-        ),
+        DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
     )

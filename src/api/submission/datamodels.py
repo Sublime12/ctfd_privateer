@@ -18,5 +18,6 @@ class SubmissionStatus(BaseModel):
             is_valid=submission.has_succeeded,
         )
 
+
 class SubmissionRequest(BaseModel):
     flag: str
