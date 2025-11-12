@@ -54,8 +54,10 @@ async def login(request: Request, body: LoginFormRequest, db: DbSession):
 async def me(request: Request):
     username = request.state.session.get("username")
     if username:
-        return {"username": username, "administrator":
-                request.state.session.get("administrator", False)}
+        return {
+            "username": username,
+            "administrator": request.state.session.get("administrator", False),
+        }
     raise HTTPException(status_code=401, detail="Not authenticated")
 
 
