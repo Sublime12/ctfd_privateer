@@ -50,6 +50,8 @@ class ChallengeService:
             )
             .returning(ChallengeDB)
         )
+        # commit so the new challenge is visible to other transactions/sessions
+        await self.db.commit()
         return Challenge.model_validate(result.scalars().one())
 
     async def get_challenge(self, cid: int) -> Challenge | None:
