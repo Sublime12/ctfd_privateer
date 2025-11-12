@@ -20,10 +20,11 @@ class Setting(Base):
     )
 
     @classmethod
-    async def get_all_as_dict(cls, db: AsyncSession) -> Sequence[Row[tuple[str, str]]]:
+    async def get_all_as_dict(cls, db: AsyncSession) -> dict[str, str]:
         stmt = select(cls.key, cls.value)
         res = await db.execute(stmt)
-        return res.all()
+        maps = res.mappings().all()
+        return {m["key"]: m["value"] for m in maps}
 
     @classmethod
     async def get_setting_by_key(cls, db: AsyncSession, key: str) -> "Setting | None":

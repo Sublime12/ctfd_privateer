@@ -21,12 +21,19 @@ class SetupRequest(BaseModel):
     mode: str
 
 
+class SetupOut(BaseModel):
+    settings: dict[str, str]
+    is_setup: bool
+
+
 @router.get("/setup")
 async def is_setup(db: DbSession):
-    setup = Setting.get_all_as_dict(db=db)
-    print(setup)
+    settings = await Setting.get_all_as_dict(db=db)
+    required = {"name", "description", "mode"}
+    present_nonempty = {k for k, v in settings.items() if isinstance(v, str) and v.strip()}
+    is_setup = required.issubset(present_nonempty)
 
-    return setup
+    return SetupOut(settings=settings, is_setup=is_setup)
 
 
 @router.post("/setup")
