@@ -83,11 +83,7 @@ async def register_user_and_login(
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username taken")
 
-    user = User(
-        username=username,
-        password_hash=pwd_context.hash(password),
-        administrator=admin
-    )
+    user = User(username=username, password_hash=pwd_context.hash(password), administrator=admin)
     db.add(user)
     try:
         await db.commit()
