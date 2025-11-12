@@ -3,7 +3,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from auth.acl import Action
 from auth.decorators import with_acl
 from auth.dependencies import authorize, get_user_role, web_session
-from core.db import get_session
 
 from .datamodels import (
     Challenge,
@@ -11,11 +10,6 @@ from .datamodels import (
     ChallengeUpdate,
 )
 from .service import get_challenge_service
-
-
-def get_challenge_service(session=Depends(get_session)):
-    return ChallengeService(get_session())
-
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 

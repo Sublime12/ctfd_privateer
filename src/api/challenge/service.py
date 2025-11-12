@@ -1,5 +1,5 @@
 import logging
-from datetime import UTC, datetime
+from datetime import datetime
 
 from fastapi import Depends, HTTPException
 from sqlalchemy import insert, select
@@ -38,18 +38,15 @@ class ChallengeService:
         return [Challenge.model_validate(c) for c in results.scalars()]
 
     async def create_challenge(self, payload: ChallengeCreate) -> Challenge | None:
-        async for db in self.db:
-            result = await db.execute(
-                insert(ChallengeDB)
-                .values(
-                    name=payload.name,
-                    description=payload.description,
-                    tags=payload.tags,
-                    points=payload.points,
-                    flag=payload.flag,
-                    visible=True,
-                )
-                .returning(ChallengeDB)
+        result = await self.db.execute(
+            insert(ChallengeDB)
+            .values(
+                name=payload.name,
+                description=payload.description,
+                tags=payload.tags,
+                points=payload.points,
+                flag=payload.flag,
+                visible=True,
             )
             .returning(ChallengeDB)
         )
