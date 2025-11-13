@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { LineChart } from '@/components/ui/chart-line';
 import { DonutChart } from '@/components/ui/chart-donut';
 import { summary, useMe } from '@/core/auth';
 import { useQuery } from '@tanstack/vue-query';
@@ -77,5 +78,4 @@ const ordinal = (n?: number | null) => {
       </Table>
     </div>
   </div>
-  <div></div>
 </template>
