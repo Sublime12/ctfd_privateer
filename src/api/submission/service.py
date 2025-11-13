@@ -8,11 +8,6 @@ from submission.models.submission import Submission
 class SubmissionService:
     def __init__(self, db: AsyncSession):
         self.db = db
-
-        print("db type: ", type(db))
-        print("db type: ", type(db))
-        print("db type: ", type(db))
-        print("db type: ", type(db))
         self.chal_service = ChallengeService(db)
 
     async def create(

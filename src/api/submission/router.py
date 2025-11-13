@@ -41,7 +41,7 @@ async def get_challenge_status(
 
 
 @router.post("/{challenge_id}")
-async def ckeck_flag_submission(
+async def check_flag_submission(
     challenge_id: int,
     submission_request: SubmissionRequest,
     request: Request,
