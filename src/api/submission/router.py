@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.db import get_session
 from submission.datamodels import SubmissionRequest, SubmissionStatus
@@ -6,8 +7,13 @@ from submission.models.submission import Submission
 from submission.service import SubmissionService
 
 
-def get_submission_service(session=Depends(get_session)):
-    return SubmissionService(get_session())
+async def get_submission_service():
+    session: AsyncSession | None = None
+    async for ses in get_session():
+        session = ses
+    assert session
+    print('session type in : ', type(session))
+    return SubmissionService(session)
 
 
 router = APIRouter(
@@ -36,13 +42,15 @@ async def get_challenge_status(
 
 @router.post("/{challenge_id}")
 async def ckeck_flag_submission(
-    challenge_id: int, submission_request: SubmissionRequest, request: Request
+    challenge_id: int, 
+    submission_request: SubmissionRequest, 
+    request: Request,
+    service: SubmissionService = Depends(get_submission_service),
 ) -> SubmissionStatus:
     user_id = request.state.session["uid"]
     if not user_id:
         deny()
 
-    service = SubmissionService(get_session())
     submission = await service.create(
         challenge_id=challenge_id,
         user_id=user_id,

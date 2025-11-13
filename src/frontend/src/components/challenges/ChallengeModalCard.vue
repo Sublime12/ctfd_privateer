@@ -8,7 +8,7 @@ import {
   useCheckChallengeSolvedQuery,
   useSubmitFlagMutation,
 } from '@/components/challenges/composables/challenges';
-import { computed, onMounted, ref, toRefs, watch } from 'vue';
+import { computed, onMounted, ref, toRefs, watch, watchEffect } from 'vue';
 
 const props = defineProps<{ challenge: Challenge; editMode?: boolean }>();
 const { challenge, editMode } = toRefs(props as any);
@@ -63,9 +63,9 @@ function cancel() {
 }
 
 const submissionFlag = ref('');
-const { mutateAsync: submitFlag } = useSubmitFlagMutation();
+const { data: mutationStatus, isPending: isMutationPending, mutateAsync: submitFlag } = useSubmitFlagMutation();
 
-const { data: submissionStatus, refetch } = useCheckChallengeSolvedQuery(challenge);
+const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
 const isValidFlag = computed(() => {
   console.log('sub status: ', submissionStatus.value);
   if (!submissionStatus.value) {
@@ -75,9 +75,29 @@ const isValidFlag = computed(() => {
 });
 
 async function handleFlagUpdate() {
-  await submitFlag({ flag: flag.value, challengeId: challenge.value.id });
+  const submissionStatus = await submitFlag({ flag: submissionFlag.value, challengeId: challenge.value.id });
   await refetch();
+
+  submissionSuccess.value = submissionStatus.is_valid;
+  showSubmissionResult.value = true;
+
+  setTimeout(() => {
+    showSubmissionResult.value = false;
+  }, 10000);
 }
+
+const loading = computed(() => isFetching && !showSubmissionResult);
+
+const submissionSuccess = ref(false);
+const showSubmissionResult = ref(false);
+
+const submissionMsg = computed(() => {
+  if (submissionSuccess.value) {
+    return 'The flag is correct';
+  } else {
+    return 'The flag is incorrect';
+  }
+});
 </script>
 <template>
   <div>
@@ -145,7 +165,20 @@ async function handleFlagUpdate() {
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
-          <div class="flex items-end justify-between space-x-3" v-if="!isValidFlag">
+          <div v-if="loading">
+            loading last flag submission
+          </div>
+           <div
+            :class="[
+              submissionSuccess ? 
+              'bg-green-500 text-white font-seminbold rounded' : 
+              'bg-red-700 text-white font-seminbold rounded'
+            ]"
+            v-else-if="showSubmissionResult"
+          >
+              {{ submissionMsg }}
+          </div>
+          <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
             <div class="flex w-1/2 flex-col">
               <label for="submission">Entrez le flag</label>
               <input
@@ -165,14 +198,14 @@ async function handleFlagUpdate() {
               Verifier
             </button>
           </div>
-          <div
+         <div
             v-else
             class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
           >
             The challenge has been validated
           </div>
-        </form>        
+        </form>
       </template>
     </div>
- </div>
+  </div>
 </template>
