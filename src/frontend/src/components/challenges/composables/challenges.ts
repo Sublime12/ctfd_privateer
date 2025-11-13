@@ -1,5 +1,6 @@
 import api from '@/core/api';
-import { useQuery } from '@tanstack/vue-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
+import { ref, Ref } from 'vue';
 import { z } from 'zod';
 
 const ChallengeSchema = z.object({
@@ -57,4 +58,48 @@ export function useListChallengesQuery() {
   });
 
   return query;
+}
+
+const FlagSchema = z.object({
+  is_valid: z.boolean(),
+});
+
+type Flag = z.infer<typeof FlagSchema>;
+
+export function useSubmitFlagMutation() {
+  return useMutation({
+    mutationKey: ['submit-flag'],
+    mutationFn: async ({
+      flag,
+      challengeId: challengeId,
+    }: {
+      flag: string;
+      challengeId: number;
+    }) => {
+      const { data } = await api.post<SubmissionStatus>(`/submissions/${challengeId}`, {
+        flag: flag,
+      });
+
+      return SubmissionStatusSchema.parse(data);
+    },
+  });
+}
+
+const SubmissionStatusSchema = z.object({
+  challenge_id: z.number(),
+  flag: z.string(),
+  is_valid: z.boolean(),
+});
+
+type SubmissionStatus = z.infer<typeof SubmissionStatusSchema>;
+
+export function useCheckChallengeSolvedQuery(challenge: Ref<Challenge>) {
+  const challengeId = ref(challenge.value.id);
+  return useQuery({
+    queryKey: ['check-flag', challenge.value.id],
+    queryFn: async () => {
+      const { data } = await api.get<SubmissionStatus>(`submissions/${challengeId.value}`);
+      return SubmissionStatusSchema.parse(data);
+    },
+  });
 }

@@ -105,6 +105,7 @@ export interface User {
   id: number;
   username: string;
   administrator?: boolean;
+  affiliation: string;
 }
 
 export async function me() {
@@ -137,4 +138,24 @@ export function useMe() {
     ...query,
     isAuth,
   };
+}
+
+export interface ProfilePayload {
+  username: string;
+  affiliation?: string;
+}
+
+export async function profile(payload: ProfilePayload) {
+  const res = await api.post<void>('/settings/profile', payload);
+  return res.data;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+}
+
+export async function password(payload: ChangePasswordPayload) {
+  const res = await api.post<void>('/settings/password', payload);
+  return res.data;
 }

@@ -6,6 +6,10 @@ import api from '@/core/api';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { useQueryClient } from '@tanstack/vue-query';
 import { listChallenges } from '@/components/challenges/composables/challenges';
+import {
+  useCheckChallengeSolvedQuery,
+  useSubmitFlagMutation,
+} from '@/components/challenges/composables/challenges';
 
 const props = defineProps<{ challenge: Partial<Challenge>; editMode?: boolean }>();
 const { challenge, editMode } = toRefs(props as any);
@@ -114,6 +118,50 @@ async function save() {
 function cancel() {
   dialog.close();
 }
+
+const submissionFlag = ref('');
+const {
+  data: mutationStatus,
+  isPending: isMutationPending,
+  mutateAsync: submitFlag,
+} = useSubmitFlagMutation();
+
+const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
+const isValidFlag = computed(() => {
+  console.log('sub status: ', submissionStatus.value);
+  if (!submissionStatus.value) {
+    return false;
+  }
+  return submissionStatus.value.is_valid;
+});
+
+async function handleFlagUpdate() {
+  const submissionStatus = await submitFlag({
+    flag: submissionFlag.value,
+    challengeId: challenge.value.id,
+  });
+  await refetch();
+
+  submissionSuccess.value = submissionStatus.is_valid;
+  showSubmissionResult.value = true;
+
+  setTimeout(() => {
+    showSubmissionResult.value = false;
+  }, 10000);
+}
+
+const l = computed(() => isFetching && !showSubmissionResult);
+
+const submissionSuccess = ref(false);
+const showSubmissionResult = ref(false);
+
+const submissionMsg = computed(() => {
+  if (submissionSuccess.value) {
+    return 'The flag is correct';
+  } else {
+    return 'The flag is incorrect';
+  }
+});
 </script>
 <template>
   <div>
@@ -131,7 +179,7 @@ function cancel() {
     </div>
 
     <div class="pt-3">
-      <template v-if="loading">
+      <template v-if="l">
         <div>Loading challenge...</div>
       </template>
 
@@ -196,23 +244,42 @@ function cancel() {
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
-          <div class="flex items-end justify-between space-x-3">
+          <div v-if="loading">loading last flag submission</div>
+          <div
+            :class="[
+              submissionSuccess
+                ? 'font-seminbold rounded bg-green-500 text-white'
+                : 'font-seminbold rounded bg-red-700 text-white',
+            ]"
+            v-else-if="showSubmissionResult"
+          >
+            {{ submissionMsg }}
+          </div>
+          <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
             <div class="flex w-1/2 flex-col">
-              <label for="submission" class="font-bold">Entrez le flag</label>
+              <label for="submission">Entrez le flag</label>
               <input
                 class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
                 placeholder=""
                 type=""
                 name="submission"
                 id="submission"
+                v-model="submissionFlag"
               />
             </div>
             <button
-              class="h-10 w-1/2 cursor-not-allowed rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
+              class="h-10 w-1/2 cursor-pointer rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
               type="button"
+              @click="handleFlagUpdate"
             >
-              Vérifier
+              Verifier
             </button>
+          </div>
+          <div
+            v-else
+            class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
+          >
+            The challenge has been validated
           </div>
         </form>
       </template>

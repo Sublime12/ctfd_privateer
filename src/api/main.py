@@ -11,7 +11,9 @@ from sqlalchemy import text
 import auth
 import challenge
 import scoreboard
+import setting
 import setup
+import submission
 from auth.session import RedisSessionMiddleware
 from core.db import Base, engine
 from core.settings import settings
@@ -45,9 +47,11 @@ def create_app() -> FastAPI:
 
     app.add_middleware(RedisSessionMiddleware)
     app.include_router(auth.router)
+    app.include_router(setting.router)
     app.include_router(setup.router)
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)
+    app.include_router(submission.router)
 
     return app
 

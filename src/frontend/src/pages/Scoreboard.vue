@@ -1,17 +1,9 @@
-<script setup lang="ts">
-import scoreboardHeader from '@/assets/img/scoreboard_header.png';
-import HeaderPage from '@/components/HeaderPage.vue';
-</script>
+<script setup lang="ts"></script>
 
 <template>
-  <HeaderPage
-    :bg-src="scoreboardHeader"
-    title="SCOREBOARD"
-    height-class="h-[720px]"
-    bg-fit="cover"
-    :overlay="true"
-    align="center"
-  />
+  <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
+    <h1>Scoreboard</h1>
+  </div>
 </template>
 
 <style scoped></style>

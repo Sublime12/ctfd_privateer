@@ -28,11 +28,13 @@ class LoginFormRequest(BaseModel):
 class MeOut(BaseModel):
     username: str
     administrator: bool | None = None
+    affiliation: str
 
 
 async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
     request.state.session["username"] = user.username
+    request.state.session["affiliation"] = user.affiliation
     request.state.session["administrator"] = user.administrator
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
@@ -53,10 +55,12 @@ async def login(request: Request, body: LoginFormRequest, db: DbSession):
 @router.get("/me", response_model=MeOut)
 async def me(request: Request):
     username = request.state.session.get("username")
+    affiliation = request.state.session.get("affiliation")
     if username:
         return {
             "username": username,
             "administrator": request.state.session.get("administrator", False),
+            "affiliation": affiliation
         }
     raise HTTPException(status_code=401, detail="Not authenticated")
 

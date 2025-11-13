@@ -13,13 +13,12 @@ const guestLinks = [
   { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
   { name: 'Register', path: '/auth/register' },
-  { name: 'Informations', path: '/informations' },
 ];
 
 const authLinks = [
   { name: 'Challenges', path: '/challenges' },
   { name: 'Scoreboards', path: '/scoreboards' },
-  { name: 'Parametres', path: '/parametres' },
+  { name: 'Paramètre', path: '/settings/profile' },
   { name: 'Logout', path: '/auth/logout' },
 ];
 
