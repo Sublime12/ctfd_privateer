@@ -11,7 +11,7 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     administrator: Mapped[bool] = mapped_column(Boolean, default=False)
-    affiliation: Mapped[str] = mapped_column(String(255), default='')
+    affiliation: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[DateTime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

@@ -105,5 +105,3 @@ async def logout(request: Request) -> Response:
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
