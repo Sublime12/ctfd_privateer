@@ -27,6 +27,7 @@ class LoginFormRequest(BaseModel):
 
 class MeOut(BaseModel):
     username: str
+    administrator: bool | None = None
     affiliation: str
 
 
@@ -56,7 +57,11 @@ async def me(request: Request):
     username = request.state.session.get("username")
     affiliation = request.state.session.get("affiliation")
     if username:
-        return {"username": username, "affiliation": affiliation}
+        return {
+            "username": username,
+            "administrator": request.state.session.get("administrator", False),
+            "affiliation": affiliation,
+        }
     raise HTTPException(status_code=401, detail="Not authenticated")
 
 

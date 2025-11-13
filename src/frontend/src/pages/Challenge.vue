@@ -1,22 +1,44 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
 import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
-import challengeHeader from '@/assets/img/challenge_header.png';
-import HeaderPage from '@/components/HeaderPage.vue';
+import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
+import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
+import { useMe } from '@/core/auth';
+
+const dialog = useDialogStore();
+
+function openCreate() {
+  dialog.show(ChallengeModalCard, {
+    challenge: {
+      name: '',
+      description: '',
+      tags: [],
+      points: 0,
+      flag: '',
+      visible: true,
+    },
+    editMode: true,
+  });
+}
 const { data: challenges, isFetching } = useListChallengesQuery();
+const meQuery = useMe();
+const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 </script>
 
 <template>
-  <HeaderPage
-    :bg-src="challengeHeader"
-    title="CHALLENGES"
-    height-class="h-[720px]"
-    bg-fit="cover"
-    :overlay="true"
-    align="center"
-  />
+  <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
+    <h1>Challenges</h1>
+  </div>
 
   <div class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4">
+    <div class="flex w-full justify-end pr-8">
+      <div v-if="isAdmin">
+        <button @click="openCreate" class="rounded bg-blue-600 px-4 py-2 text-white">
+          Créer un challenge
+        </button>
+      </div>
+    </div>
     <div v-if="isFetching">Loading challenges...</div>
     <div v-else v-for="tag in Object.keys(challenges)" class="">
       <h4

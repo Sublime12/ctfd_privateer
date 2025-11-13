@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Challenge } from '@/components/challenges/composables/challenges';
+import { toRefs, ref, onMounted, computed } from 'vue';
+import { useMe } from '@/core/auth';
 import api from '@/core/api';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { useQueryClient } from '@tanstack/vue-query';
@@ -8,9 +10,8 @@ import {
   useCheckChallengeSolvedQuery,
   useSubmitFlagMutation,
 } from '@/components/challenges/composables/challenges';
-import { computed, onMounted, ref, toRefs, watch, watchEffect } from 'vue';
 
-const props = defineProps<{ challenge: Challenge; editMode?: boolean }>();
+const props = defineProps<{ challenge: Partial<Challenge>; editMode?: boolean }>();
 const { challenge, editMode } = toRefs(props as any);
 
 const dialog = useDialogStore();
@@ -24,8 +25,59 @@ const flag = ref(challenge?.value?.flag ?? '');
 const visible = ref(challenge?.value?.visible ?? true);
 
 const isEditing = ref(Boolean(editMode?.value ?? false));
+const notFound = ref(false);
+const loading = ref(false);
+
+const meQuery = useMe();
+const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+
+onMounted(async () => {
+  if (challenge?.value?.id && !isEditing.value) {
+    loading.value = true;
+    try {
+      const resp = await api.get(`/challenges/${challenge.value.id}`);
+      const server = resp.data;
+      name.value = server.name ?? name.value;
+      description.value = server.description ?? description.value;
+      tags.value = (server.tags ?? []).join(', ');
+      points.value = server.points ?? points.value;
+      flag.value = server.flag ?? flag.value;
+      visible.value = server.visible ?? visible.value;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        notFound.value = true;
+      } else {
+        console.error('Failed to fetch challenge details', err);
+      }
+    } finally {
+      loading.value = false;
+    }
+  }
+});
 
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
+
+function escapeHtml(unsafe: string) {
+  return unsafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function linkifyText(text: string) {
+  if (!text) return '';
+  const escaped = escapeHtml(text);
+  const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/gi;
+  return escaped.replace(urlRegex, (match) => {
+    let href = match;
+    if (!/^https?:\/\//i.test(href)) href = `https://${href}`;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">${match}</a>`;
+  });
+}
+
+const linkedDescription = computed(() => linkifyText(description.value));
 
 async function save() {
   try {
@@ -40,7 +92,12 @@ async function save() {
     payload.flag = flag.value;
     payload.visible = Boolean(visible.value);
 
-    const resp = await api.put(`/challenges/${challenge.value.id}`, payload);
+    let resp;
+    if (challenge?.value?.id) {
+      resp = await api.put(`/challenges/${challenge.value.id}`, payload);
+    } else {
+      resp = await api.post(`/challenges/`, payload);
+    }
 
     console.log('Saved challenge (server DB):', resp.data);
 
@@ -93,7 +150,7 @@ async function handleFlagUpdate() {
   }, 10000);
 }
 
-const loading = computed(() => isFetching && !showSubmissionResult);
+const l = computed(() => isFetching && !showSubmissionResult);
 
 const submissionSuccess = ref(false);
 const showSubmissionResult = ref(false);
@@ -111,14 +168,29 @@ const submissionMsg = computed(() => {
     <div class="flex items-center justify-between pr-5">
       <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
       <div>
-        <button v-if="!isEditing" @click="isEditing = true" class="rounded bg-gray-200 px-3 py-1">
+        <button
+          v-if="!isEditing && isAdmin"
+          @click="isEditing = true"
+          class="rounded bg-gray-200 px-3 py-1"
+        >
           Modifier
         </button>
       </div>
     </div>
 
     <div class="pt-3">
-      <template v-if="isEditing">
+      <template v-if="l">
+        <div>Loading challenge...</div>
+      </template>
+
+      <template v-else-if="notFound">
+        <div class="text-red-600">Ce challenge n'est plus disponible.</div>
+        <div class="pt-3">
+          <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Fermer</button>
+        </div>
+      </template>
+
+      <template v-else-if="isEditing">
         <div class="flex flex-col space-y-2">
           <label class="font-medium">Nom</label>
           <input v-model="name" class="rounded border p-2" />
@@ -168,7 +240,7 @@ const submissionMsg = computed(() => {
             {{ tag }}
           </span>
         </div>
-        <div class="text-md pt-3">{{ description }}</div>
+        <div class="text-md pt-3" v-html="linkedDescription"></div>
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
