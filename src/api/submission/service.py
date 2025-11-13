@@ -1,6 +1,10 @@
-from sqlalchemy import desc, select
+from collections.abc import Sequence
+from typing import Any
+
+from sqlalchemy import asc, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
 from submission.models.submission import Submission
 
@@ -41,3 +45,208 @@ class SubmissionService:
             .limit(1)
         )
         return result.scalars().first()
+
+    async def get_user_points(self, user_id: int) -> int:
+        """
+        Sum the points of all challenges that the user has successfully solved.
+        Each challenge is counted at most once.
+        """
+        solved_challenges_subq = (
+            select(Submission.challenge_id)
+            .where(
+                Submission.user_id == user_id,
+                Submission.has_succeeded.is_(True),
+            )
+            .group_by(Submission.challenge_id)
+            .subquery()
+        )
+
+        result = await self.db.execute(
+            select(func.coalesce(func.sum(Challenge.points), 0))
+            .select_from(Challenge)
+            .join(solved_challenges_subq, solved_challenges_subq.c.challenge_id == Challenge.id)
+        )
+        total_points: int = result.scalar_one()
+        return total_points
+
+    async def get_user_solved_challenges(self, user_id: int) -> Sequence[Challenge]:
+        solved_challenges_subq = (
+            select(Submission.challenge_id)
+            .where(
+                Submission.user_id == user_id,
+                Submission.has_succeeded.is_(True),
+            )
+            .group_by(Submission.challenge_id)
+            .subquery()
+        )
+
+        result = await self.db.execute(
+            select(Challenge).join(
+                solved_challenges_subq, solved_challenges_subq.c.challenge_id == Challenge.id
+            )
+        )
+        return result.scalars().all()
+
+    async def get_user_solves(self, user_id: int):
+        """
+        Return all challenges the user has solved, with the first solve time.
+        """
+        subq = (
+            select(
+                Submission.challenge_id,
+                func.min(Submission.submitted_at).label("solved_at"),
+            )
+            .where(
+                Submission.user_id == user_id,
+                Submission.has_succeeded.is_(True),
+            )
+            .group_by(Submission.challenge_id)
+            .subquery()
+        )
+
+        result = await self.db.execute(
+            select(Challenge, subq.c.solved_at).join(subq, subq.c.challenge_id == Challenge.id)
+        )
+
+        rows = result.all()
+        return rows
+
+    async def get_user_total_points(self, user_id: int) -> int:
+        """
+        Sum the points of all challenges the user has solved.
+        Each challenge is counted at most once.
+        """
+        solved_challenges_subq = (
+            select(Submission.challenge_id)
+            .where(
+                Submission.user_id == user_id,
+                Submission.has_succeeded.is_(True),
+            )
+            .group_by(Submission.challenge_id)
+            .subquery()
+        )
+
+        result = await self.db.execute(
+            select(func.coalesce(func.sum(Challenge.points), 0))
+            .select_from(Challenge)
+            .join(
+                solved_challenges_subq,
+                solved_challenges_subq.c.challenge_id == Challenge.id,
+            )
+        )
+
+        total_points: int = result.scalar_one()
+        return total_points
+
+    async def get_user_attempt_totals(self, user_id: int) -> dict[str, int]:
+        """
+        Count total submissions that were solves vs fails for this user.
+        """
+        result = await self.db.execute(
+            select(Submission.has_succeeded, func.count().label("total"))
+            .where(Submission.user_id == user_id)
+            .group_by(Submission.has_succeeded)
+        )
+        rows = result.all()
+
+        totals = {"solve": 0, "fail": 0}
+        for has_succeeded, total in rows:
+            if has_succeeded:
+                totals["solve"] = total
+            else:
+                totals["fail"] = total
+
+        return totals
+
+    async def get_user_rank(self, user_id: int) -> int | None:
+        """
+        Return the (1-based) rank of the user in the global leaderboard.
+        Ordering:
+        - More points is better
+        - If points are equal, the user who reached that score earlier
+          (earlier last-solve time) is ranked higher.
+        """
+        solved_subq = (
+            select(
+                Submission.user_id,
+                Submission.challenge_id,
+                func.min(Submission.submitted_at).label("solved_at"),
+            )
+            .where(Submission.has_succeeded.is_(True))
+            .group_by(Submission.user_id, Submission.challenge_id)
+            .subquery("solved")
+        )
+
+        user_scores_subq = (
+            select(
+                solved_subq.c.user_id,
+                func.sum(Challenge.points).label("points"),
+                func.max(solved_subq.c.solved_at).label("completed_at"),
+            )
+            .join(Challenge, Challenge.id == solved_subq.c.challenge_id)
+            .group_by(solved_subq.c.user_id)
+            .subquery("user_scores")
+        )
+
+        ranked_subq = select(
+            user_scores_subq.c.user_id,
+            user_scores_subq.c.points,
+            user_scores_subq.c.completed_at,
+            func.dense_rank()
+            .over(
+                order_by=(
+                    desc(user_scores_subq.c.points),
+                    asc(user_scores_subq.c.completed_at),
+                )
+            )
+            .label("rank"),
+        ).subquery("ranked_users")
+
+        result = await self.db.execute(
+            select(ranked_subq.c.rank).where(ranked_subq.c.user_id == user_id)
+        )
+        rank = result.scalar_one_or_none()
+        return rank
+
+    async def get_user_score_timeline(self, user_id: int) -> list[dict[str, Any]]:
+        """
+        Return the cumulative score over time for this user.
+        One point update per *first successful solve* of a challenge.
+        """
+        solved_subq = (
+            select(
+                Submission.challenge_id,
+                func.min(Submission.submitted_at).label("solved_at"),
+            )
+            .where(
+                Submission.user_id == user_id,
+                Submission.has_succeeded.is_(True),
+            )
+            .group_by(Submission.challenge_id)
+            .subquery("solved")
+        )
+
+        result = await self.db.execute(
+            select(
+                solved_subq.c.solved_at,
+                Challenge.points,
+            )
+            .join(Challenge, Challenge.id == solved_subq.c.challenge_id)
+            .order_by(solved_subq.c.solved_at)
+        )
+
+        rows = result.all()
+
+        timeline: list[dict[str, Any]] = []
+        total_points = 0
+
+        for solved_at, points in rows:
+            total_points += points
+            timeline.append(
+                {
+                    "time": solved_at.isoformat(),
+                    "points": total_points,
+                }
+            )
+
+        return timeline

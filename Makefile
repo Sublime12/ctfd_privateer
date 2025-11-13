@@ -1,4 +1,4 @@
-.PHONY: test-frontend test fastapi certs-install api-generate-migration api-migrate api-seed api-truncate api-regenerate api-db-schema api-class-diagram
+.PHONY: test-frontend test fastapi certs-install api-generate-migration api-migrate api-seed api-truncate api-regenerate api-db-schema api-class-diagram ci
 
 ifneq (,$(wildcard ./.env))
 include .env
@@ -67,3 +67,8 @@ test-frontend:
 certs-install:
 	script/install-local-certs.sh
 
+check:
+	ruff format . --check
+	ruff check .
+
+ci: check test-frontend test-api
