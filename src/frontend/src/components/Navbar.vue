@@ -13,7 +13,6 @@ const guestLinks = [
   { name: 'Home', path: '/' },
   { name: 'Login', path: '/auth/login' },
   { name: 'Register', path: '/auth/register' },
-  { name: 'Informations', path: '/informations' },
 ];
 
 const authLinks = [
