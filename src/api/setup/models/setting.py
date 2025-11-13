@@ -1,4 +1,4 @@
-from sqlalchemy import DateTime, Integer, String, func, select, Text
+from sqlalchemy import DateTime, Integer, String, Text, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
