@@ -12,7 +12,7 @@ async def get_submission_service():
     async for ses in get_session():
         session = ses
     assert session
-    print('session type in : ', type(session))
+    print("session type in : ", type(session))
     return SubmissionService(session)
 
 
@@ -42,8 +42,8 @@ async def get_challenge_status(
 
 @router.post("/{challenge_id}")
 async def ckeck_flag_submission(
-    challenge_id: int, 
-    submission_request: SubmissionRequest, 
+    challenge_id: int,
+    submission_request: SubmissionRequest,
     request: Request,
     service: SubmissionService = Depends(get_submission_service),
 ) -> SubmissionStatus:

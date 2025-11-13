@@ -63,7 +63,11 @@ function cancel() {
 }
 
 const submissionFlag = ref('');
-const { data: mutationStatus, isPending: isMutationPending, mutateAsync: submitFlag } = useSubmitFlagMutation();
+const {
+  data: mutationStatus,
+  isPending: isMutationPending,
+  mutateAsync: submitFlag,
+} = useSubmitFlagMutation();
 
 const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
 const isValidFlag = computed(() => {
@@ -75,7 +79,10 @@ const isValidFlag = computed(() => {
 });
 
 async function handleFlagUpdate() {
-  const submissionStatus = await submitFlag({ flag: submissionFlag.value, challengeId: challenge.value.id });
+  const submissionStatus = await submitFlag({
+    flag: submissionFlag.value,
+    challengeId: challenge.value.id,
+  });
   await refetch();
 
   submissionSuccess.value = submissionStatus.is_valid;
@@ -165,18 +172,16 @@ const submissionMsg = computed(() => {
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
-          <div v-if="loading">
-            loading last flag submission
-          </div>
-           <div
+          <div v-if="loading">loading last flag submission</div>
+          <div
             :class="[
-              submissionSuccess ? 
-              'bg-green-500 text-white font-seminbold rounded' : 
-              'bg-red-700 text-white font-seminbold rounded'
+              submissionSuccess
+                ? 'font-seminbold rounded bg-green-500 text-white'
+                : 'font-seminbold rounded bg-red-700 text-white',
             ]"
             v-else-if="showSubmissionResult"
           >
-              {{ submissionMsg }}
+            {{ submissionMsg }}
           </div>
           <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
             <div class="flex w-1/2 flex-col">
@@ -198,7 +203,7 @@ const submissionMsg = computed(() => {
               Verifier
             </button>
           </div>
-         <div
+          <div
             v-else
             class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
           >
