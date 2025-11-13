@@ -10,7 +10,6 @@ import {
 } from '@/components/challenges/composables/challenges';
 import { computed, onMounted, ref, toRefs, watch } from 'vue';
 
-
 const props = defineProps<{ challenge: Challenge; editMode?: boolean }>();
 const { challenge, editMode } = toRefs(props as any);
 
@@ -64,11 +63,11 @@ function cancel() {
 }
 
 const submissionFlag = ref('');
-
 const { mutateAsync: submitFlag } = useSubmitFlagMutation();
 
 const { data: submissionStatus, refetch } = useCheckChallengeSolvedQuery(challenge);
 const isValidFlag = computed(() => {
+  console.log('sub status: ', submissionStatus.value);
   if (!submissionStatus.value) {
     return false;
   }
@@ -175,5 +174,5 @@ async function handleFlagUpdate() {
         </form>        
       </template>
     </div>
-  </div>
+ </div>
 </template>
