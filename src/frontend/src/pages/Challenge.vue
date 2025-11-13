@@ -27,11 +27,14 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 </script>
 
 <template>
-  <div
-    class="flex h-[720px] items-center justify-center bg-gray-200 bg-[url(../assets/img/challenge_header.png)] bg-contain bg-center"
-  >
-    <div class="font-barlow text-6xl font-bold text-white">CHALLENGES</div>
-  </div>
+  <HeaderPage
+    :bg-src="challengeHeader"
+    title="CHALLENGES"
+    height-class="h-[720px]"
+    bg-fit="cover"
+    :overlay="true"
+    align="center"
+  />
 
   <div class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4">
     <div class="flex w-full justify-end pr-8">
