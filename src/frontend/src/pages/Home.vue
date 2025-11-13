@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getSetup } from '@/core/auth';
 import { useQuery } from '@tanstack/vue-query';
+import InfoImage from '@/components/InfoImage.vue';
 
 const { data } = useQuery({
   queryKey: ['setup'],
@@ -32,6 +33,16 @@ const { data } = useQuery({
     <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
       {{ data?.settings?.description }}
     </h2>
+  </div>
+
+  <div class="w-full bg-white py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <InfoImage
+        title="Informations"
+        :description="data?.settings?.description || 'Découvrez Privateer et sa mission.'"
+        image="/src/assets/img/info.jpeg"
+      />
+    </div>
   </div>
 </template>
 
