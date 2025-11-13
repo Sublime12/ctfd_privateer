@@ -7,7 +7,6 @@ import Logout from './pages/auth/Logout.vue';
 import Register from './pages/auth/Register.vue';
 import Scoreboard from './pages/Scoreboard.vue';
 import Setup from './pages/Setup.vue';
-import Informations from './pages/Informations.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
 import Profile from './pages/Profile.vue';
@@ -20,7 +19,6 @@ const routes = [
   { path: '/auth/login', component: Login, meta: { guest: true } },
   { path: '/auth/register', component: Register, meta: { guest: true } },
   { path: '/auth/logout', component: Logout, meta: { auth: true } },
-  { path: '/informations', component: Informations, meta: { auth: false, guest: false } },
   { path: '/settings/profile', component: SettingProfile, meta: { auth: true } },
   { path: '/settings/password', component: Password, meta: { auth: true } },
   { path: '/profile', component: Profile, meta: { auth: true } },
