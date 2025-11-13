@@ -157,7 +157,6 @@ class SubmissionService:
 
         return totals
 
-
     async def get_user_rank(self, user_id: int) -> int | None:
         """
         Return the (1-based) rank of the user in the global leaderboard.
@@ -188,22 +187,19 @@ class SubmissionService:
             .subquery("user_scores")
         )
 
-        ranked_subq = (
-            select(
-                user_scores_subq.c.user_id,
-                user_scores_subq.c.points,
-                user_scores_subq.c.completed_at,
-                func.dense_rank()
-                .over(
-                    order_by=(
-                        desc(user_scores_subq.c.points),
-                        asc(user_scores_subq.c.completed_at),
-                    )
+        ranked_subq = select(
+            user_scores_subq.c.user_id,
+            user_scores_subq.c.points,
+            user_scores_subq.c.completed_at,
+            func.dense_rank()
+            .over(
+                order_by=(
+                    desc(user_scores_subq.c.points),
+                    asc(user_scores_subq.c.completed_at),
                 )
-                .label("rank"),
             )
-            .subquery("ranked_users")
-        )
+            .label("rank"),
+        ).subquery("ranked_users")
 
         result = await self.db.execute(
             select(ranked_subq.c.rank).where(ranked_subq.c.user_id == user_id)

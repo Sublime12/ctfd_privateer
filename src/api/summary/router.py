@@ -44,9 +44,4 @@ async def get_my_profile(
     total_points = await submission_service.get_user_total_points(user_id)
     rank = await submission_service.get_user_rank(user_id)
 
-    return {
-        "data": data,
-        "solves": solves,
-        "points": total_points,
-        "rank": rank
-    }
+    return {"data": data, "solves": solves, "points": total_points, "rank": rank}
