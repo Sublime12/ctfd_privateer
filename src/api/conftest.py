@@ -3,6 +3,7 @@ import logging
 import pytest
 from fastapi import Depends, Request
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from auth.dependencies import get_user_role, web_session
@@ -49,21 +50,33 @@ async def async_engine():
 # --- Function-Scoped Session/Client Fixture ---
 @pytest.fixture(scope="function")
 async def async_session(async_engine):
-    # Create a sessionmaker that binds to the engine
-    AsyncTestingSessionLocal = async_sessionmaker(
-        autoflush=False, bind=async_engine, class_=AsyncSession
-    )
+    async with async_engine.connect() as connection:
+        await connection.begin()
+        await connection.begin_nested()
 
-    # Start a transaction for the test
-    async with AsyncTestingSessionLocal() as session, session.begin():
-        # Yield the session to the test
-        yield session
-        # This rollback is the magic for test isolation!
-        await session.rollback()
+        AsyncTestingSessionLocal = async_sessionmaker(
+            autoflush=False, bind=connection, class_=AsyncSession
+        )
+
+        async with AsyncTestingSessionLocal() as session:
+
+            @event.listens_for(session.sync_session, "after_transaction_end")
+            def restart_savepoint(sess, transaction):
+                if transaction.nested and not sess.is_active:
+                    sess.begin_nested()
+
+            yield session
+
+        await connection.rollback()
 
 
 @pytest.fixture(scope="function")
 async def async_client(async_session):
+    # Reset DB to seeded state for this test to avoid state leaking between
+    # tests (some tests call commit in endpoints). This ensures a consistent
+    # starting dataset per test.
+    await truncate_and_seed()
+
     # Override the dependency for the database session in FastAPI
     async def override_get_session():
         yield async_session
