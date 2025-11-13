@@ -60,7 +60,7 @@ async def me(request: Request):
         return {
             "username": username,
             "administrator": request.state.session.get("administrator", False),
-            "affiliation": affiliation
+            "affiliation": affiliation,
         }
     raise HTTPException(status_code=401, detail="Not authenticated")
 
