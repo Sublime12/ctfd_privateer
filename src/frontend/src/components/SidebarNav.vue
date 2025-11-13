@@ -12,7 +12,7 @@ const route = useRoute();
 
 const sidebarNavItems: Item[] = [
   {
-    title: 'Profile',
+    title: 'Profil',
     href: '/settings/profile',
   },
   {
