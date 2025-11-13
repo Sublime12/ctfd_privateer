@@ -10,7 +10,7 @@ import Setup from './pages/Setup.vue';
 import Informations from './pages/Informations.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
-import Profile from './pages/settings/Profile.vue';
+import Profile from './pages/Profile.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
