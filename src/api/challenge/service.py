@@ -50,6 +50,8 @@ class ChallengeService:
             )
             .returning(ChallengeDB)
         )
+        # commit so the new challenge is visible to other transactions/sessions
+        await self.db.commit()
         return Challenge.model_validate(result.scalars().one())
 
     async def get_challenge(self, cid: int) -> Challenge | None:
@@ -66,7 +68,7 @@ class ChallengeService:
 
         chal.updated_at = datetime.now().replace(tzinfo=None)
         # force update emit via autoflush
-        self.db.flush()
+        await self.db.flush()
         await self.db.commit()
         chal = await self.with_challenge(id=cid)
         return Challenge.model_validate(chal)

@@ -6,8 +6,13 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { faTags, faXmark } from '@fortawesome/free-solid-svg-icons';
 library.add(faTags, faXmark);
 
+import { computed } from 'vue';
+import { useMe } from '@/core/auth';
+
 const { isOpen } = defineProps<{ isOpen: boolean }>();
 const emit = defineEmits(['close']);
+const meQuery = useMe();
+const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 </script>
 
 <template>
@@ -63,7 +68,7 @@ const emit = defineEmits(['close']);
         <!-- Boutons du bas (un à gauche, un à droite) -->
         <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div class="flex md:justify-start">
-            <button class="btn-modification justify-self-start">Modifier</button>
+            <button v-if="isAdmin" class="btn-modification justify-self-start">Modifier</button>
           </div>
           <div class="flex md:justify-end">
             <button class="btn-call-action">Ouvrir</button>

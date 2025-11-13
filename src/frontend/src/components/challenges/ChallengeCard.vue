@@ -2,12 +2,15 @@
 import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
-import { toRefs } from 'vue';
+import { toRefs, computed } from 'vue';
+import { useMe } from '@/core/auth';
 
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
 
 const dialog = useDialogStore();
+const meQuery = useMe();
+const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
 
@@ -66,6 +69,7 @@ function openEditModal() {
       </div>
       <div class="mt-4">
         <button
+          v-if="isAdmin"
           @click.stop="openEditModal()"
           class="rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
           type="button"
