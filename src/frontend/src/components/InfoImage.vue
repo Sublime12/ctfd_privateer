@@ -34,7 +34,7 @@ withDefaults(
         <img
           :src="image"
           alt="Information Image"
-          class="h-auto w-full max-w-md rounded-xl object-cover shadow-lg"
+          class="h-max w-full max-w-md rounded-xl object-cover shadow-lg md:h-[500px]"
         />
       </section>
     </div>

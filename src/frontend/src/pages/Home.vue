@@ -26,12 +26,12 @@ const { data } = useQuery({
 
     <div class="flex items-center justify-center justify-items-center">
       <img src="../assets/img/flag.png" alt="" class="" />
-      <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white">
+      <h1 class="title-ctf -ml-30 self-end text-center text-9xl text-white uppercase">
         {{ data?.settings?.name }}
       </h1>
     </div>
     <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
-      {{ data?.settings?.description }}
+      slogan
     </h2>
   </div>
 
