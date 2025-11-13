@@ -1,46 +1,24 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import service
-from .datamodels import (
-    ScoreboardEntry,
-    ScoreboardEntryCreate,
-    ScoreboardEntryUpdate,
-)
+from core.db import get_session
+from submission.datamodels import UserWithPoints
+from submission.service import SubmissionService
 
 router = APIRouter(prefix="/scoreboards")
 
 
-@router.get("/", response_model=list[ScoreboardEntry])
-def list_scoreboard(top: int | None = None):
-    return service.list_entries(top=top)
+async def get_submission_service():
+    session: AsyncSession | None = None
+    async for ses in get_session():
+        session = ses
+    assert session
+    return SubmissionService(session)
 
 
-@router.post("/", response_model=ScoreboardEntry, status_code=status.HTTP_201_CREATED)
-def create_entry(payload: ScoreboardEntryCreate):
-    return service.create_entry(payload)
-
-
-@router.get("/{eid}", response_model=ScoreboardEntry)
-def get_entry(eid: int):
-    e = service.get_entry(eid)
-    if not e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    return e
-
-
-@router.put("/{eid}", response_model=ScoreboardEntry)
-def update_entry(eid: int, payload: ScoreboardEntryUpdate):
-    try:
-        updated = service.update_entry(eid, payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    if not updated:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    return updated
-
-
-@router.delete("/{eid}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_entry(eid: int):
-    ok = service.delete_entry(eid)
-    if not ok:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+@router.get("/", response_model=list[UserWithPoints])
+async def list_scoreboard(
+    top: int | None = None,
+    submission_service: SubmissionService = Depends(get_submission_service),
+):
+    return await submission_service.get_users_with_points()
