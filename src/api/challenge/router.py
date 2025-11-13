@@ -71,8 +71,16 @@ async def get_challenge(
 async def update_challenge(
     cid: int,
     payload: ChallengeUpdate,
+    user_role=Depends(get_user_role),
     service: ChallengeService = Depends(get_challenge_service),
 ):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may update challenges",
+        )
+
     updated = await service.update_challenge(cid=cid, payload=payload)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
@@ -84,8 +92,16 @@ async def update_challenge(
 @with_acl(ACL)
 async def delete_challenge(
     cid: int,
+    user_role=Depends(get_user_role),
     service: ChallengeService = Depends(get_challenge_service),
 ):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may delete challenges",
+        )
+
     ok = await service.delete_challenge(cid=cid)
     if not ok:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
@@ -96,7 +112,15 @@ async def delete_challenge(
 async def set_visibility(
     cid: int,
     visible: bool,
+    user_role=Depends(get_user_role),
     service: ChallengeService = Depends(get_challenge_service),
 ):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may change visibility",
+        )
+
     updated = await service.update_challenge(cid=cid, payload=ChallengeUpdate(visible=visible))
     return updated

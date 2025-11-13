@@ -74,6 +74,12 @@ export function useMe() {
     queryKey: ['me'],
     queryFn: me,
     retry: false,
+    // Always refetch the current user when components mount so the UI
+    // reflects the current server-side session state (prevents stale
+    // cached admin flags from showing admin-only UI to regular users).
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
 
   const isAuth = computed(() => !!query.data.value);

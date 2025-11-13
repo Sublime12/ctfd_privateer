@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Challenge } from '@/components/challenges/composables/challenges';
 import { toRefs, ref, onMounted, computed } from 'vue';
+import { useMe } from '@/core/auth';
 import api from '@/core/api';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { useQueryClient } from '@tanstack/vue-query';
@@ -22,6 +23,9 @@ const visible = ref(challenge?.value?.visible ?? true);
 const isEditing = ref(Boolean(editMode?.value ?? false));
 const notFound = ref(false);
 const loading = ref(false);
+
+const meQuery = useMe();
+const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
 onMounted(async () => {
   if (challenge?.value?.id && !isEditing.value) {
@@ -116,7 +120,11 @@ function cancel() {
     <div class="flex items-center justify-between pr-5">
       <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
       <div>
-        <button v-if="!isEditing" @click="isEditing = true" class="rounded bg-gray-200 px-3 py-1">
+        <button
+          v-if="!isEditing && isAdmin"
+          @click="isEditing = true"
+          class="rounded bg-gray-200 px-3 py-1"
+        >
           Modifier
         </button>
       </div>

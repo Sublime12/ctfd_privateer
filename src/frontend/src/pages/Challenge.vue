@@ -35,7 +35,7 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
   <div class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4">
     <div class="flex w-full justify-end pr-8">
-      <div v-if="$store?.state?.me?.administrator || (useMe && useMe().data?.value?.administrator)">
+      <div v-if="isAdmin">
         <button @click="openCreate" class="rounded bg-blue-600 px-4 py-2 text-white">
           Créer un challenge
         </button>
