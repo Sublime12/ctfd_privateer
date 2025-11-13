@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { DonutChart } from '@/components/ui/chart-donut';
 import { useMe } from '@/core/auth';
 
@@ -11,6 +20,21 @@ const data = [
   {
     name: 'Solve',
     total: 1,
+  },
+];
+
+const solves = [
+  {
+    id: 0,
+    challenge: 'Hello World',
+    points: 50,
+    time: '2 days ago',
+  },
+  {
+    id: 1,
+    challenge: 'Pwn easy',
+    points: 100,
+    time: '2 days ago',
   },
 ];
 </script>
@@ -37,7 +61,28 @@ const data = [
           />
         </div>
       </div>
-      <div class="mt-8">Challenge</div>
+      <div class="mt-8 mb-4">Challenge</div>
+      <Table class="mb-8">
+        <TableCaption>Les challenges réussis par l'utilisateur</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead> Challenge </TableHead>
+            <TableHead> Value </TableHead>
+            <TableHead class="text-right"> Time </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="solve in solves" :key="solve.id">
+            <TableCell class="font-medium">
+              {{ solve.challenge }}
+            </TableCell>
+            <TableCell>
+              {{ solve.points }}
+            </TableCell>
+            <TableCell class="text-right"> {{ solve.time }} </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   </div>
   <div></div>
