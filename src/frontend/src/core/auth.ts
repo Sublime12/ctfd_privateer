@@ -152,3 +152,21 @@ export async function password(payload: ChangePasswordPayload) {
   const res = await api.post<void>('/settings/password', payload);
   return res.data;
 }
+
+export interface Challenge {
+  id: number;
+  challenge: string;
+  points: number;
+  time: string;
+}
+
+export interface Summary {
+  data: any;
+  solves: Challenge[];
+  points: number;
+}
+
+export async function summary(payload: any) {
+  const res = await api.get<Summary>('/profile', payload);
+  return res.data;
+}
