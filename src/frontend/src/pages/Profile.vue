@@ -17,12 +17,20 @@ const { data, isSuccess } = useQuery({
   queryKey: ['summary'],
   queryFn: summary,
 });
+
+const ordinal = (n?: number | null) => {
+  if (!n) return '-';
+  if (n === 1) return '1er';
+  return `${n}e`;
+};
 </script>
 
 <template>
   <div class="bg-zinc-100 py-24 text-center">
     <h1 class="text-4xl font-bold">{{ me?.username }}</h1>
-    <div class="mt-2 text-2xl text-zinc-800"><span class="text-3xl">nth</span> place</div>
+    <div class="mt-2 text-2xl text-zinc-800">
+      <span class="text-3xl">{{ ordinal(data?.rank) }}</span> place
+    </div>
     <div class="text-2xl text-zinc-800">
       <span class="text-3xl">{{ data?.points }}</span> points
     </div>

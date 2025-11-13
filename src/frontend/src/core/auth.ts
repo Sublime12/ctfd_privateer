@@ -164,6 +164,7 @@ export interface Summary {
   data: any;
   solves: Challenge[];
   points: number;
+  rank: number;
 }
 
 export async function summary(payload: any) {
