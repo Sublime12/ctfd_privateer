@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -206,3 +207,46 @@ class SubmissionService:
         )
         rank = result.scalar_one_or_none()
         return rank
+
+    async def get_user_score_timeline(self, user_id: int) -> list[dict[str, Any]]:
+        """
+        Return the cumulative score over time for this user.
+        One point update per *first successful solve* of a challenge.
+        """
+        solved_subq = (
+            select(
+                Submission.challenge_id,
+                func.min(Submission.submitted_at).label("solved_at"),
+            )
+            .where(
+                Submission.user_id == user_id,
+                Submission.has_succeeded.is_(True),
+            )
+            .group_by(Submission.challenge_id)
+            .subquery("solved")
+        )
+
+        result = await self.db.execute(
+            select(
+                solved_subq.c.solved_at,
+                Challenge.points,
+            )
+            .join(Challenge, Challenge.id == solved_subq.c.challenge_id)
+            .order_by(solved_subq.c.solved_at)
+        )
+
+        rows = result.all()
+
+        timeline: list[dict[str, Any]] = []
+        total_points = 0
+
+        for solved_at, points in rows:
+            total_points += points
+            timeline.append(
+                {
+                    "time": solved_at.isoformat(),
+                    "points": total_points,
+                }
+            )
+
+        return timeline
