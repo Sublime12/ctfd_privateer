@@ -14,8 +14,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { useMe } from '@/core/auth';
+import { ErrorBody, profile, ProfilePayload, useMe } from '@/core/auth';
 import { watch } from 'vue';
+import { useMutation } from '@tanstack/vue-query';
+import { AxiosError } from 'axios';
+import { toast } from 'vue-sonner';
 
 const { data: me } = useMe();
 
@@ -49,14 +52,25 @@ watch(
     resetForm({
       values: {
         username: val.username ?? '',
+        affiliation: val.affiliation ?? '',
       },
     });
   },
   { immediate: true },
 );
 
-const onSubmit = handleSubmit((values) => {
-  console.log(values);
+const { mutateAsync, isPending, isError, error, reset } = useMutation<
+  void,
+  AxiosError<ErrorBody>,
+  ProfilePayload
+>({
+  mutationFn: profile,
+  onSuccess: async () => {
+    toast(`Le profile a bien été modifié !`);
+  },
+});
+const onSubmit = handleSubmit(async (values) => {
+  await mutateAsync(values);
 });
 </script>
 
@@ -67,6 +81,9 @@ const onSubmit = handleSubmit((values) => {
   </div>
   <Separator />
   <form class="space-y-8" @submit="onSubmit">
+    <p v-if="isError" class="mt-2 text-sm font-medium text-red-600" role="alert" aria-live="polite">
+      {{ error?.response?.data.detail }}
+    </p>
     <FormField v-slot="{ componentField }" name="username">
       <FormItem>
         <FormLabel>Username</FormLabel>
@@ -91,7 +108,10 @@ const onSubmit = handleSubmit((values) => {
     </FormField>
 
     <div class="flex justify-start gap-2">
-      <Button type="submit">Modifier le profil</Button>
+      <Button type="submit">
+        <span v-if="isPending">Modification en cours...</span>
+        <span v-else>Modifier le profil</span>
+      </Button>
     </div>
   </form>
 </template>
