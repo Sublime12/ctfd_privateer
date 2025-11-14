@@ -1,11 +1,11 @@
 from collections.abc import Sequence
 from typing import Any
 
+from fastapi import HTTPException
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from challenge.models.challenge import Challenge
-from fastapi import HTTPException
 from challenge.service import ChallengeService
 from submission.models.submission import Submission
 
