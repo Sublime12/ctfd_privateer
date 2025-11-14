@@ -3,12 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.acl import Action
-from auth.decorators import with_acl
 from auth.models.user import User
 from core.db import get_session
 
@@ -120,16 +118,3 @@ async def logout(request: Request) -> Response:
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@router.get("/team", status_code=status.HTTP_200_OK)
-@with_acl(ACL)
-async def team(request: Request, db: DbSession):
-    user_query = await db.execute(
-        select(User).where(User.username == request.state.session.get("username"))
-    )
-    user = user_query.scalars().one()
-    if user.team is not None:
-        team_query = await db.execute(select(User).where(User.team == user.team))
-        return team_query.scalars().all()
-    return []

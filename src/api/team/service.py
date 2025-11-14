@@ -2,7 +2,9 @@ from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.datamodels import UserUpdate
 from auth.models import User
+from auth.service import UserService
 from core.db import get_session
 from team.datamodels import Team, TeamMember
 
@@ -15,6 +17,7 @@ async def get_team_service(session=Depends(get_session)):
 class TeamService:
     def __init__(self, db: AsyncSession):
         self.db = db
+        self.user_service = UserService(db)
 
     async def get_all(self) -> list[Team]:
         """
@@ -22,7 +25,7 @@ class TeamService:
         """
         results = await self.db.query(User.team, func.count(User.username)).group_by(User.team)
 
-        return [Team({"name": n, "member_count": c}) for n, c in results.all()]
+        return [Team(**{"username": n, "member_count": c}) for n, c in results.all()]
 
     async def get_members(self, team_name: str) -> list[TeamMember]:
         """
@@ -30,8 +33,14 @@ class TeamService:
         """
         team_query = await self.db.execute(select(User).where(User.team == team_name))
         return [
-            TeamMember(
-                {"name": u.username, "is_captain": u.team_captain}
-                for u in team_query.scalars().all()
-            )
+            TeamMember(**{"username": u.username, "is_captain": u.team_captain})
+            for u in team_query.scalars().all()
         ]
+
+    async def create_team(self, team_name: str, username: str):
+        """
+        Creates team_name for username and sets him as captain
+        """
+        self.user_service.update_user_from_username(
+            username, UserUpdate(**{"team": team_name, "team_captain": True})
+        )

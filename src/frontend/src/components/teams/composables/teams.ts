@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 const TeamMemberSchema = z.object({
   username: z.string(),
-  team_captain: z.boolean(),
+  is_captain: z.boolean(),
 });
 const ListTeamMembersSchema = z.array(TeamMemberSchema);
 
@@ -15,8 +15,20 @@ export function useListTeamMembersQuery(teamName: string) {
   const query = useQuery<TeamMember[], Error>({
     queryKey: ['teams-members'],
     queryFn: async () => {
-      const { data } = await api.get($`/teams/{teamName}`);
-      return ListTeamMembersSchema.parse(data);
+      const encodedTeamName = encodeURIComponent(teamName.value);
+      const { data } = await api.get(`/teams/${teamName.value}`);
+      let members = ListTeamMembersSchema.parse(data);
+      console.log('parsed');
+      members.sort((a, b) => {
+        if (a.is_captain) {
+          return -1;
+        } else if (b.is_captain) {
+          return 1;
+        }
+        return a.username.localeCompare(b.username);
+      });
+      console.log('members: ', members);
+      return members;
     },
   });
 
