@@ -5,6 +5,7 @@ from sqlalchemy import asc, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from challenge.models.challenge import Challenge
+from fastapi import HTTPException
 from challenge.service import ChallengeService
 from submission.models.submission import Submission
 
@@ -23,6 +24,14 @@ class SubmissionService:
     ) -> Submission:
         challenge = await self.chal_service.get_challenge(cid=challenge_id)
         assert challenge
+
+        # enforce max submissions if configured (0 means unlimited)
+        max_subs = getattr(challenge, 'max_submissions', 0) or 0
+        if max_subs > 0:
+            attempts = await self.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
+            if attempts >= max_subs:
+                raise HTTPException(status_code=403, detail='Max submissions reached')
+
         if not has_succeeded:
             has_succeeded = flag == challenge.flag
 
@@ -45,6 +54,15 @@ class SubmissionService:
             .limit(1)
         )
         return result.scalars().first()
+
+    async def get_attempts_count(self, challenge_id: int, user_id: int) -> int:
+        result = await self.db.execute(
+            select(func.count())
+            .select_from(Submission)
+            .where(Submission.user_id == user_id, Submission.challenge_id == challenge_id)
+        )
+        count = result.scalar_one()
+        return int(count)
 
     async def get_user_points(self, user_id: int) -> int:
         """

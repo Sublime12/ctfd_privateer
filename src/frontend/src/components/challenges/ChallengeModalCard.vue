@@ -40,6 +40,7 @@ const description = ref(challenge?.value?.description ?? '');
 const tags = ref((challenge?.value?.tags ?? []).join(', '));
 const points = ref(challenge?.value?.points ?? 0);
 const flag = ref(challenge?.value?.flag ?? '');
+const maxSubmissionsEdit = ref(challenge?.value?.max_submissions ?? 0);
 const visible = ref(challenge?.value?.visible ?? true);
 
 const isEditing = ref(Boolean(editMode?.value ?? false));
@@ -61,6 +62,7 @@ onMounted(async () => {
       points.value = server.points ?? points.value;
       flag.value = server.flag ?? flag.value;
       visible.value = server.visible ?? visible.value;
+      maxSubmissionsEdit.value = server.max_submissions ?? maxSubmissionsEdit.value;
     } catch (err: any) {
       if (err?.response?.status === 404) {
         notFound.value = true;
@@ -109,6 +111,8 @@ async function save() {
     payload.points = Number(points.value);
     payload.flag = flag.value;
     payload.visible = Boolean(visible.value);
+      // include admin-editable max submissions
+      payload.max_submissions = Number(maxSubmissionsEdit.value ?? 0);
 
     let resp;
     if (challenge?.value?.id) {
@@ -150,6 +154,15 @@ const isValidFlag = computed(() => {
 });
 
 async function handleFlagUpdate() {
+  if (!canSubmit.value) {
+    showSubmissionResult.value = true;
+    submissionSuccess.value = false;
+    setTimeout(() => {
+      showSubmissionResult.value = false;
+    }, 5000);
+    return;
+  }
+
   const submissionStatus = await submitFlag({
     flag: submissionFlag.value,
     challengeId: challenge.value.id,
@@ -176,6 +189,14 @@ const submissionMsg = computed(() => {
     return 'The flag is incorrect';
   }
 });
+
+const triesUsed = computed(() => submissionStatus.value?.tries_used ?? 0);
+const maxSubmissions = computed(() => submissionStatus.value?.max_submissions ?? 0);
+const canSubmit = computed(() => {
+  const max = Number(maxSubmissions.value ?? 0);
+  if (max === 0) return true; // 0 means unlimited
+  return Number(triesUsed.value ?? 0) < max;
+});
 </script>
 <template>
   <div>
@@ -201,7 +222,7 @@ const submissionMsg = computed(() => {
 
     <div class="pt-3">
       <template v-if="l">
-        <div>Loading challenge...</div>
+        <div>Chargement des challenges...</div>
       </template>
 
       <template v-else-if="notFound">
@@ -227,6 +248,14 @@ const submissionMsg = computed(() => {
 
           <label class="font-medium">Flag</label>
           <input v-model="flag" class="rounded border p-2" />
+
+          <label class="font-medium">Nombre maximal de soumissions (0 pour illimité)</label>
+          <input
+            type="number"
+            v-model.number="maxSubmissionsEdit"
+            min="0"
+            class="w-32 rounded border p-2"
+          />
 
           <label class="inline-flex items-center">
             <input type="checkbox" v-model="visible" class="mr-2" /> Visible
@@ -265,7 +294,7 @@ const submissionMsg = computed(() => {
 
         <!-- Submission form left as-is -->
         <form method="post" class="pt-3">
-          <div v-if="loading">loading last flag submission</div>
+          <div v-if="loading">chargement de la dernière soumission de flag...</div>
           <div
             :class="[
               submissionSuccess
@@ -278,6 +307,10 @@ const submissionMsg = computed(() => {
           </div>
           <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
             <div class="flex w-1/2 flex-col">
+              <div class="text-sm text-gray-900 mb-1">
+                Tentatives: {{ triesUsed }} / {{ maxSubmissions === 0 ? '∞' : maxSubmissions }}
+              </div>
+              <div v-if="!canSubmit" class="text-sm text-red-600 mb-1">Nombre maximal de soumissions atteint.</div>
               <label for="submission">Entrez le flag</label>
               <input
                 class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
@@ -286,21 +319,27 @@ const submissionMsg = computed(() => {
                 name="submission"
                 id="submission"
                 v-model="submissionFlag"
+                :disabled="!canSubmit"
+                :class="!canSubmit ? 'opacity-50 cursor-not-allowed' : ''"
               />
             </div>
             <button
-              class="h-10 w-1/2 cursor-pointer rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
+              :disabled="!canSubmit"
+              :class="[
+                'h-10 w-1/2 rounded-md border-2 font-medium text-white transition ease-in-out',
+                canSubmit ? 'bg-blue-400 cursor-pointer hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400 text-white' : 'bg-gray-300 text-gray-600 cursor-not-allowed opacity-50',
+              ]"
               type="button"
               @click="handleFlagUpdate"
             >
-              Verifier
+              Vérifier
             </button>
           </div>
           <div
             v-else
             class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
           >
-            The challenge has been validated
+            Ce challenge a été validé !
           </div>
         </form>
       </template>

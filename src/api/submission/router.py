@@ -37,7 +37,17 @@ async def get_challenge_status(
     if not latest_submission:
         return None
 
-    return SubmissionStatus.from_submission(latest_submission)
+    # compute how many attempts the user already made for this challenge
+    tries = await service.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
+    # fetch challenge to read max_submissions
+    challenge = await service.chal_service.get_challenge(cid=challenge_id)
+    max_subs = getattr(challenge, 'max_submissions', None) if challenge else None
+
+    return SubmissionStatus.from_submission(
+        latest_submission,
+        tries_used=tries,
+        max_submissions=max_subs,
+    )
 
 
 @router.post("/{challenge_id}")
@@ -58,7 +68,15 @@ async def check_flag_submission(
         has_succeeded=None,
     )
 
-    return SubmissionStatus.from_submission(submission)
+    tries = await service.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
+    challenge = await service.chal_service.get_challenge(cid=challenge_id)
+    max_subs = getattr(challenge, 'max_submissions', None) if challenge else None
+
+    return SubmissionStatus.from_submission(
+        submission,
+        tries_used=tries,
+        max_submissions=max_subs,
+    )
 
 
 def deny():

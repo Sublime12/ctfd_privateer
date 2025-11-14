@@ -14,6 +14,7 @@ class ChallengeCreate(BaseModel):
     tags: list[str] = Field(default_factory=list)
     points: int = Field(0, ge=0, le=10000)
     flag: str = Field(..., min_length=1, max_length=200)
+    max_submissions: int = Field(0, ge=0)
 
     @field_validator("tags")
     def _validate_tags(cls, v: list[str]) -> list[str]:
@@ -43,6 +44,7 @@ class ChallengeUpdate(BaseModel):
     tags: list[str] | None = None
     points: int | None = Field(None, ge=0, le=10000)
     flag: str | None = Field(None, min_length=1, max_length=200)
+    max_submissions: int | None = Field(None, ge=0)
     visible: bool | None = None
 
     @field_validator("tags")
@@ -80,3 +82,4 @@ class Challenge(ChallengeCreate):
     id: int
     created_at: datetime
     updated_at: datetime | None = None
+    max_submissions: int | None = None
