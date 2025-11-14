@@ -33,7 +33,14 @@ import {
 } from '@/components/ui/stepper';
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { AxiosError } from 'axios';
-import { ErrorBody, getSetup, setup, setupOnClient, SetupPayload } from '@/core/auth';
+import {
+  ErrorBody,
+  getSetup,
+  loginOnClient,
+  setup,
+  setupOnClient,
+  SetupPayload,
+} from '@/core/auth';
 import { useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 
@@ -91,17 +98,14 @@ watch(isSetup, async (newVal, _) => {
 
 const router = useRouter();
 
-const { mutateAsync, isPending, isError, error, reset } = useMutation<
-  void,
-  AxiosError<ErrorBody>,
-  SetupPayload
->({
+const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, SetupPayload>({
   mutationFn: setup,
   onSuccess: async () => {
     toast(`Le CTF a bien été créé !`, {
       description: 'Commencer votre CTF',
     });
     setupOnClient();
+    loginOnClient();
     await router.push('/challenges');
   },
 });
