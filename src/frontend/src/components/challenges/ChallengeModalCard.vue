@@ -192,11 +192,7 @@ const submissionMsg = computed(() => {
 
 const triesUsed = computed(() => submissionStatus.value?.tries_used ?? 0);
 const maxSubmissions = computed(() => {
-  return (
-    submissionStatus.value?.max_submissions ??
-    challenge.value?.max_submissions ??
-    0
-  );
+  return submissionStatus.value?.max_submissions ?? challenge.value?.max_submissions ?? 0;
 });
 const canSubmit = computed(() => {
   const max = Number(maxSubmissions.value ?? 0);
