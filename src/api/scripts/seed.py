@@ -17,6 +17,7 @@ chal_simple = {
     "tags": ["Simple", "Trivia", "ORLY?"],
     "flag": "FLAG-....-1337",
     "points": 65,
+    "max_submissions": 3,
 }
 
 
@@ -28,6 +29,7 @@ chal_hidden = {
     "tags": ["Simple", "Trivia"],
     "flag": "FLAG-SHORYUKEN",
     "points": 70,
+    "max_submissions": 4,
 }
 
 
@@ -39,6 +41,7 @@ chal_complex = {
     "tags": ["Advanced", "Web"],
     "flag": "FLAG-FOO-BAR",
     "points": 90,
+    "max_submissions": 5,
 }
 
 
@@ -50,6 +53,7 @@ chal_complex_2 = {
     "tags": ["Advanced", "PWN"],
     "flag": "FLAG-FOO-BAZ-BAT",
     "points": 100,
+    "max_submissions": 0,
 }
 
 all_challenges = [chal_simple, chal_hidden, chal_complex, chal_complex_2]
