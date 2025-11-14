@@ -12,7 +12,6 @@ async def get_submission_service():
     async for ses in get_session():
         session = ses
     assert session
-    print("session type in : ", type(session))
     return SubmissionService(session)
 
 

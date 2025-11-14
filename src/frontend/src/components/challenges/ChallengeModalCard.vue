@@ -174,10 +174,10 @@ async function handleFlagUpdate() {
 
   setTimeout(() => {
     showSubmissionResult.value = false;
-  }, 10000);
+  }, 2000);
 }
 
-const l = computed(() => isFetching && !showSubmissionResult);
+const loadingSubmission = computed(() => isFetching && !showSubmissionResult);
 
 const submissionSuccess = ref(false);
 const showSubmissionResult = ref(false);
