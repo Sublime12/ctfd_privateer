@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
+import { useDeleteChallengeMutation } from '@/components/challenges/composables/challenges';
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { toRefs, computed } from 'vue';
@@ -20,6 +22,23 @@ function openModal() {
 
 function openEditModal() {
   dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true });
+}
+
+const deleteMutation = useDeleteChallengeMutation();
+
+function openDelete() {
+  dialog.show(ConfirmDialog, {
+    message: `Êtes-vous sûrs que vous voulez supprimer le challenge ${challenge.value.name}?`,
+    confirmText: 'Supprimer',
+    cancelText: 'Annuler',
+    onConfirm: async () => {
+      try {
+        await deleteMutation.mutateAsync(challenge.value.id);
+      } catch (err) {
+        console.error('Failed to delete challenge', err);
+      }
+    },
+  });
 }
 </script>
 
@@ -67,7 +86,13 @@ function openEditModal() {
           {{ tag }}
         </span>
       </div>
-      <div class="mt-4">
+        <div class="w-full mt-4 mb-4">
+          <div
+            class="w-full border-t"
+            :class="challenge.visible ? 'border-white/30' : 'border-gray-300'"
+          />
+        </div>
+        <div class="flex items-center gap-3">
         <button
           v-if="isAdmin"
           @click.stop="openEditModal()"
@@ -75,6 +100,14 @@ function openEditModal() {
           type="button"
         >
           Modifier
+        </button>
+        <button
+          v-if="isAdmin"
+          @click.stop="openDelete()"
+          class="rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500"
+          type="button"
+        >
+          Supprimer
         </button>
       </div>
     </div>
