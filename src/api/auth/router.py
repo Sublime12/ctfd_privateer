@@ -29,6 +29,14 @@ class LoginFormRequest(BaseModel):
     password: str
 
 
+class MeOut(BaseModel):
+    username: str
+    administrator: bool | None = None
+    affiliation: str
+    team: str | None
+    team_captain: bool
+
+
 async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
     request.state.session["username"] = user.username
@@ -113,6 +121,14 @@ async def logout(request: Request) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/team", status_code=status.HTTP_204_NO_CONTENT)
-async def team(request: Request) -> Response:
-    await request.state.rotate_sid()
+@router.get("/team", status_code=status.HTTP_200_OK)
+@with_acl(ACL)
+async def team(request: Request, db: DbSession):
+    user_query = await db.execute(
+        select(User).where(User.username == request.state.session.get("username"))
+    )
+    user = user_query.scalars().one()
+    if user.team is not None:
+        team_query = await db.execute(select(User).where(User.team == user.team))
+        return team_query.scalars().all()
+    return []

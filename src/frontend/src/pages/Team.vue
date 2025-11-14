@@ -75,4 +75,7 @@ async function createTeam() {
       </div>
     </div>
   </div>
+  <div v-else>
+    <span>You are not currently part of a team.</span>
+  </div>
 </template>

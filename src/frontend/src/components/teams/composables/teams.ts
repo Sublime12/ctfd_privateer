@@ -1,12 +1,11 @@
 import api from '@/core/api';
 import { useMe } from '@/core/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { ref, Ref } from 'vue';
 import { z } from 'zod';
 
 const TeamMemberSchema = z.object({
   username: z.string(),
-  is_captain: z.boolean(),
+  team_captain: z.boolean(),
 });
 const ListTeamMembersSchema = z.array(TeamMemberSchema);
 
