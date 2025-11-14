@@ -1,5 +1,5 @@
 import api from '@/core/api';
-import { useMutation, useQuery } from '@tanstack/vue-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { ref, Ref } from 'vue';
 import { z } from 'zod';
 
@@ -81,6 +81,25 @@ export function useSubmitFlagMutation() {
       });
 
       return SubmissionStatusSchema.parse(data);
+    },
+  });
+}
+
+export function useDeleteChallengeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['delete-challenge'],
+    mutationFn: async (challengeId: number) => {
+      await api.delete(`/challenges/${challengeId}`);
+      return true;
+    },
+    onSuccess: async () => {
+      try {
+        const grouped = await listChallenges();
+        queryClient.setQueryData(['challenges'], grouped);
+      } catch (err) {
+        queryClient.invalidateQueries(['challenges']);
+      }
     },
   });
 }

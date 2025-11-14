@@ -5,6 +5,8 @@ import { useMe } from '@/core/auth';
 import api from '@/core/api';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { useQueryClient } from '@tanstack/vue-query';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
+import { useDeleteChallengeMutation } from '@/components/challenges/composables/challenges';
 import { listChallenges } from '@/components/challenges/composables/challenges';
 import {
   useCheckChallengeSolvedQuery,
@@ -16,6 +18,22 @@ const { challenge, editMode } = toRefs(props as any);
 
 const dialog = useDialogStore();
 const queryClient = useQueryClient();
+const deleteMutation = useDeleteChallengeMutation();
+
+function openDelete() {
+  dialog.show(ConfirmDialog, {
+    message: `Êtes-vous sûrs que vous voulez supprimer le challenge ${challenge.value.name}?`,
+    confirmText: 'Supprimer',
+    cancelText: 'Annuler',
+    onConfirm: async () => {
+      try {
+        await deleteMutation.mutateAsync(challenge.value.id as number);
+      } catch (err) {
+        console.error('Failed to delete challenge', err);
+      }
+    },
+  });
+}
 
 const name = ref(challenge?.value?.name ?? '');
 const description = ref(challenge?.value?.description ?? '');
@@ -120,11 +138,7 @@ function cancel() {
 }
 
 const submissionFlag = ref('');
-const {
-  data: mutationStatus,
-  isPending: isMutationPending,
-  mutateAsync: submitFlag,
-} = useSubmitFlagMutation();
+const { mutateAsync: submitFlag } = useSubmitFlagMutation();
 
 const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
 const isValidFlag = computed(() => {
@@ -167,13 +181,20 @@ const submissionMsg = computed(() => {
   <div>
     <div class="flex items-center justify-between pr-5">
       <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
-      <div>
+      <div class="flex items-center gap-3">
         <button
           v-if="!isEditing && isAdmin"
           @click="isEditing = true"
           class="rounded bg-gray-200 px-3 py-1"
         >
           Modifier
+        </button>
+        <button
+          v-if="!isEditing && isAdmin"
+          @click.stop="openDelete"
+          class="rounded bg-red-600 px-3 py-1 text-white"
+        >
+          Supprimer
         </button>
       </div>
     </div>
