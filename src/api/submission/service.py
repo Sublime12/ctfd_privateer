@@ -56,8 +56,9 @@ class SubmissionService:
         )
         return result.scalars().first()
 
-
-    async def get_latest_with_limits(self, challenge_id: int, user_id: int) -> SubmissionStatus | None:
+    async def get_latest_with_limits(
+        self, challenge_id: int, user_id: int
+    ) -> SubmissionStatus | None:
         """Return the latest submission together with tries_used and max_submissions.
 
         This centralizes the logic of fetching the latest submission, counting

@@ -1,7 +1,6 @@
 variables:
   DOCKER_DRIVER: overlay2
 
-
 commit-prefix-check:
   stage: test
   image: alpine:3.20
@@ -32,7 +31,6 @@ commit-prefix-check:
     fi
     echo "All commit messages match."
 
-
 frontend-job:
   stage: test
   image: node:22
@@ -45,7 +43,6 @@ frontend-job:
   script:
     - npm --prefix src/frontend run format:check
     - npm --prefix src/frontend run test
-
 
 api-job:
   stage: test
@@ -76,4 +73,3 @@ api-job:
     - ruff format . --check
     - ruff check .
     - pytest -q
-
