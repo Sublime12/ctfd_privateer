@@ -86,13 +86,13 @@ function openDelete() {
           {{ tag }}
         </span>
       </div>
-        <div class="w-full mt-4 mb-4">
-          <div
-            class="w-full border-t"
-            :class="challenge.visible ? 'border-white/30' : 'border-gray-300'"
-          />
-        </div>
-        <div class="flex items-center gap-3">
+      <div class="mt-4 mb-4 w-full">
+        <div
+          class="w-full border-t"
+          :class="challenge.visible ? 'border-white/30' : 'border-gray-300'"
+        />
+      </div>
+      <div class="flex items-center gap-3">
         <button
           v-if="isAdmin"
           @click.stop="openEditModal()"
