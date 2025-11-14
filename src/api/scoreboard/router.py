@@ -8,11 +8,7 @@ from submission.service import SubmissionService
 router = APIRouter(prefix="/scoreboards")
 
 
-async def get_submission_service():
-    session: AsyncSession | None = None
-    async for ses in get_session():
-        session = ses
-    assert session
+async def get_submission_service(session: AsyncSession = Depends(get_session)):
     return SubmissionService(session)
 
 
