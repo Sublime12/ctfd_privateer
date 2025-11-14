@@ -47,7 +47,7 @@ class ChallengeService:
                 points=payload.points,
                 flag=payload.flag,
                 visible=True,
-                max_submissions=getattr(payload, 'max_submissions', 0),
+                max_submissions=getattr(payload, "max_submissions", 0),
             )
             .returning(ChallengeDB)
         )

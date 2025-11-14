@@ -41,7 +41,7 @@ async def get_challenge_status(
     tries = await service.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
     # fetch challenge to read max_submissions
     challenge = await service.chal_service.get_challenge(cid=challenge_id)
-    max_subs = getattr(challenge, 'max_submissions', None) if challenge else None
+    max_subs = getattr(challenge, "max_submissions", None) if challenge else None
 
     return SubmissionStatus.from_submission(
         latest_submission,
@@ -70,7 +70,7 @@ async def check_flag_submission(
 
     tries = await service.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
     challenge = await service.chal_service.get_challenge(cid=challenge_id)
-    max_subs = getattr(challenge, 'max_submissions', None) if challenge else None
+    max_subs = getattr(challenge, "max_submissions", None) if challenge else None
 
     return SubmissionStatus.from_submission(
         submission,

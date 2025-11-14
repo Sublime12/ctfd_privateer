@@ -26,11 +26,11 @@ class SubmissionService:
         assert challenge
 
         # enforce max submissions if configured (0 means unlimited)
-        max_subs = getattr(challenge, 'max_submissions', 0) or 0
+        max_subs = getattr(challenge, "max_submissions", 0) or 0
         if max_subs > 0:
             attempts = await self.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
             if attempts >= max_subs:
-                raise HTTPException(status_code=403, detail='Max submissions reached')
+                raise HTTPException(status_code=403, detail="Max submissions reached")
 
         if not has_succeeded:
             has_succeeded = flag == challenge.flag
