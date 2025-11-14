@@ -111,8 +111,8 @@ async function save() {
     payload.points = Number(points.value);
     payload.flag = flag.value;
     payload.visible = Boolean(visible.value);
-      // include admin-editable max submissions
-      payload.max_submissions = Number(maxSubmissionsEdit.value ?? 0);
+    // include admin-editable max submissions
+    payload.max_submissions = Number(maxSubmissionsEdit.value ?? 0);
 
     let resp;
     if (challenge?.value?.id) {
@@ -307,10 +307,12 @@ const canSubmit = computed(() => {
           </div>
           <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
             <div class="flex w-1/2 flex-col">
-              <div class="text-sm text-gray-900 mb-1">
+              <div class="mb-1 text-sm text-gray-900">
                 Tentatives: {{ triesUsed }} / {{ maxSubmissions === 0 ? '∞' : maxSubmissions }}
               </div>
-              <div v-if="!canSubmit" class="text-sm text-red-600 mb-1">Nombre maximal de soumissions atteint.</div>
+              <div v-if="!canSubmit" class="mb-1 text-sm text-red-600">
+                Nombre maximal de soumissions atteint.
+              </div>
               <label for="submission">Entrez le flag</label>
               <input
                 class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
@@ -320,14 +322,16 @@ const canSubmit = computed(() => {
                 id="submission"
                 v-model="submissionFlag"
                 :disabled="!canSubmit"
-                :class="!canSubmit ? 'opacity-50 cursor-not-allowed' : ''"
+                :class="!canSubmit ? 'cursor-not-allowed opacity-50' : ''"
               />
             </div>
             <button
               :disabled="!canSubmit"
               :class="[
                 'h-10 w-1/2 rounded-md border-2 font-medium text-white transition ease-in-out',
-                canSubmit ? 'bg-blue-400 cursor-pointer hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400 text-white' : 'bg-gray-300 text-gray-600 cursor-not-allowed opacity-50',
+                canSubmit
+                  ? 'cursor-pointer bg-blue-400 text-white hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400'
+                  : 'cursor-not-allowed bg-gray-300 text-gray-600 opacity-50',
               ]"
               type="button"
               @click="handleFlagUpdate"
