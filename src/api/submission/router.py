@@ -3,16 +3,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.db import get_session
 from submission.datamodels import SubmissionRequest, SubmissionStatus
-from submission.models.submission import Submission
+# submission model not needed in this router after refactor
 from submission.service import SubmissionService
+from challenge.service import get_challenge_service, ChallengeService
 
 
-async def get_submission_service():
-    session: AsyncSession | None = None
-    async for ses in get_session():
-        session = ses
-    assert session
-    return SubmissionService(session)
+async def get_submission_service(
+    session: AsyncSession = Depends(get_session),
+    chal_service: ChallengeService = Depends(get_challenge_service),
+):
+    return SubmissionService(session, chal_service)
 
 
 router = APIRouter(
@@ -30,23 +30,9 @@ async def get_challenge_status(
     if not user_id:
         deny()
 
-    latest_submission: Submission | None = await service.get_latest(
-        challenge_id=challenge_id, user_id=user_id
-    )
-    if not latest_submission:
-        return None
-
-    # compute how many attempts the user already made for this challenge
-    tries = await service.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
-    # fetch challenge to read max_submissions
-    challenge = await service.chal_service.get_challenge(cid=challenge_id)
-    max_subs = getattr(challenge, "max_submissions", None) if challenge else None
-
-    return SubmissionStatus.from_submission(
-        latest_submission,
-        tries_used=tries,
-        max_submissions=max_subs,
-    )
+    # Use the service helper which returns a SubmissionStatus with tries and limits
+    status = await service.get_latest_with_limits(challenge_id=challenge_id, user_id=user_id)
+    return status
 
 
 @router.post("/{challenge_id}")
@@ -60,22 +46,17 @@ async def check_flag_submission(
     if not user_id:
         deny()
 
-    submission = await service.create(
+    await service.create(
         challenge_id=challenge_id,
         user_id=user_id,
         flag=submission_request.flag,
         has_succeeded=None,
     )
 
-    tries = await service.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
-    challenge = await service.chal_service.get_challenge(cid=challenge_id)
-    max_subs = getattr(challenge, "max_submissions", None) if challenge else None
-
-    return SubmissionStatus.from_submission(
-        submission,
-        tries_used=tries,
-        max_submissions=max_subs,
-    )
+    # After creating a submission, return an updated SubmissionStatus
+    status = await service.get_latest_with_limits(challenge_id=challenge_id, user_id=user_id)
+    assert status is not None
+    return status
 
 
 def deny():

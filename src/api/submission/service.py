@@ -8,14 +8,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
-from submission.datamodels import UserWithPoints
+from submission.datamodels import UserWithPoints, SubmissionStatus
 from submission.models.submission import Submission
 
 
 class SubmissionService:
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db: AsyncSession, chal_service: ChallengeService | None = None):
         self.db = db
-        self.chal_service = ChallengeService(db)
+        self.chal_service = chal_service or ChallengeService(db)
 
     async def create(
         self,
@@ -27,8 +27,7 @@ class SubmissionService:
         challenge = await self.chal_service.get_challenge(cid=challenge_id)
         assert challenge
 
-        # enforce max submissions if configured (0 means unlimited)
-        max_subs = getattr(challenge, "max_submissions", 0) or 0
+        max_subs = challenge.max_submissions or 0
         if max_subs > 0:
             attempts = await self.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
             if attempts >= max_subs:
@@ -56,6 +55,24 @@ class SubmissionService:
             .limit(1)
         )
         return result.scalars().first()
+
+
+    async def get_latest_with_limits(self, challenge_id: int, user_id: int) -> SubmissionStatus | None:
+        """Return the latest submission together with tries_used and max_submissions.
+
+        This centralizes the logic of fetching the latest submission, counting
+        attempts and resolving the challenge's `max_submissions` so callers
+        can rely on one method instead of repeating the steps.
+        """
+        latest = await self.get_latest(challenge_id=challenge_id, user_id=user_id)
+        if latest is None:
+            return None
+
+        tries = await self.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
+        challenge = await self.chal_service.get_challenge(cid=challenge_id)
+        max_subs = challenge.max_submissions if challenge else None
+
+        return SubmissionStatus.from_submission(latest, tries_used=tries, max_submissions=max_subs)
 
     async def get_attempts_count(self, challenge_id: int, user_id: int) -> int:
         result = await self.db.execute(
