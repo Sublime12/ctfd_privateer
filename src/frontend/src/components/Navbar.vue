@@ -10,17 +10,17 @@ const label = computed(() => (open.value ? 'Close menu' : 'Open menu'));
 const { isAuth } = useMe();
 
 const guestLinks = [
-  { name: 'Home', path: '/' },
-  { name: 'Login', path: '/auth/login' },
-  { name: 'Register', path: '/auth/register' },
+  { name: 'Accueil', path: '/' },
+  { name: 'Connexion', path: '/auth/login' },
+  { name: 'Inscription', path: '/auth/register' },
 ];
 
 const authLinks = [
   { name: 'Challenges', path: '/challenges' },
-  { name: 'Scoreboards', path: '/scoreboards' },
-  { name: 'Profile', path: '/profile' },
-  { name: 'Paramètre', path: '/settings/profile' },
-  { name: 'Logout', path: '/auth/logout' },
+  { name: 'Scoreboard', path: '/scoreboards' },
+  { name: 'Profil', path: '/profile' },
+  { name: 'Paramètres', path: '/settings/profile' },
+  { name: 'Déconnexion', path: '/auth/logout' },
 ];
 
 const links = computed(() => (isAuth.value ? authLinks : guestLinks));
