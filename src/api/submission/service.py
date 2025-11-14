@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
-from submission.datamodels import UserWithPoints, SubmissionStatus
+from submission.datamodels import SubmissionStatus, UserWithPoints
 from submission.models.submission import Submission
 
 

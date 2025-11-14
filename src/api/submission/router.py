@@ -1,12 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from challenge.service import ChallengeService, get_challenge_service
 from core.db import get_session
 from submission.datamodels import SubmissionRequest, SubmissionStatus
-
-# submission model not needed in this router after refactor
 from submission.service import SubmissionService
-from challenge.service import get_challenge_service, ChallengeService
 
 
 async def get_submission_service(
