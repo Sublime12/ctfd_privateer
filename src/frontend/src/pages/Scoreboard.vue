@@ -7,7 +7,7 @@ const { data: usersWithPoints, isFetching, isError } = useFetchUsersPointsQuery(
 
 <template>
   <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
-    <h1>Scoreboard</h1>
+    <h1>Classement</h1>
   </div>
 
   <div v-if="isFetching">Chargement des scores...</div>
