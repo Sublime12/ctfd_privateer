@@ -10,8 +10,8 @@ const { data: usersWithPoints, isFetching, isError } = useFetchUsersPointsQuery(
     <h1>Scoreboard</h1>
   </div>
 
-  <div v-if="isFetching">Loading scores...</div>
-  <div v-else-if="isError">Error while loading challenges</div>
+  <div v-if="isFetching">Chargement des scores...</div>
+  <div v-else-if="isError">Erreurs lors du chargement des scores</div>
   <div v-else class="flex justify-center">
     <div class="mb-8 w-full max-w-6xl">
       <ScoreboardTable :usersWithPoints="usersWithPoints!" />

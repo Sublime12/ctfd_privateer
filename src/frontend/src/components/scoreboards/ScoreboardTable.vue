@@ -13,7 +13,7 @@ const { usersWithPoints } = toRefs(props);
     <TableCaption>Les points de tous les utilisateurs</TableCaption>
     <TableHeader>
       <TableRow>
-        <TableHead> users </TableHead>
+        <TableHead> Utilisateurs </TableHead>
         <TableHead> points </TableHead>
       </TableRow>
     </TableHeader>

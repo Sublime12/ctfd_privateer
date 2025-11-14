@@ -258,7 +258,6 @@ class SubmissionService:
         Return all users with their total points summed from solved challenges.
         Users with zero points are included.
         """
-        # Subquery to get distinct successful challenge IDs and the associated user ID
         solved_challenges_subq = (
             select(Submission.user_id, Submission.challenge_id)
             .where(Submission.has_succeeded.is_(True))
@@ -266,7 +265,6 @@ class SubmissionService:
             .subquery("solved_challenges")
         )
 
-        # Main query to join Users with the solved challenges and sum the points
         result = await self.db.execute(
             select(
                 User.username,
