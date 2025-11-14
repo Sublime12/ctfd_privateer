@@ -4,8 +4,10 @@ from typing import Any
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
+from submission.datamodels import UserWithPoints
 from submission.models.submission import Submission
 
 
@@ -23,7 +25,7 @@ class SubmissionService:
     ) -> Submission:
         challenge = await self.chal_service.get_challenge(cid=challenge_id)
         assert challenge
-        if not has_succeeded:
+        if has_succeeded is None:
             has_succeeded = flag == challenge.flag
 
         submission: Submission = Submission()
@@ -250,3 +252,32 @@ class SubmissionService:
             )
 
         return timeline
+
+    async def get_users_with_points(self) -> Sequence[UserWithPoints]:
+        """
+        Return all users with their total points summed from solved challenges.
+        Users with zero points are included.
+        """
+        solved_challenges_subq = (
+            select(Submission.user_id, Submission.challenge_id)
+            .where(Submission.has_succeeded.is_(True))
+            .group_by(Submission.user_id, Submission.challenge_id)
+            .subquery("solved_challenges")
+        )
+
+        result = await self.db.execute(
+            select(
+                User.username,
+                User.affiliation,
+                User.id,
+                func.coalesce(func.sum(Challenge.points), 0).label("total_points"),
+            )
+            .select_from(User)
+            .outerjoin(solved_challenges_subq, User.id == solved_challenges_subq.c.user_id)
+            .outerjoin(Challenge, Challenge.id == solved_challenges_subq.c.challenge_id)
+            .group_by(User.id, User.username, User.affiliation)
+            .order_by(desc(func.coalesce(func.sum(Challenge.points), 0)))
+        )
+
+        rows = result.all()
+        return [UserWithPoints.model_validate(row) for row in rows]

@@ -21,3 +21,13 @@ class SubmissionStatus(BaseModel):
 
 class SubmissionRequest(BaseModel):
     flag: str
+
+
+class UserWithPoints(BaseModel):
+    id: int
+    username: str
+    affiliation: str
+    total_points: int
+
+    class Config:
+        from_attributes = True
