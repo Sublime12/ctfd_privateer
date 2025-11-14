@@ -17,7 +17,7 @@ const guestLinks = [
 
 const authLinks = [
   { name: 'Challenges', path: '/challenges' },
-  { name: 'Scoreboard', path: '/scoreboards' },
+  { name: 'Classement', path: '/scoreboards' },
   { name: 'Profil', path: '/profile' },
   { name: 'Paramètres', path: '/settings/profile' },
   { name: 'Déconnexion', path: '/auth/logout' },
