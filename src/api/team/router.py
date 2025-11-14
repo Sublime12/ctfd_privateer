@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from auth.acl import Action
@@ -16,9 +15,17 @@ async def list_teams(service: TeamService = Depends(get_team_service)):
     return await service.get_all()
 
 
+@router.post("/")
+@with_acl({"user": [Action.WRITE], "admin": []})
+async def create_team(
+    team_name: str, request: Request, service: TeamService = Depends(get_team_service)
+):
+    return await service.create_team(team_name, request.state.session.get("username"))
+
+
 @router.get("/{team_name}", status_code=status.HTTP_200_OK)
 @with_acl(ACL)
 async def team(team_name: str, request: Request, service: TeamService = Depends(get_team_service)):
-    if team_name != request.state.session.get("username"):
-        raise HTTPException(status=status.HTTP_404_NOT_FOUND, detail="no such team")
-    return await service.get_members(request.state.session.get("username"))
+    if team_name != request.state.session.get("team"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
+    return await service.get_members(team_name)

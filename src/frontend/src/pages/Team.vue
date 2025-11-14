@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { useListTeamMembersQuery } from '@/components/auth/composables/user';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import { faTags, faAnchor } from '@fortawesome/free-solid-svg-icons';
+library.add(faTags, faAnchor);
+import { useListTeamMembersQuery } from '@/components/teams/composables/teams';
 import { useMe } from '@/core/auth';
 const { team } = useMe();
-const { data: teamMembers, isFetching } = useListTeamMembersQuery(team);
+const { data: members, isFetching } = useListTeamMembersQuery(team);
 </script>
 
 <template>
@@ -13,11 +17,15 @@ const { data: teamMembers, isFetching } = useListTeamMembersQuery(team);
   >
     <div v-if="isFetching">Loading team...</div>
     <div v-else>
-      <span>{{ team }}</span>
-      <div v-for="teamMember in teamMembers" class="">
-        <div class="flex flex-col p-4">
+      <div class="flex items-center justify-center">
+        <span class="font-barlow text-lg font-bold">{{ team }}</span>
+      </div>
+      <div v-for="teamMember in members" class="">
+        <div class="flex items-center justify-center py-4">
           <span>{{ teamMember.username }}</span>
-          <span v-if="teamMember.isCaptain">&nbsp;Captain</span>
+          <span v-if="teamMember.is_captain"
+            ><font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl"
+          /></span>
         </div>
       </div>
     </div>

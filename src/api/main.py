@@ -15,6 +15,7 @@ import setting
 import setup
 import submission
 import summary
+import team
 from auth.session import RedisSessionMiddleware
 from core.db import Base, engine
 from core.settings import settings
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)
     app.include_router(submission.router)
+    app.include_router(team.router)
 
     return app
 
