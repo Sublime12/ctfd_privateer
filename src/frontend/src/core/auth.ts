@@ -135,13 +135,13 @@ export function useMe() {
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
-
-  const isAuth = computed(() => !!query.data.username);
-  console.log({ ...query.data });
+  const user = query.data;
 
   return {
-    ...query.data,
-    isAuth,
+    isAuth: computed(() => !!user.value?.username),
+    isAdmin: computed(() => !!user.value?.administrator),
+    team: computed(() => user.value?.team ?? null),
+    teamCaptain: computed(() => !!user.value?.team_captain ?? false),
   };
 }
 

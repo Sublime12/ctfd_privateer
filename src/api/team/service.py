@@ -1,0 +1,37 @@
+from fastapi import Depends
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from auth.models import User
+from core.db import get_session
+from team.datamodels import Team, TeamMember
+
+
+async def get_team_service(session=Depends(get_session)):
+    service = TeamService(session)
+    return service
+
+
+class TeamService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def get_all(self) -> list[Team]:
+        """
+        Returns the names of all teams, with the count of their members
+        """
+        results = await self.db.query(User.team, func.count(User.username)).group_by(User.team)
+
+        return [Team({"name": n, "member_count": c}) for n, c in results.all()]
+
+    async def get_members(self, team_name: str) -> list[TeamMember]:
+        """
+        Returns the name of all memberds of a team, with a flag to indicate who is captain
+        """
+        team_query = await self.db.execute(select(User).where(User.team == team_name))
+        return [
+            TeamMember(
+                {"name": u.username, "is_captain": u.team_captain}
+                for u in team_query.scalars().all()
+            )
+        ]
