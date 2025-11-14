@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.acl import Action
 from auth.decorators import with_acl
 from auth.models.user import User
-from auth.dependencies import authorize, get_user_role, web_session
 from core.db import get_session
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
@@ -34,6 +33,8 @@ class MeOut(BaseModel):
     username: str
     administrator: bool | None = None
     affiliation: str
+    team: str | None
+    team_captain: bool
 
 
 async def make_session(request: Request, user: User):
@@ -41,6 +42,8 @@ async def make_session(request: Request, user: User):
     request.state.session["username"] = user.username
     request.state.session["affiliation"] = user.affiliation
     request.state.session["administrator"] = user.administrator
+    request.state.session["team"] = user.team
+    request.state.session["team_captain"] = user.team_captain
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
 
@@ -67,7 +70,7 @@ async def me(request: Request, db: DbSession):
             "administrator": request.state.session.get("administrator", False),
             "affiliation": affiliation,
             "team": request.state.session.get("team"),
-            "team_captain": request.state.session.get("team_captain", False)
+            "team_captain": request.state.session.get("team_captain", False),
         }
     raise HTTPException(status_code=401, detail="Not authenticated")
 
@@ -122,7 +125,9 @@ async def logout(request: Request) -> Response:
 @router.get("/team", status_code=status.HTTP_200_OK)
 @with_acl(ACL)
 async def team(request: Request, db: DbSession):
-    user_query = await db.execute(select(User).where(User.username == request.state.session.get("username")))
+    user_query = await db.execute(
+        select(User).where(User.username == request.state.session.get("username"))
+    )
     user = user_query.scalars().one()
     if user.team is not None:
         team_query = await db.execute(select(User).where(User.team == user.team))

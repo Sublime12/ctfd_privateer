@@ -22,8 +22,7 @@ function openCreate() {
   });
 }
 const { data: challenges, isFetching } = useListChallengesQuery();
-const meQuery = useMe();
-const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+const { isAdmin } = useMe();
 </script>
 
 <template>
