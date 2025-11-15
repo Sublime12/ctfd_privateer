@@ -60,6 +60,7 @@ async def login(
 ):
     user = await service.with_user_from_username(body.username, False)
     if not user or not pwd_context.verify(body.password, user.password_hash):
+        print("no user or wrong password")
         raise HTTPException(status_code=401, detail="Invalid authentication")
     await make_session(request, user)
     return MeOut.model_validate(user)
