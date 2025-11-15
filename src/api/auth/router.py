@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.acl import Action
+from auth.datamodels import MeOut
 from auth.models.user import User
 from core.db import get_session
 
@@ -25,14 +26,6 @@ def require_user(request: Request):
 class LoginFormRequest(BaseModel):
     username: str
     password: str
-
-
-class MeOut(BaseModel):
-    username: str
-    administrator: bool | None = None
-    affiliation: str
-    team: str | None
-    team_captain: bool
 
 
 async def make_session(request: Request, user: User):

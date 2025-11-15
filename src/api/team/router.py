@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from auth.acl import Action
+from auth.datamodels import MeOut, TeamCreate
 from auth.decorators import with_acl
 from auth.dependencies import authorize
 from team.service import TeamService, get_team_service
@@ -15,12 +16,13 @@ async def list_teams(service: TeamService = Depends(get_team_service)):
     return await service.get_all()
 
 
-@router.post("/")
+@router.post("/", response_model=MeOut)
 @with_acl({"user": [Action.WRITE], "admin": []})
 async def create_team(
-    team_name: str, request: Request, service: TeamService = Depends(get_team_service)
+    payload: TeamCreate, request: Request, service: TeamService = Depends(get_team_service)
 ):
-    return await service.create_team(team_name, request.state.session.get("username"))
+    user = await service.create_team(payload, request.state.session.get("username"))
+    return MeOut.model_validate(user)
 
 
 @router.get("/{team_name}", status_code=status.HTTP_200_OK)
