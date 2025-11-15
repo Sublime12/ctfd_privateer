@@ -31,6 +31,7 @@ class UserService:
         # force update emit via autoflush
         await self.db.flush()
         await self.db.commit()
+        await self.db.refresh(user)
         return await self.with_user_from_username(username)
 
     async def get_latest(self, challenge_id: int, user_id: int) -> User | None:

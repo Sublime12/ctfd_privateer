@@ -2,7 +2,7 @@ from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.datamodels import UserUpdate
+from auth.datamodels import TeamCreate, UserUpdate
 from auth.models import User
 from auth.service import UserService
 from core.db import get_session
@@ -37,10 +37,10 @@ class TeamService:
             for u in team_query.scalars().all()
         ]
 
-    async def create_team(self, team_name: str, username: str):
+    async def create_team(self, payload: TeamCreate, username: str):
         """
         Creates team_name for username and sets him as captain
         """
-        self.user_service.update_user_from_username(
-            username, UserUpdate(**{"team": team_name, "team_captain": True})
+        return await self.user_service.update_user_from_username(
+            username, UserUpdate(**{"team": payload.team_name, "team_captain": True})
         )
