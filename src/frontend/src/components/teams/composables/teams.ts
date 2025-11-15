@@ -16,8 +16,10 @@ export function useListTeamMembersQuery(teamName: string) {
     queryKey: ['teams-members'],
     queryFn: async () => {
       let members = ListTeamMembersSchema.parse([]);
+      console.log('fetch team members ', teamName);
       if (!!teamName) {
-        const encodedTeamName = encodeURIComponent(teamName.value);
+        const encodedTeamName = encodeURIComponent(teamName);
+        console.log(encodedTeamName);
         const { data } = await api.get(`/teams/${teamName.value}`);
         members = ListTeamMembersSchema.parse(data);
         members.sort((a, b) => {

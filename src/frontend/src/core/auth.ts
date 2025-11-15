@@ -139,9 +139,7 @@ export function useMe() {
 
   return {
     isAuth: computed(() => !!user.value?.username),
-    isAdmin: computed(() => !!user.value?.administrator),
-    team: computed(() => user.value?.team ?? null),
-    teamCaptain: computed(() => !!user.value?.team_captain ?? false),
+    ...query,
   };
 }
 

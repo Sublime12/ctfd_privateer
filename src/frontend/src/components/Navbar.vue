@@ -7,7 +7,7 @@ const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
 const label = computed(() => (open.value ? 'Close menu' : 'Open menu'));
 
-const { ...data } = useMe();
+const { isAuth } = useMe();
 
 const guestLinks = [
   { name: 'Accueil', path: '/' },
@@ -16,7 +16,6 @@ const guestLinks = [
 ];
 
 const authLinks = [
-  { name: 'Profile', path: '/auth/profile' },
   { name: 'Challenges', path: '/challenges' },
   { name: 'Classement', path: '/scoreboards' },
   { name: 'Profil', path: '/profile' },
@@ -24,7 +23,7 @@ const authLinks = [
   { name: 'Paramètres', path: '/settings/profile' },
   { name: 'Déconnexion', path: '/auth/logout' },
 ];
-const links = computed(() => (data.isAuth ? authLinks : guestLinks));
+const links = computed(() => (isAuth.value ? authLinks : guestLinks));
 
 const route = useRoute();
 const isSetup = computed(() => route?.path == '/setup');

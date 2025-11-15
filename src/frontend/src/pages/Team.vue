@@ -9,23 +9,12 @@ import { useListTeamMembersQuery } from '@/components/teams/composables/teams';
 import { useMe, useManager } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
 const queryClient = useQueryClient();
-const { team } = useMe();
-const { updateMe, refetchMe } = useManager();
-const editedTeam = ref(team.value);
-const { data: members, isFetching } = useListTeamMembersQuery(editedTeam);
-interface Team {
-  name: String;
-}
-watch(team, (newTeam) => {
-  editedTeam.value = newTeam;
-});
+const { data: me } = useMe();
+const { data: members, isFetching } = useListTeamMembersQuery(me?.team);
+const newTeam = ref('');
 async function save() {
   try {
-    const payload = { team_name: editedTeam.value };
-
-    let resp = await api.post('/teams/', payload);
-
-    udpateMe({ team: editedTeam.value });
+    let resp = await api.post('/teams/', { team_name: newTeam.value });
     await refetchMe();
   } catch (e) {
     console.error('Failed to create team ', e);
@@ -37,13 +26,13 @@ async function save() {
 <template>
   <div class="font-barlow text-6xl font-bold">TEAM</div>
   <div
-    v-if="team"
+    v-if="me?.team"
     class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4"
   >
     <div v-if="isFetching">A la recherche de l'équipage...</div>
     <div v-else>
       <div class="flex items-center justify-center">
-        <span class="font-barlow text-lg font-bold">{{ team }}</span>
+        <span class="font-barlow text-lg font-bold">{{ me.team }}</span>
       </div>
       <div v-for="teamMember in members" class="">
         <div class="flex items-center justify-center py-4">
@@ -59,7 +48,7 @@ async function save() {
     <span>Vous pourriez être capitaine!</span>
     <div class="flex flex-col space-y-2">
       <label class="font-medium">Nom</label>
-      <input v-model="editedTeam" class="rounded border p-2" />
+      <input v-model="newTeam" class="rounded border p-2" />
       <div class="pt-3">
         <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
           Enregistrer
