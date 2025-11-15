@@ -10,7 +10,10 @@ import { useMe, useManager } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
 const queryClient = useQueryClient();
 const { data: me } = useMe();
-const { data: members, isFetching } = useListTeamMembersQuery(me?.team);
+const teamRef = computed(() => me?.team ?? null);
+const { data: members, isFetching } = useListTeamMembersQuery(teamRef, {
+  enabled: teamRef.value != null,
+});
 const newTeam = ref('');
 async function save() {
   try {
