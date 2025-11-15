@@ -45,6 +45,14 @@ class TeamService:
             for u in team_query.scalars().all()
         ]
 
+    async def join_team(self, team_name: str, username: str):
+        """
+        Allows a member to join a team
+        """
+        return await self.user_service.update_user_from_username(
+            username, UserUpdate(**{"team": team_name})
+        )
+
     async def create_team(self, payload: TeamCreate, username: str):
         """
         Creates team_name for username and sets him as captain

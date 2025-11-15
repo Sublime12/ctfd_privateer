@@ -41,3 +41,11 @@ async def team(
     if role != "sa" and team_name != user_team:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
     return await service.get_members(team_name)
+
+
+@router.put("/{team_name}", status_code=status.HTTP_200_OK)
+@with_acl({"user": [Action.WRITE], "admin": []})
+async def join_team(
+    team_name: str, request: Request, service: TeamService = Depends(get_team_service)
+):
+    return await service.join_team(team_name, request.state.session.get("username"))

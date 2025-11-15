@@ -34,30 +34,39 @@ export function useListTeamMembersQuery(teamName: string) {
 
 const TeamSchema = z.object({
   name: z.string(),
+  member_count: z.number().int(),
 });
 const ListTeamSchema = z.array(TeamSchema);
 
 export type Team = z.infer<typeof TeamSchema>;
 
-export async function listTeams() {
-  const { data } = await api.get('/teams/');
-  let byTags: Record<string, Team[]> = {};
-  try {
-    let teams = ListTeamSchema.parse(data);
-    return teams;
-  } catch (e) {
-    console.log(e);
-    return {};
-  }
+export function useTeamListQuery() {
+  return useQuery({
+    queryKey: ['teams', 'list'],
+    queryFn: async () => {
+      const resp = await api.get('/teams/');
+      let parsed = ListTeamSchema.parse(resp.data);
+      return parsed;
+    },
+    staleTime: 60_000, // keep cached for 1 minute
+    refetchOnWindowFocus: false,
+  });
 }
 
-export function useListTeamsQuery() {
-  const query = useQuery<Record<string, Team[]>, Error>({
-    queryKey: ['teams'],
-    queryFn: listTeams,
-  });
+export function useJoinTeamMutation() {
+  const queryClient = useQueryClient();
 
-  return query;
+  return useMutation({
+    mutationFn: async (teamName: string) => {
+      const resp = await api.put(`/teams/${teamName}`);
+      return resp.data;
+    },
+    onSuccess: () => {
+      // Refresh the logged-in user so the UI updates
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['teams', 'list'] });
+    },
+  });
 }
 
 export function useCreateTeamMutation() {

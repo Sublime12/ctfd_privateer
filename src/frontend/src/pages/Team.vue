@@ -24,6 +24,11 @@ async function createTeam() {
     teamName: newTeam.value,
   });
 }
+
+// joinTeam Modal
+import { ref } from 'vue';
+
+const showJoin = ref(false);
 </script>
 
 <template>
@@ -74,6 +79,10 @@ async function createTeam() {
         </button>
       </div>
     </div>
+    <button @click="showJoin = true" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
+      Rejoindre un équipage
+    </button>
+    <JoinTeamModal :open="showJoin" @close="showJoin = false" />
   </div>
   <div v-else>
     <span>You are not currently part of a team.</span>
