@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.acl import Action
 from auth.datamodels import MeOut
 from auth.models.user import User
+from auth.service import UserService, get_user_service
 from core.db import get_session
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
@@ -43,26 +44,28 @@ DbSession = Annotated[AsyncSession, Depends(get_session)]
 
 
 @router.post("/login", response_model=MeOut)
-async def login(request: Request, body: LoginFormRequest, db: DbSession):
-    user = await User.get_user_by_username(db, body.username)
+async def login(
+    request: Request,
+    body: LoginFormRequest,
+    db: DbSession,
+    service: UserService = Depends(get_user_service),
+):
+    user = await service.with_user_from_username(body.username)
+    print("user query done")
     if not user or not pwd_context.verify(body.password, user.password_hash):
+        print("no user or wrong password")
         raise HTTPException(status_code=401, detail="Invalid authentication")
     await make_session(request, user)
-    return user
+    print("session set")
+    return MeOut.model_validate(user)
 
 
 @router.get("/me", response_model=MeOut)
-async def me(request: Request, db: DbSession):
+async def me(request: Request, db: DbSession, service: UserService = Depends(get_user_service)):
     username = request.state.session.get("username")
-    affiliation = request.state.session.get("affiliation")
     if username:
-        return {
-            "username": username,
-            "administrator": request.state.session.get("administrator", False),
-            "affiliation": affiliation,
-            "team": request.state.session.get("team"),
-            "team_captain": request.state.session.get("team_captain", False),
-        }
+        user = await service.with_user_from_username(username)
+        return MeOut.model_validate(user)
     raise HTTPException(status_code=401, detail="Not authenticated")
 
 

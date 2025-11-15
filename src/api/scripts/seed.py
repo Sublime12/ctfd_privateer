@@ -59,15 +59,16 @@ chal_complex_2 = {
 all_challenges = [chal_simple, chal_hidden, chal_complex, chal_complex_2]
 
 simple_admin = {"username": "simple.admin@privateer.localhost", "administrator": True}
-user_joe_io = {
-    "username": "joe@team_a.io",
+user_simon_io = {
+    "username": "simon@team_a.io",
     "administrator": False,
     "team": "A Team",
     "team_captain": True,
 }
 user_jill_io = {"username": "jill@team_a.io", "administrator": False, "team": "A Team"}
+user_kriss_io = {"username": "kriss@team_a.io", "administrator": False, "team": "A Team"}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
-all_users = [simple_admin, user_joe_io, user_jill_io]
+all_users = [simple_admin, user_simon_io, user_jill_io, user_kriss_io]
 
 for sa in super_admins:
     all_users.append({"username": sa, "administrator": True})

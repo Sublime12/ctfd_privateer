@@ -6,11 +6,11 @@ import { faTags, faAnchor } from '@fortawesome/free-solid-svg-icons';
 library.add(faTags, faAnchor);
 import api from '@/core/api';
 import { useListTeamMembersQuery } from '@/components/teams/composables/teams';
-import { useMe, me } from '@/core/auth';
-
+import { useMe, useManager } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
 const queryClient = useQueryClient();
 const { team } = useMe();
+const { updateMe, refetchMe } = useManager();
 const editedTeam = ref(team.value);
 const { data: members, isFetching } = useListTeamMembersQuery(editedTeam);
 interface Team {
@@ -25,8 +25,8 @@ async function save() {
 
     let resp = await api.post('/teams/', payload);
 
-    let meData = await me(resp);
-    await queryClient.invalidateQueries({ queryKey: ['me'] });
+    udpateMe({ team: editedTeam.value });
+    await refetchMe();
   } catch (e) {
     console.error('Failed to create team ', e);
   } finally {
