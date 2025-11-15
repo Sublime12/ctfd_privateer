@@ -1,18 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from challenge.service import ChallengeService, get_challenge_service
 from core.db import get_session
 from submission.datamodels import SubmissionRequest, SubmissionStatus
-from submission.models.submission import Submission
 from submission.service import SubmissionService
 
 
-async def get_submission_service():
-    session: AsyncSession | None = None
-    async for ses in get_session():
-        session = ses
-    assert session
-    return SubmissionService(session)
+async def get_submission_service(
+    session: AsyncSession = Depends(get_session),
+    chal_service: ChallengeService = Depends(get_challenge_service),
+):
+    return SubmissionService(session, chal_service)
 
 
 router = APIRouter(
@@ -30,13 +29,9 @@ async def get_challenge_status(
     if not user_id:
         deny()
 
-    latest_submission: Submission | None = await service.get_latest(
-        challenge_id=challenge_id, user_id=user_id
-    )
-    if not latest_submission:
-        return None
-
-    return SubmissionStatus.from_submission(latest_submission)
+    # Use the service helper which returns a SubmissionStatus with tries and limits
+    status = await service.get_latest_with_limits(challenge_id=challenge_id, user_id=user_id)
+    return status
 
 
 @router.post("/{challenge_id}")
@@ -50,14 +45,17 @@ async def check_flag_submission(
     if not user_id:
         deny()
 
-    submission = await service.create(
+    await service.create(
         challenge_id=challenge_id,
         user_id=user_id,
         flag=submission_request.flag,
         has_succeeded=None,
     )
 
-    return SubmissionStatus.from_submission(submission)
+    # After creating a submission, return an updated SubmissionStatus
+    status = await service.get_latest_with_limits(challenge_id=challenge_id, user_id=user_id)
+    assert status is not None
+    return status
 
 
 def deny():

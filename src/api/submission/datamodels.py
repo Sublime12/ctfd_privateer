@@ -8,14 +8,20 @@ class SubmissionStatus(BaseModel):
     user_id: int | None
     flag: str | None
     is_valid: bool | None
+    tries_used: int | None
+    max_submissions: int | None
 
     @staticmethod
-    def from_submission(submission: Submission):
+    def from_submission(
+        submission: Submission, tries_used: int | None = None, max_submissions: int | None = None
+    ):
         return SubmissionStatus(
             challenge_id=submission.id,
             user_id=submission.user_id,
             flag=submission.flag,
             is_valid=submission.has_succeeded,
+            tries_used=tries_used,
+            max_submissions=max_submissions,
         )
 
 

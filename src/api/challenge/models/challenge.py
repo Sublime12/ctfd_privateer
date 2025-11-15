@@ -21,3 +21,4 @@ class Challenge(Base):
     tags: Mapped[list[str]] = mapped_column(ARRAY(String))
     flag: Mapped[str] = mapped_column(Text, default="")
     points: Mapped[int] = mapped_column(Integer)
+    max_submissions: Mapped[int] = mapped_column(Integer, default=0)

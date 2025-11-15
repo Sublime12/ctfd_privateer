@@ -11,6 +11,7 @@ const ChallengeSchema = z.object({
   points: z.number(),
   flag: z.string(),
   visible: z.boolean(),
+  max_submissions: z.number().nullable().optional(),
   created_at: z.string().nullable().optional(),
   updated_at: z.string().nullable().optional(),
 });
@@ -108,6 +109,8 @@ const SubmissionStatusSchema = z.object({
   challenge_id: z.number(),
   flag: z.string(),
   is_valid: z.boolean(),
+  tries_used: z.number().nullable().optional(),
+  max_submissions: z.number().nullable().optional(),
 });
 
 type SubmissionStatus = z.infer<typeof SubmissionStatusSchema>;
