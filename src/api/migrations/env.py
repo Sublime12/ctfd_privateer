@@ -10,6 +10,7 @@ from challenge.models import Challenge
 from core.db import Base
 from core.settings import settings
 from setup.models import Setting
+from submission.models import submission
 
 # must import all models so that they are acknowledged by alembic
 

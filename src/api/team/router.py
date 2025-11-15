@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 
 from auth.acl import Action
 from auth.datamodels import MeOut, TeamCreate
@@ -28,6 +28,6 @@ async def create_team(
 @router.get("/{team_name}", status_code=status.HTTP_200_OK)
 @with_acl(ACL)
 async def team(team_name: str, request: Request, service: TeamService = Depends(get_team_service)):
-    if team_name != request.state.session.get("team"):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
+    # if team_name != request.state.session.get("team"):
+    #    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
     return await service.get_members(team_name)

@@ -1,11 +1,17 @@
 from datetime import datetime
 
-from fastapi import HTTPException
+from fastapi import Depends, HTTPException
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.datamodels import UserUpdate
 from auth.models import User
+from core.db import get_session
+
+
+async def get_user_service(session=Depends(get_session)):
+    service = UserService(session)
+    return service
 
 
 class UserService:
@@ -15,6 +21,7 @@ class UserService:
     async def with_user_from_username(self, username: str):
         query = select(User).where(User.username == username)
         results = await self.db.execute(query)
+        print(f"executed query for user {username}")
         user = results.scalars().one()
         if user is None:
             raise HTTPException(status_code=404, detail="Could not find user")

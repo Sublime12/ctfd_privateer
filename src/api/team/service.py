@@ -29,8 +29,9 @@ class TeamService:
 
     async def get_members(self, team_name: str) -> list[TeamMember]:
         """
-        Returns the name of all memberds of a team, with a flag to indicate who is captain
+        Returns the name of all members of a team, with a flag to indicate who is captain
         """
+        print(f"fetching team members of {team_name}")
         team_query = await self.db.execute(select(User).where(User.team == team_name))
         return [
             TeamMember(**{"username": u.username, "is_captain": u.team_captain})

@@ -1,7 +1,7 @@
 import cookie from 'js-cookie';
 import api from './api';
 import { computed } from 'vue';
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 
 export type LoginPayload = { username: string; password: string };
 export type RegisterPayload = { username: string; password: string };
@@ -143,6 +143,23 @@ export function useMe() {
     team: computed(() => user.value?.team ?? null),
     teamCaptain: computed(() => !!user.value?.team_captain ?? false),
   };
+}
+
+export function useManager() {
+  const queryClient = useQueryClient();
+
+  function updateMe(patch: Partial<User>) {
+    queryClient.setQueryData(['me'], (old: User | undefined) => {
+      if (!old) return patch as User;
+      return { ...old, ...patch };
+    });
+  }
+
+  function refetchMe() {
+    return queryClient.invalidateQueries({ queryKey: ['me'] });
+  }
+
+  return { updateMe, refetchMe };
 }
 
 export interface ProfilePayload {
