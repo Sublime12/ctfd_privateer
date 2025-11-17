@@ -16,6 +16,12 @@ export function logoutOnClient() {
   cookie.remove('auth');
 }
 
+export function removeSetupOnClient() {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(setupToken);
+  cookie.remove('setup');
+}
+
 export function isClientLoggedIn() {
   if (typeof window === 'undefined') return;
   const item = window.localStorage.getItem(loggedInToken);

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { useMe } from '@/core/auth';
-import { ref, computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { getSetup, logoutOnClient, removeSetupOnClient, useMe } from '@/core/auth';
+import { useQuery } from '@tanstack/vue-query';
+import { ref, computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 const open = ref(false);
 const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
@@ -27,6 +28,24 @@ const links = computed(() => (isAuth.value ? authLinks : guestLinks));
 
 const route = useRoute();
 const isSetup = computed(() => route?.path == '/setup');
+
+const { data } = useQuery({
+  queryKey: ['setup'],
+  queryFn: getSetup,
+  retry: false,
+});
+
+const router = useRouter();
+
+const setup = computed(() => !!data.value?.is_setup);
+
+watch(setup, async (newVal, _) => {
+  if (!newVal) {
+    removeSetupOnClient();
+    logoutOnClient();
+    await router.push('/setup');
+  }
+});
 </script>
 
 <template>
