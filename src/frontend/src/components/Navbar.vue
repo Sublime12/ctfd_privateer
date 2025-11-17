@@ -43,7 +43,7 @@ watch(
   setup,
   async (newVal, _) => {
     console.log(newVal);
-    if (!newVal) {
+    if (typeof newVal !== 'undefined' && !newVal) {
       removeSetupOnClient();
       logoutOnClient();
       await router.push('/setup');
