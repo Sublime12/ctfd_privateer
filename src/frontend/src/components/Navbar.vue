@@ -17,7 +17,7 @@ const guestLinks = [
 ];
 
 const authLinks = [
-  { name: 'Admin', path: '/admin/orchestration' },
+  { name: 'Admin', path: '/admin/dashboard' },
   { name: 'Challenges', path: '/challenges' },
   { name: 'Classement', path: '/scoreboards' },
   { name: 'Profil', path: '/profile' },

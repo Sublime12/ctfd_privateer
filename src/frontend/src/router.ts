@@ -10,7 +10,12 @@ import Setup from './pages/Setup.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
 import Profile from './pages/Profile.vue';
+import Layout from './pages/admin/Layout.vue';
+import Dashboard from './pages/admin/Dashboard.vue';
+import Challenges from './pages/admin/Challenges.vue';
+import Builds from './pages/admin/Builds.vue';
 import Orchestration from './pages/admin/Orchestration.vue';
+import Infra from './pages/admin/Infra.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -23,7 +28,37 @@ const routes = [
   { path: '/settings/profile', component: SettingProfile, meta: { auth: true } },
   { path: '/settings/password', component: Password, meta: { auth: true } },
   { path: '/profile', component: Profile, meta: { auth: true } },
-  { path: '/admin/orchestration', component: Orchestration, meta: { auth: true } },
+  {
+    path: '/admin',
+    component: Layout,
+    meta: { auth: true },
+    children: [
+      {
+        path: '',
+        redirect: '/admin/dashboard',
+      },
+      {
+        path: 'dashboard',
+        component: Dashboard,
+      },
+      {
+        path: 'challenges',
+        component: Challenges,
+      },
+      {
+        path: 'builds',
+        component: Builds,
+      },
+      {
+        path: 'orchestration',
+        component: Orchestration,
+      },
+      {
+        path: 'infra',
+        component: Infra,
+      },
+    ],
+  },
 ];
 
 export const router = createRouter({
