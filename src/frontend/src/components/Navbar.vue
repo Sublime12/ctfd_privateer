@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { getSetup, logoutOnClient, removeSetupOnClient, useMe } from '@/core/auth';
 import { useQuery } from '@tanstack/vue-query';
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 const open = ref(false);
 const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
 const label = computed(() => (open.value ? 'Close menu' : 'Open menu'));
 
-const { isAuth } = useMe();
+const { isAuth, data: me } = useMe();
+
+const isAdmin = computed(() => !!me.value?.administrator);
 
 const guestLinks = [
   { name: 'Accueil', path: '/' },
@@ -16,14 +18,19 @@ const guestLinks = [
   { name: 'Inscription', path: '/auth/register' },
 ];
 
-const authLinks = [
-  { name: 'Admin', path: '/admin/dashboard' },
+const authLinks = reactive([
   { name: 'Challenges', path: '/challenges' },
   { name: 'Classement', path: '/scoreboards' },
   { name: 'Profil', path: '/profile' },
   { name: 'Paramètres', path: '/settings/profile' },
   { name: 'Déconnexion', path: '/auth/logout' },
-];
+]);
+
+watch(isAdmin, (newValue, _) => {
+  if (newValue) {
+    authLinks.unshift({ name: 'Admin', path: '/admin/dashboard' });
+  }
+});
 
 const links = computed(() => (isAuth.value ? authLinks : guestLinks));
 
