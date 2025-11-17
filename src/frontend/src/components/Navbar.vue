@@ -17,6 +17,7 @@ const guestLinks = [
 ];
 
 const authLinks = [
+  { name: 'Admin', path: '/admin/orchestration' },
   { name: 'Challenges', path: '/challenges' },
   { name: 'Classement', path: '/scoreboards' },
   { name: 'Profil', path: '/profile' },
@@ -63,11 +64,11 @@ watch(
       :aria-pressed="open"
       :aria-label="label"
       @click="toggle"
-      class="ml-4 inline-flex h-14 w-14 cursor-pointer flex-col justify-center rounded-full bg-gray-400 p-2 transition-colors hover:bg-gray-800"
+      class="ml-4 inline-flex h-14 w-14 cursor-pointer flex-col justify-center rounded-full border bg-zinc-50 p-2 transition-colors hover:bg-zinc-100"
     >
       <svg
         viewBox="0 0 29 29"
-        class="block h-10 w-10 origin-center stroke-white transition-transform duration-400 ease-in-out transform-fill"
+        class="stroke-muted-foreground block h-10 w-10 origin-center transition-transform duration-400 ease-in-out transform-fill"
         stroke-linecap="round"
         fill="none"
         stroke="white"
@@ -80,7 +81,7 @@ watch(
     </button>
 
     <ul
-      class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] bg-gray-400 px-6 py-3 text-xl text-white opacity-0 transition-all duration-300 ease-in-out"
+      class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] border bg-zinc-50 px-6 py-3 text-xl opacity-0 transition-all duration-300 ease-in-out"
       :class="open ? 'visible opacity-100' : 'invisible opacity-0'"
     >
       <li v-for="link in links" :key="link.path" class="elementNavbar" role="none">
