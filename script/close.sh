@@ -5,7 +5,7 @@ if [[ $issue_number =~ ^[0-9]+$ ]]; then
     echo $has
     lines=$(printf "$has" | wc -c)
     if [ $lines -eq 0 ]; then
-        git commit --allow-empty -m "chore: closes the issue $issue_number"
+        git commit --allow-empty -m "chore: closes the issue $issue_number" -m "Closes #$issue_number"
     else
         echo "a commit already closes the issue"
     fi
