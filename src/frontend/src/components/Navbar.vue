@@ -26,16 +26,16 @@ const authLinks = reactive([
   { name: 'Déconnexion', path: '/auth/logout' },
 ]);
 
-watch(isAdmin, (newValue, _) => {
-  if (newValue) {
-    authLinks.unshift({ name: 'Admin', path: '/admin/dashboard' });
-  }
-});
+const adminLink = { name: 'Admin', path: '/admin/dashboard' };
 
-const links = computed(() => (isAuth.value ? authLinks : guestLinks));
+const links = computed(() => {
+  if (!isAuth.value) return guestLinks;
+  return isAdmin.value ? [adminLink, ...authLinks] : authLinks;
+});
 
 const route = useRoute();
 const isSetup = computed(() => route?.path == '/setup');
+const isAdminPath = computed(() => route?.path.includes('/admin'));
 
 const { data } = useQuery({
   queryKey: ['setup'],
@@ -64,7 +64,7 @@ watch(
 <template>
   <nav
     class="font-barlow fixed top-0 right-0 z-50 flex w-max flex-row-reverse pt-6 pr-12 text-xl uppercase"
-    v-if="!isSetup"
+    v-if="!isSetup && !isAdminPath"
   >
     <button
       type="button"

@@ -38,12 +38,12 @@ const runningInstances = ref([
       <div>
         <h1 class="text-xl leading-tight font-semibold">Orchestration</h1>
         <p class="text-muted-foreground text-sm">
-          Live view of workers, instances and system activity.
+          Upload des Dockerfile, builds et monitor les workers et instances.
         </p>
       </div>
       <div class="flex gap-2">
-        <Button size="sm" variant="outline"> Restart workers </Button>
-        <Button size="sm" variant="outline"> Maintenance mode </Button>
+        <Button size="sm" variant="outline"> Restart les workers </Button>
+        <Button size="sm" variant="default"> Upload dockerfile </Button>
       </div>
     </div>
 

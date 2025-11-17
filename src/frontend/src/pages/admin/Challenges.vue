@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import { ref, computed } from 'vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -36,7 +34,6 @@ const filteredChallenges = computed(() =>
           Manage challenge metadata, Dockerfiles and builds.
         </p>
       </div>
-      <Button size="sm"> New challenge </Button>
     </div>
 
     <Table>

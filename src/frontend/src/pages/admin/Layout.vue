@@ -95,6 +95,13 @@ const currentSectionTitle = computed(
                   </RouterLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton as-child :class="cn('bottom-8 w-full justify-start text-left')">
+                  <RouterLink to="/challenges" class="mt-auto flex h-full items-center gap-2">
+                    <span>Retourner aux challenges</span>
+                  </RouterLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
