@@ -55,7 +55,7 @@ watch(
 
 <template>
   <nav
-    class="font-barlow fixed inset-x-0 top-0 z-50 flex w-full flex-row-reverse pt-6 pr-12 text-xl uppercase"
+    class="font-barlow fixed top-0 right-0 z-50 flex w-max flex-row-reverse pt-6 pr-12 text-xl uppercase"
     v-if="!isSetup"
   >
     <button
