@@ -37,15 +37,20 @@ const { data } = useQuery({
 
 const router = useRouter();
 
-const setup = computed(() => !!data.value?.is_setup);
+const setup = computed(() => data.value?.is_setup);
 
-watch(setup, async (newVal, _) => {
-  if (!newVal) {
-    removeSetupOnClient();
-    logoutOnClient();
-    await router.push('/setup');
-  }
-});
+watch(
+  setup,
+  async (newVal, _) => {
+    console.log(newVal);
+    if (!newVal) {
+      removeSetupOnClient();
+      logoutOnClient();
+      await router.push('/setup');
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
