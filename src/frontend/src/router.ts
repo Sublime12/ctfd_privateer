@@ -10,6 +10,7 @@ import Setup from './pages/Setup.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
 import Profile from './pages/Profile.vue';
+import Orchestration from './pages/admin/Orchestration.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -22,6 +23,7 @@ const routes = [
   { path: '/settings/profile', component: SettingProfile, meta: { auth: true } },
   { path: '/settings/password', component: Password, meta: { auth: true } },
   { path: '/profile', component: Profile, meta: { auth: true } },
+  { path: '/admin/orchestration', component: Orchestration, meta: { auth: true } },
 ];
 
 export const router = createRouter({
