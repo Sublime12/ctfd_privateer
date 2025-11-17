@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { Home } from 'lucide-vue-next';
+import { cn } from '@/lib/utils';
 import {
   Sidebar,
   SidebarContent,
@@ -17,8 +18,19 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useMe } from '@/core/auth';
+import { useRoute } from 'vue-router';
 
 const { data: me } = useMe();
+
+const route = useRoute();
+
+const items = [
+  {
+    title: 'Orchestration',
+    url: '/admin/orchestration',
+    icon: Home,
+  },
+];
 </script>
 
 <template>
@@ -27,25 +39,31 @@ const { data: me } = useMe();
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg">
-              <div class="grid flex-1 text-left text-sm leading-tight">
-                <span class="truncate font-semibold">{{ me?.username }}</span>
-                <span class="truncate text-xs">{{ me?.affiliation }}</span>
-              </div>
-            </SidebarMenuButton>
+            <div class="grid flex-1 py-4 text-left text-sm leading-tight">
+              <span class="truncate font-semibold">{{ me?.username }}</span>
+              <span class="truncate text-xs">{{ me?.affiliation }}</span>
+            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Platform</SidebarGroupLabel>
+          <SidebarGroupLabel>Administration</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton as-child>
-                  <RouterLink to="/admin/orchestration">
-                    <Home />
-                    <span>Orchestration</span>
+              <SidebarMenuItem v-for="item in items" :key="item.title">
+                <SidebarMenuButton
+                  as-child
+                  :class="
+                    cn(
+                      'w-full justify-start text-left',
+                      route.path === `${item.url}` && 'bg-muted hover:bg-muted',
+                    )
+                  "
+                >
+                  <RouterLink :to="item.url">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
                   </RouterLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
