@@ -132,7 +132,12 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
             @keydown.enter.prevent="
               async (e) => {
                 const target = e.target as HTMLElement;
-                if (target.tagName === 'TEXTAREA') return;
+                if (target.tagName === 'TEXTAREA' && e.shiftKey) {
+                  return;
+                }
+                if (target.closest('[data-no-enter-submit]')) {
+                  return;
+                }
 
                 await validate();
 
@@ -243,7 +248,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
 
               <template v-if="stepIndex === 3">
                 <FormField v-slot="{ componentField }" name="mode">
-                  <FormItem>
+                  <FormItem data-no-enter-submit>
                     <FormLabel>Mode du CTF</FormLabel>
 
                     <Select v-bind="componentField">
