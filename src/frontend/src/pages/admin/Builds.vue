@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -17,7 +16,7 @@ const builds = ref([
     challenge: 'web-login',
     status: 'success',
     tag: 'web-login:latest',
-    finishedAt: '2m ago',
+    finishedAt: 'il y a 2 min',
     duration: '42s',
   },
   {
@@ -25,7 +24,7 @@ const builds = ref([
     challenge: 'pwn-me',
     status: 'failed',
     tag: 'pwn-me:latest',
-    finishedAt: '10m ago',
+    finishedAt: 'il y a 10 min',
     duration: '5s',
   },
   {
@@ -33,7 +32,7 @@ const builds = ref([
     challenge: 'crypto-easy',
     status: 'success',
     tag: 'crypto-easy:2025.1',
-    finishedAt: '20m ago',
+    finishedAt: 'il y a 20 min',
     duration: '31s',
   },
 ]);
@@ -45,7 +44,7 @@ const builds = ref([
       <div>
         <h1 class="text-xl leading-tight font-semibold">Builds</h1>
         <p class="text-muted-foreground text-sm">
-          Inspect build queue, running builds and recent results.
+          Inspecter la file d’attente, les builds en cours et les résultats récents.
         </p>
       </div>
     </div>
@@ -53,12 +52,12 @@ const builds = ref([
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Build ID</TableHead>
+          <TableHead>ID du build</TableHead>
           <TableHead>Challenge</TableHead>
           <TableHead>Tag</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Duration</TableHead>
-          <TableHead>Finished</TableHead>
+          <TableHead>Statut</TableHead>
+          <TableHead>Durée</TableHead>
+          <TableHead>Terminé</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -78,10 +77,10 @@ const builds = ref([
               variant="outline"
               class="border-emerald-500 text-emerald-600"
             >
-              success
+              succès
             </Badge>
             <Badge v-else variant="outline" class="border-destructive text-destructive">
-              failed
+              échec
             </Badge>
           </TableCell>
           <TableCell>

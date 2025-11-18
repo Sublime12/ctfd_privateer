@@ -38,19 +38,19 @@ const runningInstances = ref([
       <div>
         <h1 class="text-xl leading-tight font-semibold">Orchestration</h1>
         <p class="text-muted-foreground text-sm">
-          Upload des Dockerfile, builds et monitor les workers et instances.
+          Upload de Dockerfile, builds et surveillance des workers et instances.
         </p>
       </div>
       <div class="flex gap-2">
-        <Button size="sm" variant="outline"> Restart les workers </Button>
-        <Button size="sm" variant="default"> Upload dockerfile </Button>
+        <Button size="sm" variant="outline"> Redémarrer les workers </Button>
+        <Button size="sm" variant="default"> Uploader un Dockerfile </Button>
       </div>
     </div>
 
     <div class="grid gap-4 md:grid-cols-3">
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Workers online</CardDescription>
+          <CardDescription>Workers en ligne</CardDescription>
           <CardTitle class="text-2xl">
             {{ workers.length }}
           </CardTitle>
@@ -58,7 +58,7 @@ const runningInstances = ref([
       </Card>
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Starting instances</CardDescription>
+          <CardDescription>Instances en démarrage</CardDescription>
           <CardTitle class="text-2xl">
             {{ startingInstances.length }}
           </CardTitle>
@@ -66,7 +66,7 @@ const runningInstances = ref([
       </Card>
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Running instances</CardDescription>
+          <CardDescription>Instances en cours d’exécution</CardDescription>
           <CardTitle class="text-2xl">
             {{ runningInstances.length }}
           </CardTitle>
@@ -83,8 +83,8 @@ const runningInstances = ref([
       <TabsContent value="instances" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Starting instances</CardTitle>
-            <CardDescription>Instances currently being created by workers.</CardDescription>
+            <CardTitle class="text-sm">Instances en démarrage</CardTitle>
+            <CardDescription>Instances actuellement créées par les workers.</CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
             <div
@@ -103,15 +103,15 @@ const runningInstances = ref([
               </Badge>
             </div>
             <p v-if="startingInstances.length === 0" class="text-muted-foreground text-xs">
-              No instances starting.
+              Aucune instance en démarrage.
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Running instances</CardTitle>
-            <CardDescription>Instances currently running for teams.</CardDescription>
+            <CardTitle class="text-sm">Instances en cours d’exécution</CardTitle>
+            <CardDescription>Instances actuellement actives pour les équipes.</CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
             <div
@@ -133,15 +133,15 @@ const runningInstances = ref([
                     rel="noreferrer"
                     class="block text-xs text-blue-600 underline"
                   >
-                    Open instance
+                    Ouvrir l’instance
                   </a>
-                  <p class="text-muted-foreground text-xs">Uptime: {{ inst.uptime }}</p>
+                  <p class="text-muted-foreground text-xs">Uptime : {{ inst.uptime }}</p>
                 </div>
                 <Button size="icon" variant="outline" class="h-7 w-7 text-xs"> × </Button>
               </div>
             </div>
             <p v-if="runningInstances.length === 0" class="text-muted-foreground text-xs">
-              No running instances.
+              Aucune instance en cours d’exécution.
             </p>
           </CardContent>
         </Card>
@@ -151,7 +151,9 @@ const runningInstances = ref([
         <Card>
           <CardHeader>
             <CardTitle class="text-sm">Workers</CardTitle>
-            <CardDescription>Build and instance workers with their queue sizes.</CardDescription>
+            <CardDescription
+              >Workers de build et d’instances avec leur taille de file.</CardDescription
+            >
           </CardHeader>
           <CardContent class="space-y-2">
             <div
@@ -161,7 +163,7 @@ const runningInstances = ref([
             >
               <div>
                 <p class="font-medium">{{ worker.id }}</p>
-                <p class="text-muted-foreground text-xs">Type: {{ worker.type }}</p>
+                <p class="text-muted-foreground text-xs">Type : {{ worker.type }}</p>
               </div>
               <div class="text-right">
                 <Badge
@@ -174,7 +176,7 @@ const runningInstances = ref([
                 >
                   {{ worker.status }}
                 </Badge>
-                <p class="text-muted-foreground text-xs">Queue: {{ worker.queueSize }}</p>
+                <p class="text-muted-foreground text-xs">File : {{ worker.queueSize }}</p>
               </div>
             </div>
           </CardContent>
