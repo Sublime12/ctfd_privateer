@@ -31,10 +31,7 @@ async function save() {
     <h1>Équipe</h1>
   </div>
 
-  <!-- WRAPPER CENTRÉ -->
   <div class="mx-auto w-full max-w-2xl text-left">
-    <!-- important ici -->
-
     <div v-if="me?.team" class="space-y-4 py-4">
       <div v-if="isFetching">A la recherche de l'équipage...</div>
 
