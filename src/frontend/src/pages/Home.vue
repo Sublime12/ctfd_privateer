@@ -31,7 +31,7 @@ const { data } = useQuery({
       </h1>
     </div>
     <h2 class="font-poppins mt-10 text-4xl font-extralight tracking-wide text-white uppercase">
-      slogan
+      {{ data?.settings?.slogan }}
     </h2>
   </div>
 

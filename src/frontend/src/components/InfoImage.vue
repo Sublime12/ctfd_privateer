@@ -24,7 +24,7 @@ withDefaults(
       <!-- Texte -->
       <section class="flex-1 self-start">
         <h1 class="title-h1 mb-4">{{ title }}</h1>
-        <p class="text-gray-700">
+        <p class="whitespace-pre-wrap text-gray-700">
           {{ description }}
         </p>
       </section>
