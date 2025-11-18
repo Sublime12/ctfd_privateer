@@ -30,7 +30,7 @@ class SetupOut(BaseModel):
 @router.get("/setup")
 async def is_setup(db: DbSession):
     settings = await Setting.get_all_as_dict(db=db)
-    required = {"name", "description", "slogan" , "mode"}
+    required = {"name", "description", "slogan", "mode"}
     present_nonempty = {k for k, v in settings.items() if isinstance(v, str) and v.strip()}
     is_setup = required.issubset(present_nonempty)
 
