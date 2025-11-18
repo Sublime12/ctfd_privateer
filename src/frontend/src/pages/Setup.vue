@@ -47,7 +47,8 @@ import { toast } from 'vue-sonner';
 const formSchema = [
   z.object({
     name: z.string(),
-    description: z.string().optional(),
+    slogan: z.string(),
+    description: z.string(),
   }),
   z.object({
     username: z.string(),
@@ -187,6 +188,16 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
                 <FormField v-slot="{ componentField }" name="name">
                   <FormItem>
                     <FormLabel>Nom du CTF</FormLabel>
+                    <FormControl>
+                      <Input type="text" v-bind="componentField" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                </FormField>
+
+                <FormField v-slot="{ componentField }" name="slogan">
+                  <FormItem>
+                    <FormLabel>Slogan du CTF</FormLabel>
                     <FormControl>
                       <Input type="text" v-bind="componentField" />
                     </FormControl>

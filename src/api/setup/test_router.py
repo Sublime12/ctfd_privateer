@@ -80,7 +80,9 @@ async def test_setup_get_configured_returns_true(async_session, async_client):
     s1 = Setting(key="name", value="CTF Name")
     s2 = Setting(key="description", value="Some description")
     s3 = Setting(key="mode", value="user")
-    async_session.add_all([s1, s2, s3])
+    s4 = Setting(key="slogan", value="An slogan")
+
+    async_session.add_all([s1, s2, s3, s4])
     await async_session.commit()
 
     resp = await async_client.get("/setup")
@@ -95,6 +97,7 @@ async def test_setup_post_rejects_non_user_mode(async_session, async_client):
     payload = {
         "name": "My CTF",
         "description": "Desc",
+        "slogan": "An slogan",
         "username": f"admin_{uuid.uuid4().hex[:6]}",
         "password": "supersecret123",
         "mode": "team",
