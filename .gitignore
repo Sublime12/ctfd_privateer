@@ -3,7 +3,7 @@
 
 ### Linux ###
 *~
-
+.vscode/
 # temporary files which can be created if a process still has a handle open of a deleted file
 .fuse_hidden*
 
@@ -66,7 +66,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# lib/
 lib64/
 parts/
 sdist/
@@ -265,6 +265,9 @@ Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
 ehthumbs_vista.db
+
+### Vite js ###
+src/frontend/.vite
 
 # Dump file
 *.stackdump

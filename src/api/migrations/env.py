@@ -1,11 +1,15 @@
+# ruff: noqa: F401
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from auth.models import User
+from challenge.models import Challenge
 from core.db import Base
 from core.settings import settings
+from setup.models import Setting
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -68,6 +72,7 @@ async def run_migrations_online() -> None:
     async with connectable.connect() as connection:
         await connection.execute(text("select 1"))
         await connection.run_sync(do_run_migrations)
+        await connection.commit()
     await connectable.dispose()
 
 

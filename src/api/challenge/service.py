@@ -1,5 +1,11 @@
-import itertools
-from datetime import UTC, datetime
+import logging
+from datetime import datetime
+
+from fastapi import Depends, HTTPException
+from sqlalchemy import insert, select
+
+from challenge.models import Challenge as ChallengeDB
+from core.db import get_session
 
 from .datamodels import (
     Challenge,
@@ -7,180 +13,70 @@ from .datamodels import (
     ChallengeUpdate,
 )
 
-_store: dict[int, Challenge] = {
-    1: Challenge(
-        title="challenge 1",
-        description="First challenge",
-        tags=["easy", "intro"],
-        points=100,
-        flag="flag{challenge1}",
-        id=1,
-        visible=True,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    2: Challenge(
-        title="challenge 2",
-        description="Second challenge",
-        tags=["medium"],
-        points=200,
-        flag="flag{challenge2}",
-        id=2,
-        visible=False,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    3: Challenge(
-        title="challenge 3",
-        description="""
-            Duis magna ligula, posuere a suscipit vel, volutpat quis elit. Cras vel \
-            mi luctus, mollis orci ac, sagittis diam. Vivamus facilisis metus ac \
-            elementum egestas. Quisque sit amet sapien iaculis, lobortis urna \
-            in, porta tellus. Sed pulvinar mauris ac tempus lacinia. Praesent cursus \
-            tempus elit ac congue. Ut fermentum mauris sit amet risus vulputate, ac \
-            egestas urna vestibulum. In hac habitasse platea dictumst. Aliquam erat \
-            volutpat. Sed a blandit neque, in finibus ante.\
-        """,
-        tags=["hard", "easy", "small"],
-        points=300,
-        flag="flag{challenge3}",
-        id=3,
-        visible=True,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    4: Challenge(
-        title="challenge 4",
-        description="Fourth challenge",
-        tags=["easy", "fun"],
-        points=150,
-        flag="flag{challenge4}",
-        id=4,
-        visible=True,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    5: Challenge(
-        title="challenge 5",
-        description="Fifth challenge",
-        tags=["medium", "puzzle"],
-        points=250,
-        flag="flag{challenge5}",
-        id=5,
-        visible=False,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    6: Challenge(
-        title="challenge 6",
-        description="First challenge",
-        tags=["easy", "intro"],
-        points=100,
-        flag="flag{challenge1}",
-        id=1,
-        visible=True,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    7: Challenge(
-        title="challenge 7",
-        description="Second challenge",
-        tags=["medium"],
-        points=200,
-        flag="flag{challenge2}",
-        id=2,
-        visible=False,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    8: Challenge(
-        title="challenge 8",
-        description="Third challenge",
-        tags=["hard"],
-        points=300,
-        flag="flag{challenge3}",
-        id=3,
-        visible=True,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    9: Challenge(
-        title="challenge 9",
-        description="Fourth challenge",
-        tags=["easy", "fun"],
-        points=150,
-        flag="flag{challenge4}",
-        id=4,
-        visible=True,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-    10: Challenge(
-        title="challenge 10",
-        description="Fifth challenge",
-        tags=["medium", "puzzle"],
-        points=250,
-        flag="flag{challenge5}",
-        id=5,
-        visible=False,
-        created_at=datetime.now(UTC),
-        updated_at=None,
-    ),
-}
-_id_counter = itertools.count(1)
+
+async def get_challenge_service(session=Depends(get_session)):
+    service = ChallengeService(session)
+    return service
 
 
-def list_challenges(include_hidden: bool = False) -> list[Challenge]:
-    items = list(_store.values())
-    if not include_hidden:
-        items = [c for c in items if c.visible]
-    return items
+class ChallengeService:
+    def __init__(self, db):
+        self.db = db
+        self.logger = logging.getLogger("uvicorn")
 
+    async def with_challenge(self, id: int):
+        chal = await self.db.get(ChallengeDB, id)
+        if chal is None:
+            raise HTTPException(status_code=404, detail="Challenge not found")
+        return chal
 
-def create_challenge(payload: ChallengeCreate) -> Challenge:
-    cid = next(_id_counter)
-    now = datetime.now(UTC)
-    challenge = Challenge(
-        id=cid,
-        title=payload.title,
-        description=payload.description,
-        tags=payload.tags,
-        points=payload.points,
-        flag=payload.flag,
-        visible=True,
-        created_at=now,
-        updated_at=None,
-    )
-    _store[cid] = challenge
-    return challenge
+    async def list_challenges(self, include_hidden: bool = False) -> list[Challenge]:
+        query = select(ChallengeDB)
+        if not include_hidden:
+            query = query.where(ChallengeDB.visible).order_by(ChallengeDB.id)
+        results = await self.db.execute(query)
+        return [Challenge.model_validate(c) for c in results.scalars()]
 
+    async def create_challenge(self, payload: ChallengeCreate) -> Challenge | None:
+        result = await self.db.execute(
+            insert(ChallengeDB)
+            .values(
+                name=payload.name,
+                description=payload.description,
+                tags=payload.tags,
+                points=payload.points,
+                flag=payload.flag,
+                visible=True,
+                max_submissions=getattr(payload, "max_submissions", 0),
+            )
+            .returning(ChallengeDB)
+        )
+        # commit so the new challenge is visible to other transactions/sessions
+        await self.db.commit()
+        return Challenge.model_validate(result.scalars().one())
 
-def get_challenge(cid: int) -> Challenge | None:
-    return _store.get(cid)
+    async def get_challenge(self, cid: int) -> Challenge | None:
+        chal = await self.with_challenge(id=cid)
+        return Challenge.model_validate(chal)
 
+    async def update_challenge(self, cid: int, payload: ChallengeUpdate) -> Challenge | None:
+        chal = await self.with_challenge(id=cid)
 
-def update_challenge(cid: int, payload: ChallengeUpdate) -> Challenge | None:
-    existing = _store.get(cid)
-    if not existing:
-        return None
-    data = existing.model_dump()
-    if payload.title is not None:
-        data["title"] = payload.title
-    if payload.description is not None:
-        data["description"] = payload.description
-    if payload.tags is not None:
-        data["tags"] = payload.tags
-    if payload.points is not None:
-        data["points"] = payload.points
-    if payload.flag is not None:
-        data["flag"] = payload.flag
-    if payload.visible is not None:
-        data["visible"] = payload.visible
-    data["updated_at"] = datetime.now(UTC)
-    updated = Challenge(**data)
-    _store[cid] = updated
-    return updated
+        for var, value in vars(payload).items():
+            if value is not None:
+                print(f"chal.{var} = {value}")
+            setattr(chal, var, value) if value is not None else None
 
+        chal.updated_at = datetime.now().replace(tzinfo=None)
+        # force update emit via autoflush
+        await self.db.flush()
+        await self.db.commit()
+        chal = await self.with_challenge(id=cid)
+        return Challenge.model_validate(chal)
 
-def delete_challenge(cid: int) -> bool:
-    return _store.pop(cid, None) is not None
+    async def delete_challenge(self, cid: int) -> bool:
+        chal = await self.with_challenge(id=cid)
+        await self.db.delete(chal)
+        await self.db.flush()
+        await self.db.commit()
+        return True

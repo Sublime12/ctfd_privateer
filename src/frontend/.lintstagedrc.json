@@ -1,0 +1,6 @@
+{
+  "src/frontend/**/*.{js,jsx,ts,tsx,vue,css,scss,html,json,md,yml,yaml}": [
+    "npm --prefix src/frontend run -s format"
+  ],
+  "src/api/**/*.py": ["ruff format", "ruff check --fix"]
+}

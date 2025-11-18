@@ -1,22 +1,34 @@
+import argparse
+import asyncio
+import inspect
+import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from redis import asyncio as aioredis
 from sqlalchemy import text
 
 import auth
 import challenge
 import scoreboard
+import setting
+import setup
+import submission
+import summary
 from auth.session import RedisSessionMiddleware
 from core.db import Base, engine
 from core.settings import settings
+from scripts.generate_schemas import generate_database_schema
+from scripts.seed import seed, truncate, truncate_and_seed
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.redis = aioredis.from_url(settings.redis_url, decode_responses=True)
-    await app.state.redis.ping()
+    res = app.state.redis.ping()
+
+    if inspect.isawaitable(res):
+        await res
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -32,33 +44,64 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Privateer", lifespan=lifespan)
+    app = FastAPI(title="Privateer", lifespan=lifespan, docs_url="/swagger", root_path="/api")
 
     app.add_middleware(RedisSessionMiddleware)
-
-    origins = [
-        "https://privateer.localhost",
-    ]
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
     app.include_router(auth.router)
+    app.include_router(summary.router)
+    app.include_router(setting.router)
+    app.include_router(setup.router)
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)
+    app.include_router(submission.router)
 
     return app
 
 
+def check_scripts(script):
+    """
+    Check if we want to run a script, i.e. seeding.
+    This method will bail out before running the app if so.
+    """
+    if script is None:
+        return
+
+    script_handlers = {"truncate": truncate, "seed": seed, "regenerate_db": truncate_and_seed}
+
+    handler = script_handlers[script]
+
+    if handler is None:
+        all_scripts = ", ".join([k for k, _ in script_handlers])
+        print(f"script must be one of {all_scripts}")
+        sys.exit(1)
+    else:
+        asyncio.run(handler())
+        sys.exit(0)
+
+
+def generate_schemas():
+    """
+    Generate db and entity schemas
+    """
+    generate_database_schema()
+    sys.exit(0)
+
+
+# check args, we might bail out before running the app
+PROG_DESC = "Runs the app, unless the script argument is sent"
+parser = argparse.ArgumentParser(description=PROG_DESC)
+parser.add_argument("-s", "--script", required=False)
+parser.add_argument("--schemas", action=argparse.BooleanOptionalAction)
+cli_args = vars(parser.parse_known_args()[0])
+check_scripts(cli_args["script"])
+
+if cli_args["schemas"]:
+    generate_schemas()
+
 app = create_app()
 
 
-@app.get("/api")
+@app.get("/")
 async def root(request: Request):
     session = getattr(request.state, "session", {}) or {}
     username = session.get("username") or "World"

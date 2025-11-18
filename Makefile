@@ -1,11 +1,10 @@
-.PHONY: test-frontend test fastapi certs-install
+.PHONY: test-frontend test fastapi certs-install api-generate-migration api-migrate api-seed api-truncate api-regenerate api-db-schema api-class-diagram ci
 
 ifneq (,$(wildcard ./.env))
 include .env
 export
 endif
 
-FRONTEND_DIR=src/frontend
 COMPOSE := docker compose
 
 up:
@@ -13,6 +12,9 @@ up:
 
 down:
 	$(COMPOSE) down
+
+down-v:
+	$(COMPOSE) down -v
 
 restart:
 	$(COMPOSE) down && $(COMPOSE) --profile dev up -d
@@ -37,6 +39,8 @@ fmt:
 
 lint:
 	ruff check . --fix
+frontend-fmt:
+	docker exec --env-file .env -it frontend npm --prefix /app run -s format
 
 test: test-api
 test-api:
@@ -45,10 +49,26 @@ api-generate-migration:
 	docker exec --env-file .env -it api alembic revision --autogenerate -m "$(REV_NAME)"
 api-migrate:
 	docker exec --env-file .env -it api alembic upgrade head
-
+api-migrate-down:
+	docker exec --env-file .env -it api alembic downgrade $(REV)
+api-regenerate:
+	docker exec --env-file .env -it api python3 main.py --script regenerate_db
+api-truncate:
+	docker exec --env-file .env -it api python3 main.py --script truncate
+api-seed:
+	docker exec --env-file .env -it api python3 main.py --script seed
+api-db-schema:
+	docker exec --env-file .env -it api python3 main.py --schemas
+api-class-diagram:
+	pyreverse -o puml -p main src/api
 test-frontend:
-	npm --prefix $(FRONTEND_DIR) run test
+	docker exec --env-file .env -it frontend npm --prefix /app run test
 
 certs-install:
 	script/install-local-certs.sh
 
+check:
+	ruff format . --check
+	ruff check .
+
+ci: check test-frontend test-api

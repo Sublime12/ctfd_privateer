@@ -1,7 +1,7 @@
 # Architecture
 
 - Chaque feature a son dossier (`auth/`, `challenge/`, `scoreboard/`, etc.) avec le même squelette :
-`__init__.py`, `models/`, `router.py`, `tests/`. Le nom de chaque feature est au **singulier** dans le dossier.
+  `__init__.py`, `models/`, `router.py`, `tests/`. Le nom de chaque feature est au **singulier** dans le dossier.
 
 - Les routes d'API sont au pluriels vu qu'on réfère à un ressource, example : `/api/challenges` ou `/api/scoreboards/123`
 

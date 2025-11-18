@@ -1,31 +1,115 @@
 <script setup lang="ts">
 import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
+import { useDeleteChallengeMutation } from '@/components/challenges/composables/challenges';
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
-import { toRefs } from 'vue';
+import { toRefs, computed } from 'vue';
+import { useMe } from '@/core/auth';
 
-
-const props = defineProps<{challenge: Challenge}>();
+const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
 
 const dialog = useDialogStore();
+const meQuery = useMe();
+const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+
+const hiddenGray = 'rgb(131 131 131 / 0.9)';
 
 function openModal() {
-  dialog.show(ChallengeModalCard, {challenge: challenge});
+  dialog.show(ChallengeModalCard, { challenge: challenge });
+}
+
+function openEditModal() {
+  dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true });
+}
+
+const deleteMutation = useDeleteChallengeMutation();
+
+function openDelete() {
+  dialog.show(ConfirmDialog, {
+    message: `Êtes-vous sûrs que vous voulez supprimer le challenge ${challenge.value.name}?`,
+    confirmText: 'Supprimer',
+    cancelText: 'Annuler',
+    onConfirm: async () => {
+      try {
+        await deleteMutation.mutateAsync(challenge.value.id);
+      } catch (err) {
+        console.error('Failed to delete challenge', err);
+      }
+    },
+  });
 }
 </script>
 
 <template>
-  <div class="h-60 w-[400px] bg-[#2E78A7] rounded-2xl flex justify-center items-center">
+  <div
+    @click="openModal()"
+    role="button"
+    tabindex="0"
+    @keydown.enter="openModal()"
+    :class="[
+      'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
+      challenge.visible ? 'bg-[#2E78A7] text-white' : 'bg-gray-300',
+    ]"
+    :style="challenge.visible ? {} : { color: hiddenGray }"
+  >
     <div class="flex flex-col items-center">
-      <span 
-        @click="openModal()"
-        class="text-2xl text-white font-barlow font-bold cursor-pointer"
+      <span
+        :class="[
+          'font-barlow text-2xl font-bold',
+          challenge.visible ? 'text-white' : 'text-gray-700',
+        ]"
       >
-        {{ challenge.title }}
+        {{ challenge.name }}
       </span>
-      <span class="text-white">{{ challenge.points }} points</span>
-    
+      <span :class="challenge.visible ? 'text-white' : 'text-gray-700'"
+        >{{ challenge.points }} points</span
+      >
+
+      <div class="mt-3 flex flex-row items-center gap-2">
+        <span
+          v-for="tag in challenge.tags"
+          :key="tag"
+          :class="['rounded-md border px-3 py-0.5 text-sm font-medium', 'shadow-sm']"
+          :style="
+            challenge.visible
+              ? {
+                  borderColor: 'rgb(59 130 246 / 1)',
+                  color: 'rgb(29 78 216 / 1)',
+                  backgroundColor: 'rgb(239 246 255 / 1)',
+                }
+              : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
+          "
+          style="min-width: 40px; text-align: center"
+        >
+          {{ tag }}
+        </span>
+      </div>
+      <div class="mt-4 mb-4 w-full">
+        <div
+          class="w-full border-t"
+          :class="challenge.visible ? 'border-white/30' : 'border-gray-300'"
+        />
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          v-if="isAdmin"
+          @click.stop="openEditModal()"
+          class="rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
+          type="button"
+        >
+          Modifier
+        </button>
+        <button
+          v-if="isAdmin"
+          @click.stop="openDelete()"
+          class="rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500"
+          type="button"
+        >
+          Supprimer
+        </button>
+      </div>
     </div>
   </div>
 </template>

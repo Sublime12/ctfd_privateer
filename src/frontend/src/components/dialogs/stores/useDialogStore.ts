@@ -1,36 +1,40 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import type { Component } from 'vue'
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+import type { Component } from 'vue';
 
 type DialogPayload = {
-  component: Component
-  props?: Record<string, unknown> | null
-  meta?: Record<string, unknown> | null
-}
+  component: Component;
+  props?: Record<string, unknown> | null;
+  meta?: Record<string, unknown> | null;
+};
 
 type DialogState = {
-  isOpen: boolean
-  payload: DialogPayload | null
-}
+  isOpen: boolean;
+  payload: DialogPayload | null;
+};
 
 export const useDialogStore = defineStore('dialog', () => {
   const state = ref<DialogState>({
     isOpen: false,
     payload: null,
-  })
+  });
 
-  function show(component: Component, props?: Record<string, unknown>, meta?: Record<string, unknown>) {
-    state.value.payload = { component, props: props ?? null, meta: meta ?? null }
-    state.value.isOpen = true
+  function show(
+    component: Component,
+    props?: Record<string, unknown>,
+    meta?: Record<string, unknown>,
+  ) {
+    state.value.payload = { component, props: props ?? null, meta: meta ?? null };
+    state.value.isOpen = true;
   }
 
   function close() {
-    state.value.isOpen = false
-    state.value.payload = null
+    state.value.isOpen = false;
+    state.value.payload = null;
   }
 
   function toggle() {
-    state.value.isOpen ? close() : (state.value.isOpen = true)
+    state.value.isOpen ? close() : (state.value.isOpen = true);
   }
 
   return {
@@ -38,5 +42,5 @@ export const useDialogStore = defineStore('dialog', () => {
     show,
     close,
     toggle,
-  }
-})
+  };
+});

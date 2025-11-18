@@ -1,72 +1,126 @@
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from . import service
+from auth.acl import Action
+from auth.decorators import with_acl
+from auth.dependencies import authorize, get_user_role, web_session
+
 from .datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
 )
+from .service import ChallengeService, get_challenge_service
 
-router = APIRouter(prefix="/api/challenges")
+ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 
+router = APIRouter(
+    prefix="/challenges",
+    dependencies=[
+        Depends(get_challenge_service),
+        Depends(web_session),
+        Depends(authorize),
+    ],
+)
 
-# Temporary while we don't have real auth
-def is_admin(x_admin: str | None = Header(None)) -> bool:
-    # Simple admin check via X-Admin header. Value 'true' (case-insensitive) grants admin
-    return str(x_admin).lower() == "true"
+ADMIN_EQUIVALENT_ROLES = ["sa", "admin"]
 
 
 @router.get("/", response_model=list[Challenge])
-def list_challenges(include_hidden: bool = False, admin: bool = Depends(is_admin)):
-    if include_hidden and not admin:
+@with_acl(ACL)
+async def list_challenges(
+    include_hidden: bool = False,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if include_hidden and not considered_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins may include hidden challenges",
         )
-    return service.list_challenges(include_hidden=include_hidden or admin)
+    return await service.list_challenges(include_hidden=include_hidden or considered_admin)
 
 
 @router.post("/", response_model=Challenge, status_code=status.HTTP_201_CREATED)
-def create_challenge(payload: ChallengeCreate, admin: bool = Depends(is_admin)):
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    return service.create_challenge(payload)
+@with_acl(ACL)
+async def create_challenge(
+    payload: ChallengeCreate,
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    return await service.create_challenge(payload=payload)
 
 
 @router.get("/{cid}", response_model=Challenge)
-def get_challenge(cid: int, admin: bool = Depends(is_admin)):
-    c = service.get_challenge(cid)
+@with_acl(ACL)
+async def get_challenge(
+    cid: int,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    c = await service.get_challenge(cid=cid)
     if not c:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    if not c.visible and not admin:
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not c.visible and not considered_admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     return c
 
 
 @router.put("/{cid}", response_model=Challenge)
-def update_challenge(cid: int, payload: ChallengeUpdate, admin: bool = Depends(is_admin)):
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    updated = service.update_challenge(cid, payload)
+@with_acl(ACL)
+async def update_challenge(
+    cid: int,
+    payload: ChallengeUpdate,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may update challenges",
+        )
+
+    updated = await service.update_challenge(cid=cid, payload=payload)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    print(updated.updated_at)
     return updated
 
 
 @router.delete("/{cid}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_challenge(cid: int, admin: bool = Depends(is_admin)):
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    ok = service.delete_challenge(cid)
+@with_acl(ACL)
+async def delete_challenge(
+    cid: int,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may delete challenges",
+        )
+
+    ok = await service.delete_challenge(cid=cid)
     if not ok:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
 
 @router.patch("/{cid}/visibility", response_model=Challenge)
-def set_visibility(cid: int, visible: bool, admin: bool = Depends(is_admin)):
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    updated = service.update_challenge(cid, ChallengeUpdate(visible=visible))
-    if not updated:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+@with_acl(ACL)
+async def set_visibility(
+    cid: int,
+    visible: bool,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may change visibility",
+        )
+
+    updated = await service.update_challenge(cid=cid, payload=ChallengeUpdate(visible=visible))
     return updated
