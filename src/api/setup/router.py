@@ -42,7 +42,7 @@ async def setup(request: Request, setup: SetupRequest, db: DbSession):
     if setup.mode != "user":
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Le mode peut juste être user pour le moment",
+            detail="Le mode peut juste être user",
         )
 
     await register_user_and_login(request, db, setup.username, setup.password, admin=True)
