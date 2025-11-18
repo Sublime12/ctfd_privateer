@@ -27,33 +27,42 @@ async function save() {
 </script>
 
 <template>
-  <div class="font-barlow text-6xl font-bold">TEAM</div>
-  <div
-    v-if="me?.team"
-    class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4"
-  >
-    <div v-if="isFetching">A la recherche de l'équipage...</div>
-    <div v-else>
-      <div class="flex items-center justify-center">
-        <span class="font-barlow text-lg font-bold">{{ me.team }}</span>
-      </div>
-      <div v-for="teamMember in members" class="">
-        <div class="flex items-center justify-center py-4">
+  <div class="mb-16 bg-zinc-100 py-24 text-center text-4xl font-bold">
+    <h1>Équipe</h1>
+  </div>
+
+  <!-- WRAPPER CENTRÉ -->
+  <div class="mx-auto w-full max-w-2xl text-left">
+    <!-- important ici -->
+
+    <div v-if="me?.team" class="space-y-4 py-4">
+      <div v-if="isFetching">A la recherche de l'équipage...</div>
+
+      <div v-else>
+        <div class="font-barlow text-lg font-bold">
+          {{ me.team }}
+        </div>
+
+        <div
+          v-for="teamMember in members"
+          :key="teamMember.username"
+          class="flex items-center gap-2 py-2"
+        >
           <span>{{ teamMember.username }}</span>
-          <span v-if="teamMember.is_captain"
-            ><font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl"
-          /></span>
+          <span v-if="teamMember.is_captain">
+            <font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl" />
+          </span>
         </div>
       </div>
     </div>
-  </div>
-  <div v-else>
-    <span>Vous pourriez être capitaine!</span>
-    <div class="flex flex-col space-y-2">
-      <label class="font-medium">Nom</label>
-      <input v-model="newTeam" class="rounded border p-2" />
-      <div class="pt-3">
-        <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
+
+    <div v-else class="space-y-3 py-4">
+      <span class="font-semibold">Vous pourriez être capitaine !</span>
+
+      <div class="flex flex-col space-y-2">
+        <label class="font-medium">Nom de l'équipe</label>
+        <input v-model="newTeam" class="w-full rounded border p-2" />
+        <button @click="save" class="w-fit rounded bg-blue-500 px-4 py-2 text-white">
           Enregistrer
         </button>
       </div>

@@ -1,0 +1,188 @@
+@startuml classes_main
+set namespaceSeparator none
+class "Action" as api.auth.acl.Action {
+  name
+}
+class "Challenge" as api.challenge.datamodels.Challenge {
+  created_at : datetime
+  description : str | None
+  flag : str | None
+  id : int
+  model_config
+  name : str | None
+  points : int | None
+  tags : list[str] | None
+  updated_at : datetime | None
+  visible : bool | None
+}
+class "Challenge" as api.challenge.models.challenge.Challenge {
+  created_at : Mapped[DateTime]
+  description : Mapped[str]
+  flag : Mapped[str]
+  id : Mapped[int]
+  name : Mapped[str]
+  points : Mapped[int]
+  tags : Mapped[list[str]]
+  updated_at : Mapped[datetime | None]
+  visible : Mapped[bool]
+}
+class "ChallengeCreate" as api.challenge.datamodels.ChallengeCreate {
+  description : str | None
+  flag : str
+  model_config
+  name : str
+  points : int
+  tags : list[str]
+}
+class "ChallengeService" as api.challenge.service.ChallengeService {
+  db
+  logger : NoneType, RootLogger
+  create_challenge(payload: ChallengeCreate) -> Challenge | None
+  delete_challenge(cid: int) -> bool
+  get_challenge(cid: int) -> Challenge | None
+  list_challenges(include_hidden: bool) -> list[Challenge]
+  update_challenge(cid: int, payload: ChallengeUpdate) -> Challenge | None
+  with_challenge(id: int)
+}
+class "ChallengeUpdate" as api.challenge.datamodels.ChallengeUpdate {
+  description : str | None
+  flag : str | None
+  model_config
+  name : str | None
+  points : int | None
+  tags : list[str] | None
+  visible : bool | None
+}
+class "ChangePasswordRequest" as api.setting.router.ChangePasswordRequest {
+  current_password : str
+  new_password : str
+}
+class "Config" as api.auth.router.UserOut.Config {
+  from_attributes : bool
+}
+class "FakeSubmissionService" as api.summary.test_router.FakeSubmissionService {
+  get_user_attempt_totals(user_id: int)
+  get_user_rank(user_id: int)
+  get_user_score_timeline(user_id: int)
+  get_user_solves(user_id: int)
+  get_user_total_points(user_id: int)
+}
+class "LoginFormRequest" as api.auth.router.LoginFormRequest {
+  password : str
+  username : str
+}
+class "MeOut" as api.auth.router.MeOut {
+  administrator : bool | None
+  affiliation : str
+  username : str
+}
+class "ProfileRequest" as api.setting.router.ProfileRequest {
+  affiliation : str
+  username : str
+}
+class "RedisSessionMiddleware" as api.auth.session.RedisSessionMiddleware {
+  dispatch(request: Request, call_next)
+}
+class "RegisterRequest" as api.auth.router.RegisterRequest {
+  password : str
+  username : str
+}
+class "ScoreboardEntry" as api.scoreboard.datamodels.ScoreboardEntry {
+  created_at : datetime
+  id : int
+  last_solve_at : datetime | None
+  model_config
+  score : int
+  updated_at : datetime | None
+}
+class "ScoreboardEntryCreate" as api.scoreboard.datamodels.ScoreboardEntryCreate {
+  initial_score : int
+  solves : list[SolveRecord]
+  user_id : int
+  username : str | None
+  clean_username(v: str | None) -> str | None
+  unique_and_limit_solves(v: list[SolveRecord]) -> list[SolveRecord]
+}
+class "ScoreboardEntryUpdate" as api.scoreboard.datamodels.ScoreboardEntryUpdate {
+  add_solve : SolveRecord | None
+  remove_solve_challenge_id : int | None
+  username : str | None
+  clean_username(v: str | None) -> str | None
+}
+class "Setting" as api.setup.models.setting.Setting {
+  created_at : Mapped[DateTime]
+  id : Mapped[int]
+  key : Mapped[str]
+  updated_at : Mapped[DateTime]
+  value : Mapped[str]
+  get_all_as_dict(db: AsyncSession) -> dict[str, str]
+  get_setting_by_key(db: AsyncSession, key: str) -> 'Setting | None'
+}
+class "SetupOut" as api.setup.router.SetupOut {
+  is_setup : bool
+  settings : dict[str, str]
+}
+class "SetupRequest" as api.setup.router.SetupRequest {
+  description : str
+  mode : str
+  name : str
+  password : str
+  username : str
+}
+class "SolveRecord" as api.scoreboard.datamodels.SolveRecord {
+  challenge_id : int
+  points : int
+  solved_at : datetime
+  ensure_tz(v: datetime) -> datetime
+}
+class "Submission" as api.submission.models.submission.Submission {
+  challenge_id : Mapped[int]
+  flag : Mapped[str]
+  has_succeeded : Mapped[bool]
+  id : Mapped[int]
+  submitted_at : Mapped[DateTime]
+  user_id : Mapped[int]
+}
+class "SubmissionRequest" as api.submission.datamodels.SubmissionRequest {
+  flag : str
+}
+class "SubmissionService" as api.submission.service.SubmissionService {
+  chal_service
+  db
+  create(challenge_id: int, user_id: int, flag: str, has_succeeded: bool | None) -> Submission
+  get_latest(challenge_id: int, user_id: int) -> Submission | None
+  get_user_attempt_totals(user_id: int) -> dict[str, int]
+  get_user_points(user_id: int) -> int
+  get_user_rank(user_id: int) -> int | None
+  get_user_score_timeline(user_id: int) -> list[dict[str, Any]]
+  get_user_solved_challenges(user_id: int) -> Sequence[Challenge]
+  get_user_solves(user_id: int)
+  get_user_total_points(user_id: int) -> int
+}
+class "SubmissionStatus" as api.submission.datamodels.SubmissionStatus {
+  challenge_id : int | None
+  flag : str | None
+  is_valid : bool | None
+  user_id : int | None
+  from_submission(submission: Submission)
+}
+class "TestSessionMiddleware" as api.summary.test_router.TestSessionMiddleware {
+  dispatch(request, call_next)
+}
+class "User" as api.auth.models.user.User {
+  administrator : Mapped[bool]
+  affiliation : Mapped[str]
+  created_at : Mapped[DateTime]
+  id : Mapped[int]
+  password_hash : Mapped[str]
+  updated_at : Mapped[DateTime]
+  username : Mapped[str]
+  get_user_by_username(db: AsyncSession, username: str) -> 'User | None'
+}
+class "UserOut" as api.auth.router.UserOut {
+  id : int
+  username : str
+}
+api.challenge.datamodels.Challenge --|> api.challenge.datamodels.ChallengeCreate
+api.scoreboard.datamodels.ScoreboardEntry --|> api.scoreboard.datamodels.ScoreboardEntryCreate
+@enduml
