@@ -140,7 +140,7 @@ async def start_instance(
     if build is None or build.status != "success":
         raise HTTPException(status_code=400, detail="Active build is not usable")
 
-    host = f"user{user_id}-ch{challenge_id}.privateer.localhost"
+    host = f"user{user_id}-ch{challenge_id}.chals.privateer.localhost"
 
     instance = start_instance_from_build(build, user_id=user_id, host=host)
 
@@ -207,8 +207,6 @@ def start_instance_from_build(build: Build, user_id: int, host: str) -> Instance
         status="running",
     )
     return instance
-
-
 
 
 @router.delete(
