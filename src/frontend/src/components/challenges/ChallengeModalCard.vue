@@ -208,14 +208,14 @@ const canSubmit = computed(() => {
         <button
           v-if="!isEditing && isAdmin"
           @click="isEditing = true"
-          class="rounded bg-gray-200 px-3 py-1"
+          class="cursor-pointer rounded bg-gray-200 px-3 py-1 hover:bg-gray-100"
         >
           Modifier
         </button>
         <button
           v-if="!isEditing && isAdmin"
           @click.stop="openDelete"
-          class="rounded bg-red-600 px-3 py-1 text-white"
+          class="cursor-pointer rounded bg-red-600 px-3 py-1 text-white hover:bg-red-500"
         >
           Supprimer
         </button>
@@ -223,7 +223,7 @@ const canSubmit = computed(() => {
     </div>
 
     <div class="pt-3">
-      <template v-if="l">
+      <template v-if="loading">
         <div>Chargement des challenges...</div>
       </template>
 
@@ -264,10 +264,18 @@ const canSubmit = computed(() => {
           </label>
 
           <div class="pt-3">
-            <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
+            <button
+              @click="save"
+              class="mr-2 cursor-pointer rounded bg-blue-500 px-3 py-1 text-white hover:bg-blue-600"
+            >
               Enregistrer
             </button>
-            <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Annuler</button>
+            <button
+              @click="cancel"
+              class="cursor-pointer rounded bg-gray-200 px-3 py-1 hover:bg-gray-400"
+            >
+              Annuler
+            </button>
           </div>
         </div>
       </template>
