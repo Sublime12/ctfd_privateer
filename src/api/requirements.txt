@@ -13,3 +13,4 @@ passlib
 trio
 pytest-anyio
 py-pglite
+docker
