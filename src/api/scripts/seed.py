@@ -12,7 +12,9 @@ cur_date_timestamp = datetime.now(UTC)
 
 chal_cookie_admin = {
     "name": "Cookie Wizard",
-    "description": "Deviens admin en manipulant les cookies.\n\nhttp://chal-admin.ctfarena.net/admin",
+    "description": (
+        "Deviens admin en manipulant les cookies.\n\n " + "http://chal-admin.ctfarena.net/admin"
+    ),
     "visible": True,
     "tags": ["Web", "Auth Bypass", "Easy"],
     "flag": "FLAG-cookie-magic-1337",
@@ -127,7 +129,10 @@ chal_xss = {
 
 chal_encoding_meme = {
     "name": "Weird Encoding",
-    "description": "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\nhttp://weird-enc.ctfdecode.io/msg",
+    "description": (
+        "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\n"
+        + "http://weird-enc.ctfdecode.io/msg"
+    ),
     "visible": False,
     "tags": ["Crypto", "Encoding"],
     "flag": "FLAG-super-weird-enc",
