@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 
 from auth.acl import Action
 from auth.decorators import with_acl
@@ -8,8 +9,22 @@ from .datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
+    ChallengeFileOut,
 )
 from .service import ChallengeService, get_challenge_service
+
+from pathlib import Path
+from uuid import uuid4
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+
+from core.db import get_session
+from .models.challenge_file import ChallengeFile 
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+UPLOAD_DIR = BASE_DIR / "uploads" / "challenges"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True) 
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 
@@ -20,6 +35,7 @@ router = APIRouter(
         Depends(web_session),
         Depends(authorize),
     ],
+    tags=["challenges"]
 )
 
 ADMIN_EQUIVALENT_ROLES = ["sa", "admin"]
@@ -124,3 +140,66 @@ async def set_visibility(
 
     updated = await service.update_challenge(cid=cid, payload=ChallengeUpdate(visible=visible))
     return updated
+
+#########
+
+@router.post("/{cid}/files", response_model=list[ChallengeFileOut])
+@with_acl(ACL)
+async def upload_challenge_files(
+    cid: int,
+    files: list[UploadFile] = File(...),
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may upload files for challenges",
+        )
+
+    db_files = await service.upload_files(cid=cid, files=files)
+    return db_files
+
+
+@router.get("/{cid}/files", response_model=list[ChallengeFileOut])
+@with_acl(ACL)
+async def list_challenge_files(
+    cid: int,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    c = await service.get_challenge(cid=cid)
+    if not c:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not c.visible and not considered_admin:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    return await service.list_files(cid=cid)
+
+
+@router.get("/files/{fid}")
+@with_acl(ACL)
+async def download_challenge_file(
+    fid: int,
+    db: AsyncSession = Depends(get_session),
+):
+    result = await db.execute(
+        select(ChallengeFile).where(ChallengeFile.id == fid)
+    )
+    f = result.scalar_one_or_none()
+
+    if not f:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
+
+    file_path = UPLOAD_DIR / f.filename
+    if not file_path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on server")
+
+    return FileResponse(
+        file_path,
+        filename=f.original_name,
+        media_type=f.content_type or "application/octet-stream",
+    )

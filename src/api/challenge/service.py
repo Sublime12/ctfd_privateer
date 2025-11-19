@@ -1,11 +1,21 @@
 import logging
 from datetime import datetime
 
-from fastapi import Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from fastapi import Depends, HTTPException, status, UploadFile
 from sqlalchemy import insert, select
 
 from challenge.models import Challenge as ChallengeDB
 from core.db import get_session
+
+from pathlib import Path
+from uuid import uuid4
+
+
+from .models.challenge_file import ChallengeFile
+from .models.challenge import Challenge
+from typing import List
 
 from .datamodels import (
     Challenge,
@@ -13,6 +23,8 @@ from .datamodels import (
     ChallengeUpdate,
 )
 
+UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 async def get_challenge_service(session=Depends(get_session)):
     service = ChallengeService(session)
@@ -80,3 +92,45 @@ class ChallengeService:
         await self.db.flush()
         await self.db.commit()
         return True
+    
+    async def upload_files(
+        self,
+        cid: int,
+        files: list[UploadFile],
+    ) -> list[ChallengeFile]:
+     
+        await self.with_challenge(id=cid)
+
+        stored_files: list[ChallengeFile] = []
+
+        for f in files:
+            content = await f.read()
+            size = len(content)
+
+            stored_name = f"{uuid4().hex}_{f.filename}"
+            file_path = UPLOAD_DIR / stored_name
+
+            file_path.write_bytes(content)
+
+            db_file = ChallengeFile(
+                challenge_id=cid,
+                filename=stored_name,
+                original_name=f.filename,
+                content_type=f.content_type,
+                size=size,
+            )
+
+            self.db.add(db_file)
+            stored_files.append(db_file)
+
+        await self.db.flush()
+        await self.db.commit()
+
+        return stored_files
+
+    async def list_files(self, cid: int) -> list[ChallengeFile]:
+
+        result = await self.db.execute(
+            select(ChallengeFile).where(ChallengeFile.challenge_id == cid)
+        )
+        return list(result.scalars().all())
