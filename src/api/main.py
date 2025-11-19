@@ -10,6 +10,7 @@ from sqlalchemy import text
 
 import auth
 import challenge
+import orchestration
 import scoreboard
 import setting
 import setup
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(challenge.router)
     app.include_router(scoreboard.router)
     app.include_router(submission.router)
+    app.include_router(orchestration.router)
 
     return app
 
