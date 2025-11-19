@@ -107,6 +107,7 @@ async def update_challenge(
     )
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    print(updated.updated_at)
     return updated
 
 
@@ -231,6 +232,7 @@ async def download_challenge_file(
         file_path,
         filename=f.original_name,
         media_type=f.content_type or "application/octet-stream",
+<<<<<<< HEAD
     )
 
 
@@ -254,3 +256,6 @@ async def delete_challenge_file(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="File not found",
         )
+=======
+    )
+>>>>>>> 2d35aea (feat(upload): add full challenge file upload support via API)
