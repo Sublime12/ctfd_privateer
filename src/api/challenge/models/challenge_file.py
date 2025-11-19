@@ -5,6 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base
 
+from .challenge import Challenge
+
 
 class ChallengeFile(Base):
     """File on challenge"""

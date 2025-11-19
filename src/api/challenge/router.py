@@ -1,30 +1,27 @@
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.acl import Action
 from auth.decorators import with_acl
 from auth.dependencies import authorize, get_user_role, web_session
+from core.db import get_session
 
 from .datamodels import (
     Challenge,
     ChallengeCreate,
-    ChallengeUpdate,
     ChallengeFileOut,
+    ChallengeUpdate,
 )
+from .models.challenge_file import ChallengeFile
 from .service import ChallengeService, get_challenge_service
-
-from pathlib import Path
-from uuid import uuid4
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-
-from core.db import get_session
-from .models.challenge_file import ChallengeFile 
-from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "uploads" / "challenges"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True) 
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 
@@ -35,7 +32,7 @@ router = APIRouter(
         Depends(web_session),
         Depends(authorize),
     ],
-    tags=["challenges"]
+    tags=["challenges"],
 )
 
 ADMIN_EQUIVALENT_ROLES = ["sa", "admin"]
@@ -141,7 +138,9 @@ async def set_visibility(
     updated = await service.update_challenge(cid=cid, payload=ChallengeUpdate(visible=visible))
     return updated
 
+
 #########
+
 
 @router.post("/{cid}/files", response_model=list[ChallengeFileOut])
 @with_acl(ACL)
@@ -186,9 +185,7 @@ async def download_challenge_file(
     fid: int,
     db: AsyncSession = Depends(get_session),
 ):
-    result = await db.execute(
-        select(ChallengeFile).where(ChallengeFile.id == fid)
-    )
+    result = await db.execute(select(ChallengeFile).where(ChallengeFile.id == fid))
     f = result.scalar_one_or_none()
 
     if not f:

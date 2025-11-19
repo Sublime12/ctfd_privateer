@@ -85,7 +85,6 @@ class Challenge(ChallengeCreate):
     max_submissions: int | None = None
 
 
-
 class ChallengeFileOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
