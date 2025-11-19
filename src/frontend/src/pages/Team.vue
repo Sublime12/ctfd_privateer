@@ -54,11 +54,17 @@ async function save() {
     </div>
 
     <div v-else class="space-y-3 py-4">
-      <span class="font-semibold">Vous pourriez être capitaine !</span>
+      <div class="flex flex-row space-y-2">
+        <span class="font-semibold">Vous n'êtes pas actuellemement membre d'une équipe.</span>
+      </div>
 
       <div class="flex flex-col space-y-2">
-        <label class="font-medium">Nom de l'équipe</label>
-        <input v-model="newTeam" class="w-full rounded border p-2" />
+        <label class="font-medium">Devenez capitaine!</label>
+        <input
+          v-model="newTeam"
+          class="w-full rounded border p-2 placeholder-gray-500"
+          placeholder="Nom d'équipe"
+        />
         <button @click="save" class="w-fit rounded bg-blue-500 px-4 py-2 text-white">
           Enregistrer
         </button>
