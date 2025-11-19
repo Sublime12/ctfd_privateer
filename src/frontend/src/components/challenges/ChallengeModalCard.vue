@@ -407,7 +407,24 @@ const canSubmit = computed(() => {
         </div>
         <div class="text-md pt-3" v-html="linkedDescription"></div>
 
-        <!-- Submission form left as-is -->
+        <div v-if="existingFiles.length" class="mt-4 text-sm">
+          <div class="mb-1 font-medium">Fichiers du challenge</div>
+          <ul class="list-inside list-disc">
+            <li v-for="f in existingFiles" :key="f.id">
+              <a
+                :href="`/api/challenges/files/${f.id}`"
+                target="_blank"
+                class="text-blue-600 underline"
+              >
+                {{ f.original_name }}
+              </a>
+              <span class="ml-1 text-xs text-gray-500">
+                {{ formatSize(f.size) }}
+              </span>
+            </li>
+          </ul>
+        </div>
+
         <form method="post" class="pt-3">
           <div v-if="loading">chargement de la dernière soumission de flag...</div>
           <div
