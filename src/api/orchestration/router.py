@@ -207,3 +207,30 @@ def start_instance_from_build(build: Build, user_id: int, host: str) -> Instance
         status="running",
     )
     return instance
+
+
+
+
+@router.delete(
+    "/instances/{instance_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def stop_instance(
+    instance_id: int,
+    db: AsyncSession = Depends(get_session),
+    user_id: int = Depends(require_user),
+):
+    instance = await db.get(Instance, instance_id)
+    if instance is None or instance.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Instance not found")
+
+    if instance.container_id:
+        try:
+            container = docker_client.containers.get(instance.container_id)
+            container.stop()
+            container.remove()
+        except Exception:
+            pass
+
+    instance.status = "stopped"
+    await db.commit()
