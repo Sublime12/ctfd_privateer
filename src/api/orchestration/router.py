@@ -140,6 +140,24 @@ async def start_instance(
     if build is None or build.status != "success":
         raise HTTPException(status_code=400, detail="Active build is not usable")
 
+    existing_instance = await db.scalar(
+        select(Instance).where(
+            Instance.build_id == build.id,
+            Instance.user_id == user_id,
+            Instance.status == "running",
+        )
+    )
+
+    if existing_instance is not None and existing_instance.container_id:
+        try:
+            container = docker_client.containers.get(existing_instance.container_id)
+            container.reload()
+            if container.status in ("running", "restarting"):
+                return {"id": existing_instance.id, "url": f"https://{existing_instance.host}/"}
+        except Exception:
+            existing_instance.status = "stopped"
+            await db.commit()
+
     host = f"user{user_id}-ch{challenge_id}.chals.privateer.localhost"
 
     instance = start_instance_from_build(build, user_id=user_id, host=host)
