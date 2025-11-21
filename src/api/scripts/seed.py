@@ -110,7 +110,18 @@ chal_encoding_meme = {
     "max_submissions": 6,
 }
 
-all_challenges = [chal_cookie_admin, chal_overflow, chal_base64, chal_sql, chal_rev, chal_math, chal_crypto, chal_pwn_format, chal_xss, chal_encoding_meme]
+all_challenges = [
+    chal_cookie_admin,
+    chal_overflow,
+    chal_base64,
+    chal_sql,
+    chal_rev,
+    chal_math,
+    chal_crypto,
+    chal_pwn_format,
+    chal_xss,
+    chal_encoding_meme,
+]
 
 user_ultime_flagger = {"username": "ultimate_flagger", "administrator": False}
 user_pwn_master = {"username": "pwn_master", "administrator": False}
