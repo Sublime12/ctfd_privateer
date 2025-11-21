@@ -18,3 +18,11 @@ async def list_scoreboard(
     submission_service: SubmissionService = Depends(get_submission_service),
 ):
     return await submission_service.get_users_with_points()
+
+
+@router.get("/timeline")
+async def get_all_users_timeline(
+    submission_service: SubmissionService = Depends(get_submission_service),
+):
+    # TODO: dans une autre pr, mettre en cache le timeline
+    return await submission_service.get_all_users_score_timelines()

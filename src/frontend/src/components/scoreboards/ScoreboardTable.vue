@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { toRefs } from 'vue';
-import { UserPoints } from './composables/scoreboards';
+import { useFetchUsersPointsQuery, UserPoints } from './composables/scoreboards';
 import { Table, TableBody, TableCaption, TableHead, TableHeader } from '../ui/table';
 import TableRow from '../ui/table/TableRow.vue';
 import TableCell from '../ui/table/TableCell.vue';
 
-const props = defineProps<{ usersWithPoints: UserPoints[] }>();
-const { usersWithPoints } = toRefs(props);
+const { data: usersWithPoints, isFetching, isError } = useFetchUsersPointsQuery();
 </script>
 <template>
-  <Table>
+  <div v-if="isFetching">Chargement des scores...</div>
+  <div v-else-if="isError">Erreurs lors du chargement des scores</div>
+  <Table v-else>
     <TableCaption>Les points de tous les utilisateurs</TableCaption>
     <TableHeader>
       <TableRow>
