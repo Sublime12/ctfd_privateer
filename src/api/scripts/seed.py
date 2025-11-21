@@ -22,7 +22,10 @@ chal_cookie_admin = {
 
 chal_overflow = {
     "name": "Stack Smash Lite",
-    "description": "Envoie un input très long pour déclencher un comportement inattendu.\n\nnc overflow.ctf-challs.net 4040",
+    "description": (
+        "Envoie un input très long pour déclencher un comportement inattendu."
+        "\n\nnc overflow.ctf-challs.net 4040"
+    ),
     "visible": True,
     "tags": ["Pwn", "Overflow", "Easy"],
     "flag": "FLAG-smash-stack-beginner",
@@ -32,7 +35,10 @@ chal_overflow = {
 
 chal_base64 = {
     "name": "Base64ception",
-    "description": "On dirait que ce message a été encodé… plusieurs fois. Décodera-tu jusqu’au bout?\n\nhttp://decode-me.ctflab.dev/msg",
+    "description": (
+        "On dirait que ce message a été encodé... plusieurs fois. Décoderas-tu "
+        "jusqu'au bout?\n\nhttp://decode-me.ctflab.dev/msg"
+    ),
     "visible": True,
     "tags": ["Crypto", "Encoding", "Easy"],
     "flag": "FLAG-many-layers-of-encoding",
@@ -42,7 +48,11 @@ chal_base64 = {
 
 chal_sql = {
     "name": "Blind Librarian",
-    "description": "Le moteur de recherche semble renvoyer des résultats étranges… une injection SQL aveugle peut-être?\n\nhttp://library-blind.ctfworld.app/search",
+    "description": (
+        "Le moteur de recherche semble renvoyer des résultats étranges... "
+        "une injection SQL aveugle peut-être?\n\n"
+        "http://library-blind.ctfworld.app/search"
+    ),
     "visible": True,
     "tags": ["Web", "SQLi"],
     "flag": "FLAG-blind-sql-l33t",
@@ -52,7 +62,10 @@ chal_sql = {
 
 chal_rev = {
     "name": "Reverse Box",
-    "description": "On t’a laissé une fonction à analyser. Trouve la chaîne correcte pour qu’elle te révèle son secret.\n\nhttp://reversebox.ctfplanet.net/chal",
+    "description": (
+        "On t'a laissé une fonction à analyser. Trouve la chaîne correcte "
+        "pour qu'elle te révèle son secret.\n\nhttp://reversebox.ctfplanet.net/chal"
+    ),
     "visible": True,
     "tags": ["Reverse", "Logic"],
     "flag": "FLAG-rev-me-if-u-can",
@@ -62,7 +75,10 @@ chal_rev = {
 
 chal_math = {
     "name": "Fast Thinker",
-    "description": "Tu dois répondre à une série d’équations générées aléatoirement… très vite.\n\nnc fastmath.ctf-node.net 5051",
+    "description": (
+        "Tu dois répondre à une série d'équations générées aléatoirement... "
+        "très vite.\n\nnc fastmath.ctf-node.net 5051"
+    ),
     "visible": True,
     "tags": ["Misc", "Automation"],
     "flag": "FLAG-robot-speed",
@@ -72,7 +88,10 @@ chal_math = {
 
 chal_crypto = {
     "name": "RSA Oddity",
-    "description": "Un système RSA a été mal configuré… peut-être un exposant étrange? À toi de jouer.\n\nhttp://rsa-oddity.ctfsec.dev/pubkey",
+    "description": (
+        "Un système RSA a été mal configuré... peut-être un exposant étrange? "
+        "À toi de jouer.\n\nhttp://rsa-oddity.ctfsec.dev/pubkey"
+    ),
     "visible": True,
     "tags": ["Crypto", "RSA"],
     "flag": "FLAG-rsa-oops",
@@ -82,7 +101,10 @@ chal_crypto = {
 
 chal_pwn_format = {
     "name": "Format Me Not",
-    "description": "Le serveur répète tout ce que tu lui envoies, littéralement. Peut-être un format string vulnérable?\n\nnc formatstring.ctf-exploits.net 9007",
+    "description": (
+        "Le serveur répète tout ce que tu lui envoies, littéralement. Peut-être "
+        "un format string vulnérable?\n\nnc formatstring.ctf-exploits.net 9007"
+    ),
     "visible": True,
     "tags": ["Pwn", "Format String"],
     "flag": "FLAG-fmt-win",
@@ -92,7 +114,10 @@ chal_pwn_format = {
 
 chal_xss = {
     "name": "Reflected Chaos",
-    "description": "On dit que cet input n’est pas correctement échappé… À toi de tester.\n\nhttp://reflected-chaos.webctf.zone/search",
+    "description": (
+        "On dit que cet input n'est pas correctement échappé... À toi de tester.\n\n"
+        "http://reflected-chaos.webctf.zone/search"
+    ),
     "visible": True,
     "tags": ["Web", "XSS"],
     "flag": "FLAG-js-chaos",
@@ -154,8 +179,6 @@ async def truncate():
         await session.commit()
 
 
-# Keep in mind dependency order with foreign keys should be opposite of
-# insert order when deleting everything
 async def seed():
     """
     Seeds a minimal set of data for demo or dev purposes.
