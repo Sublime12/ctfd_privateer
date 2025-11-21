@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 from submission.models.submission import Submission
@@ -37,3 +39,17 @@ class UserWithPoints(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class TimelinePoint(BaseModel):
+    time: datetime
+    points: int
+
+
+class UserTimeline(BaseModel):
+    user_id: int
+    username: str
+    timeline: list[TimelinePoint]
+
+
+UserTimelineList = list[UserTimeline]

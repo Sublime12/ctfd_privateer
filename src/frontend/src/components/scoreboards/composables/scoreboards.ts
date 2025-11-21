@@ -17,7 +17,6 @@ export function useFetchUsersPointsQuery() {
     queryKey: ['fetch-users-points'],
     queryFn: async () => {
       const usersPoints = await api.get<UserPoints[]>(`/scoreboards/`);
-      // console.log('user points: ', usersPoints);
       return UserPointsListSchema.parse(usersPoints.data);
     },
   });

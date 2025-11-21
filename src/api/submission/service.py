@@ -330,29 +330,11 @@ class SubmissionService:
 
         return timeline
 
-    async def get_all_users_score_timelines(self) -> list[dict[str, Any]]:
+    async def get_all_users_score_timelines(self) -> list[UserTimeline]:
         """
         Return cumulative score timelines for all users.
-        Output format:
-        [
-          {
-            "user_id": 1,
-            "username": "alice",
-            "timeline": [
-              {"time": "2025-11-01T12:00:00+00:00", "points": 50},
-              {"time": "2025-11-02T09:00:00+00:00", "points": 80},
-              ...
-            ]
-          },
-          ...
-        ]
-
-        This reuses the same logic as get_user_score_timeline but for every user:
-        - For each (user, challenge) take the first successful submission time
-        - Order events by user, then by solved time and produce a cumulative sum per user
         """
 
-        # first successful solve time per (user,challenge)
         solved_subq = (
             select(
                 Submission.user_id,
@@ -364,7 +346,6 @@ class SubmissionService:
             .subquery("solved")
         )
 
-        # join to get points and username, ordered by user and time
         stmt = (
             select(
                 solved_subq.c.user_id,
@@ -378,10 +359,10 @@ class SubmissionService:
         )
 
         result = await self.db.execute(stmt)
-        rows = result.all()  # list of tuples: (user_id, username, solved_at, points)
+        rows = result.all()
 
         timelines: dict[int, dict[str, Any]] = {}
-        # iterate and accumulate per-user totals
+
         for user_id, username, solved_at, points in rows:
             uid = int(user_id)
             if uid not in timelines:
@@ -391,14 +372,6 @@ class SubmissionService:
                 {"time": solved_at.isoformat(), "points": timelines[uid]["_total"]}
             )
 
-        # include users with no solves (optional): they will have empty timeline
-        # If you want to include them, uncomment the block below.
-        # users_result = await self.db.execute(select(User.id, User.username))
-        # for uid, uname in users_result.all():
-        #     if int(uid) not in timelines:
-        #         timelines[int(uid)] = {"user_id": int(uid), "username": uname, "timeline": []}
-
-        # convert to list and drop internal _total
         out: list[dict[str, Any]] = []
         for entry in timelines.values():
             entry.pop("_total", None)
@@ -406,7 +379,8 @@ class SubmissionService:
 
         # sort output by user_id for determinism
         out.sort(key=lambda e: e["user_id"])
-        return out
+
+        return [UserTimeline.model_validate(o) for o in out]
 
     async def get_users_with_points(self) -> Sequence[UserWithPoints]:
         """
