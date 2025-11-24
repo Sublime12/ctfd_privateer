@@ -201,6 +201,7 @@ async def download_challenge_file(
         media_type=f.content_type or "application/octet-stream",
     )
 
+
 @router.delete("/files/{fid}", status_code=status.HTTP_204_NO_CONTENT)
 @with_acl(ACL)
 async def delete_challenge_file(

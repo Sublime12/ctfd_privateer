@@ -128,9 +128,7 @@ class ChallengeService:
         return list(result.scalars().all())
 
     async def delete_file(self, fid: int) -> bool:
-        result = await self.db.execute(
-            select(ChallengeFile).where(ChallengeFile.id == fid)
-        )
+        result = await self.db.execute(select(ChallengeFile).where(ChallengeFile.id == fid))
         f = result.scalar_one_or_none()
 
         if not f:
