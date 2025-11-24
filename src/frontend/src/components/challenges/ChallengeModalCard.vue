@@ -350,8 +350,12 @@ const canSubmit = computed(() => {
           </label>
 
           <div class="pt-2">
-            <label class="font-medium">Fichier du challenge</label>
-            <input type="file" @change="onFileChange" class="mt-1 rounded border p-2" />
+            <label class="font-medium">Fichier du challenge : </label>
+            <input
+              type="file"
+              @change="onFileChange"
+              class="mt-1 ml-4 cursor-pointer rounded border p-2"
+            />
             <div v-if="selectedFile" class="mt-1 text-sm text-gray-600">
               Fichier sélectionné : {{ selectedFile.name }}
             </div>
@@ -379,7 +383,7 @@ const canSubmit = computed(() => {
                     v-if="isAdmin"
                     type="button"
                     @click="deleteFile(f.id)"
-                    class="ml-2 rounded bg-red-600 px-2 py-0.5 text-xs text-white hover:bg-red-500"
+                    class="ml-2 cursor-pointer rounded bg-red-600 px-2 py-0.5 text-xs text-white hover:bg-red-500"
                   >
                     Supprimer
                   </button>
