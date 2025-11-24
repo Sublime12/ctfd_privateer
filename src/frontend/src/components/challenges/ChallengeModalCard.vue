@@ -111,6 +111,17 @@ async function uploadChallengeFile(challengeId: number) {
   }
 }
 
+async function deleteFile(fileId: number) {
+  if (!window.confirm('Voulez-vous vraiment supprimer ce fichier ?')) return;
+
+  try {
+    await api.delete(`/challenges/files/${fileId}`);
+    await fetchFiles(); // recharger la liste après suppression
+  } catch (err) {
+    console.error('Failed to delete challenge file', err);
+  }
+}
+
 onMounted(async () => {
   if (challenge?.value?.id && !isEditing.value) {
     loading.value = true;
@@ -363,6 +374,15 @@ const canSubmit = computed(() => {
                   <span class="text-xs text-gray-500">
                     {{ formatSize(f.size) }}
                   </span>
+
+                  <button
+                    v-if="isAdmin"
+                    type="button"
+                    @click="deleteFile(f.id)"
+                    class="ml-2 rounded bg-red-600 px-2 py-0.5 text-xs text-white hover:bg-red-500"
+                  >
+                    Supprimer
+                  </button>
                 </li>
               </ul>
             </div>

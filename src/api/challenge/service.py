@@ -126,3 +126,26 @@ class ChallengeService:
             select(ChallengeFile).where(ChallengeFile.challenge_id == cid)
         )
         return list(result.scalars().all())
+    
+    async def delete_file(self, fid: int) -> bool:
+        result = await self.db.execute(
+            select(ChallengeFile).where(ChallengeFile.id == fid)
+        )
+        f = result.scalar_one_or_none()
+
+        if not f:
+            return False
+
+        file_path = UPLOAD_DIR / f.filename
+
+        await self.db.delete(f)
+        await self.db.flush()
+        await self.db.commit()
+
+        try:
+            if file_path.exists():
+                file_path.unlink()
+        except OSError:
+            self.logger.warning("Unable to delete file %s from filesystem", file_path)
+
+        return True

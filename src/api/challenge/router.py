@@ -200,3 +200,24 @@ async def download_challenge_file(
         filename=f.original_name,
         media_type=f.content_type or "application/octet-stream",
     )
+
+@router.delete("/files/{fid}", status_code=status.HTTP_204_NO_CONTENT)
+@with_acl(ACL)
+async def delete_challenge_file(
+    fid: int,
+    user_role=Depends(get_user_role),
+    service: ChallengeService = Depends(get_challenge_service),
+):
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    if not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins may delete challenge files",
+        )
+
+    ok = await service.delete_file(fid)
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found",
+        )
