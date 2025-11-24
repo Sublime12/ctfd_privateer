@@ -126,7 +126,7 @@ class ChallengeService:
             select(ChallengeFile).where(ChallengeFile.challenge_id == cid)
         )
         return list(result.scalars().all())
-    
+
     async def delete_file(self, fid: int) -> bool:
         result = await self.db.execute(
             select(ChallengeFile).where(ChallengeFile.id == fid)
