@@ -84,7 +84,6 @@ async def update_challenge(
     updated = await service.update_challenge(cid=cid, payload=payload)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    print(updated.updated_at)
     return updated
 
 

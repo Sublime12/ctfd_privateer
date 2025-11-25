@@ -21,7 +21,6 @@ class UserService:
     async def with_user_from_username(self, username: str):
         query = select(User).where(User.username == username)
         results = await self.db.execute(query)
-        print(f"executed query for user {username}")
         user = results.scalars().one()
         if user is None:
             raise HTTPException(status_code=404, detail="Could not find user")
@@ -30,8 +29,6 @@ class UserService:
     async def update_user_from_username(self, username: str, payload: UserUpdate) -> User | None:
         user = await self.with_user_from_username(username)
         for var, value in vars(payload).items():
-            if value is not None:
-                print(f"user.{var} = {value}")
             setattr(user, var, value) if value is not None else None
 
         user.updated_at = datetime.now().replace(tzinfo=None)
