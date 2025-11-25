@@ -121,12 +121,14 @@ async function save() {
       resp = await api.post(`/challenges/`, payload);
     }
 
-    console.log('Saved challenge (server DB):', resp.data);
+    // Avoid logging potentially sensitive fields (like flags) from the server response.
+    console.log('Saved challenge (id):', resp.data?.id, 'name:', resp.data?.name);
 
     try {
       const grouped = await listChallenges();
       queryClient.setQueryData(['challenges'], grouped);
-      console.log('Refetched grouped challenges and updated cache:', grouped);
+      // Log only non-sensitive metadata to avoid leaking data to the browser console.
+      console.log('Refetched grouped challenges and updated cache: groups=', Object.keys(grouped).length);
     } catch (err) {
       console.error('Failed to refresh challenges list after save', err);
     }
@@ -146,7 +148,7 @@ const { mutateAsync: submitFlag } = useSubmitFlagMutation();
 
 const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
 const isValidFlag = computed(() => {
-  console.log('sub status: ', submissionStatus.value);
+  // Don't print submissionStatus to console — it may contain sensitive info.
   if (!submissionStatus.value) {
     return false;
   }
@@ -223,7 +225,7 @@ const canSubmit = computed(() => {
     </div>
 
     <div class="pt-3">
-      <template v-if="l">
+      <template v-if="loading">
         <div>Chargement des challenges...</div>
       </template>
 
