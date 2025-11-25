@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from contextlib import suppress
 
 from auth.acl import Action
 from auth.decorators import with_acl
@@ -38,7 +39,12 @@ async def list_challenges(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins may include hidden challenges",
         )
-    return await service.list_challenges(include_hidden=include_hidden or considered_admin)
+    challenges = await service.list_challenges(include_hidden=include_hidden or considered_admin)
+    if not considered_admin:
+        for c in challenges:
+            with suppress(Exception):
+                c.flag = None
+    return challenges
 
 
 @router.post("/", response_model=Challenge, status_code=status.HTTP_201_CREATED)
@@ -63,6 +69,9 @@ async def get_challenge(
     considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
     if not c.visible and not considered_admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    if not considered_admin:
+        with suppress(Exception):
+            c.flag = None
     return c
 
 
