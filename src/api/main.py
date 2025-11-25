@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import inspect
 import sys
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -9,7 +10,7 @@ from redis import asyncio as aioredis
 from sqlalchemy import text
 
 import auth
-import challenge
+from challenge.router import router as challenge_router
 import scoreboard
 import setting
 import setup
@@ -30,8 +31,9 @@ async def lifespan(app: FastAPI):
     if inspect.isawaitable(res):
         await res
 
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    if os.getenv('environment') != 'testing':
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
 
     async with engine.connect() as conn:
         await conn.execute(text("select 1"))
@@ -51,7 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(summary.router)
     app.include_router(setting.router)
     app.include_router(setup.router)
-    app.include_router(challenge.router)
+    app.include_router(challenge_router)
     app.include_router(scoreboard.router)
     app.include_router(submission.router)
 
