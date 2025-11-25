@@ -17,7 +17,10 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
 
-const solvedQuery = useCheckChallengeSolvedQuery(challenge, computed(() => !!meQuery.data.value));
+const solvedQuery = useCheckChallengeSolvedQuery(
+  challenge,
+  computed(() => !!meQuery.data.value),
+);
 const isSolved = computed(() => !!solvedQuery.data?.value?.is_valid);
 
 const cardClass = computed(() => {
@@ -84,14 +87,10 @@ function openDelete() {
     :style="cardStyle"
   >
     <div class="flex flex-col items-center">
-      <span
-        :class="['font-barlow text-2xl font-bold', textColorClass]"
-      >
+      <span :class="['font-barlow text-2xl font-bold', textColorClass]">
         {{ challenge.name }}
       </span>
-      <span :class="textColorClass"
-        >{{ challenge.points }} points</span
-      >
+      <span :class="textColorClass">{{ challenge.points }} points</span>
 
       <div class="mt-3 flex flex-row items-center gap-2">
         <span
