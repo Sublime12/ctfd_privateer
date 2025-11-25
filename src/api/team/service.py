@@ -50,6 +50,7 @@ class TeamService:
         )
         if await self.db.scalar(existsQuery):
             raise HTTPException(status_code=409, detail='Team already exists')
+        print(f"create_team for user {username}")
         return await self.user_service.update_user_from_username(
             username, UserUpdate(**{"team": payload.team, "team_captain": True})
         )

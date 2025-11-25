@@ -157,7 +157,7 @@ user_ultime_flagger = {"username": "ultimate_flagger", "administrator": False}
 user_pwn_master = {"username": "pwn_master", "administrator": False}
 user_just_for_fun = {"username": "just_for_fun", "administrator": False}
 user_pirate_a = {
-    "username": "barbarossa",
+    "username": "Dread Pirate Roberts",
     "administrator": False,
     'team': 'Terror on the high sea',
     'team_captain': True

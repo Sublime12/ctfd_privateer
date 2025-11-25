@@ -3,7 +3,7 @@ from fastapi import Depends, Request, status
 from fastapi.testclient import TestClient
 from httpx import AsyncClient
 from scripts.seed import all_users
-from auth.dependencies import get_user_role, web_session
+from auth.dependencies import get_user_role, get_user_username, web_session
 
 
 @pytest.mark.anyio
@@ -27,7 +27,11 @@ async def test_create_team_success(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
         return "user"
 
+    async def get_user_username_test(session: dict = Depends(web_session)):
+        return "pwn_master"
+
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
+    async_client._transport.app.dependency_overrides[get_user_username] = get_user_username_test
     new_team_name = 'ZOMG'
     payload = {'team': new_team_name}
     r = await async_client.post("/api/teams/", json=payload)
