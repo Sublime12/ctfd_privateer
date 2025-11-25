@@ -18,11 +18,11 @@ class UserService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def with_user_from_username(self, username: str):
+    async def with_user_from_username(self, username: str, raise_if_none: bool = True):
         query = select(User).where(User.username == username)
         results = await self.db.execute(query)
-        user = results.scalars().one()
-        if user is None:
+        user = results.scalar_one_or_none()
+        if user is None and raise_if_none:
             raise HTTPException(status_code=404, detail="Could not find user")
         return user
 

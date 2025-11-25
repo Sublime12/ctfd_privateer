@@ -50,7 +50,7 @@ async def login(
     db: DbSession,
     service: UserService = Depends(get_user_service),
 ):
-    user = await service.with_user_from_username(body.username)
+    user = await service.with_user_from_username(body.username, False)
     if not user or not pwd_context.verify(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid authentication")
     await make_session(request, user)
