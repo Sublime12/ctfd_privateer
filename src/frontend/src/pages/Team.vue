@@ -9,7 +9,7 @@ import {
   useListTeamMembersQuery,
   useCreateTeamMutation,
 } from '@/components/teams/composables/teams';
-import { useMe, useManager } from '@/core/auth';
+import { useMe } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
 const queryClient = useQueryClient();
 const { data: me } = useMe();

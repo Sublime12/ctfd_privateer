@@ -135,29 +135,12 @@ export function useMe() {
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
-  const user = query.data;
+  const isAuth = computed(() => !!query.data.value);
 
   return {
-    isAuth: computed(() => !!user.value?.username),
     ...query,
+    isAuth,
   };
-}
-
-export function useManager() {
-  const queryClient = useQueryClient();
-
-  function updateMe(patch: Partial<User>) {
-    queryClient.setQueryData(['me'], (old: User | undefined) => {
-      if (!old) return patch as User;
-      return { ...old, ...patch };
-    });
-  }
-
-  function refetchMe() {
-    return queryClient.invalidateQueries({ queryKey: ['me'] });
-  }
-
-  return { updateMe, refetchMe };
 }
 
 export interface ProfilePayload {
