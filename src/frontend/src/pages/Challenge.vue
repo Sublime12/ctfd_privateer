@@ -9,7 +9,9 @@ import { useMe } from '@/core/auth';
 const dialog = useDialogStore();
 
 function openCreate() {
-  dialog.show(ChallengeModalCard, {
+  dialog.show(
+    ChallengeModalCard,
+    {
     challenge: {
       name: '',
       description: '',
@@ -17,9 +19,11 @@ function openCreate() {
       points: 0,
       flag: '',
       visible: true,
+      },
+      editMode: true,
     },
-    editMode: true,
-  });
+    { dialogType: 'challenge' },
+  );
 }
 const { data: challenges, isFetching, isError } = useListChallengesQuery();
 
