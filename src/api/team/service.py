@@ -25,8 +25,10 @@ class TeamService:
         """
         statement = select(User.team, func.count(User.username)).where(User.team.isnot(None)).group_by(User.team)
         results = await self.db.execute(statement)
+        res = results.scalars().all()
 
-        return [Team(**{"username": n, "member_count": c}) for n, c in results.scalars().all()]
+        # TODO => fix member count read properly in next feature for joining team
+        return [Team(**{"name": n, "member_count": 1}) for n in res]
 
     async def get_members(self, team_name: str) -> list[TeamMember]:
         """
@@ -50,7 +52,6 @@ class TeamService:
         )
         if await self.db.scalar(existsQuery):
             raise HTTPException(status_code=409, detail='Team already exists')
-        print(f"create_team for user {username}")
         return await self.user_service.update_user_from_username(
             username, UserUpdate(**{"team": payload.team, "team_captain": True})
         )
