@@ -6,6 +6,7 @@ import type { Challenge } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { toRefs, computed } from 'vue';
 import { useMe } from '@/core/auth';
+import { useCheckChallengeSolvedQuery } from '@/components/challenges/composables/challenges';
 
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
@@ -15,6 +16,34 @@ const meQuery = useMe();
 const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
+
+const solvedQuery = useCheckChallengeSolvedQuery(challenge, computed(() => !!meQuery.data.value));
+const isSolved = computed(() => !!solvedQuery.data?.value?.is_valid);
+
+const cardClass = computed(() => {
+  if (isSolved.value) return 'bg-green-600 text-white';
+  return challenge.value.visible ? 'bg-[#2E78A7] text-white' : 'bg-gray-300';
+});
+
+const cardStyle = computed(() => {
+  if (!challenge.value.visible && !isSolved.value) return { color: hiddenGray };
+  return {};
+});
+
+const textColorClass = computed(() => {
+  return isSolved.value || challenge.value.visible ? 'text-white' : 'text-gray-700';
+});
+
+const tagInlineStyle = computed(() => {
+  if (isSolved.value || challenge.value.visible) {
+    return {
+      borderColor: 'rgb(59 130 246 / 1)',
+      color: 'rgb(29 78 216 / 1)',
+      backgroundColor: 'rgb(239 246 255 / 1)',
+    };
+  }
+  return { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' };
+});
 
 function openModal() {
   dialog.show(ChallengeModalCard, { challenge: challenge });
@@ -50,20 +79,17 @@ function openDelete() {
     @keydown.enter="openModal()"
     :class="[
       'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
-      challenge.visible ? 'bg-[#2E78A7] text-white' : 'bg-gray-300',
+      cardClass,
     ]"
-    :style="challenge.visible ? {} : { color: hiddenGray }"
+    :style="cardStyle"
   >
     <div class="flex flex-col items-center">
       <span
-        :class="[
-          'font-barlow text-2xl font-bold',
-          challenge.visible ? 'text-white' : 'text-gray-700',
-        ]"
+        :class="['font-barlow text-2xl font-bold', textColorClass]"
       >
         {{ challenge.name }}
       </span>
-      <span :class="challenge.visible ? 'text-white' : 'text-gray-700'"
+      <span :class="textColorClass"
         >{{ challenge.points }} points</span
       >
 
@@ -72,15 +98,7 @@ function openDelete() {
           v-for="tag in challenge.tags"
           :key="tag"
           :class="['rounded-md border px-3 py-0.5 text-sm font-medium', 'shadow-sm']"
-          :style="
-            challenge.visible
-              ? {
-                  borderColor: 'rgb(59 130 246 / 1)',
-                  color: 'rgb(29 78 216 / 1)',
-                  backgroundColor: 'rgb(239 246 255 / 1)',
-                }
-              : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
-          "
+          :style="tagInlineStyle"
           style="min-width: 40px; text-align: center"
         >
           {{ tag }}
