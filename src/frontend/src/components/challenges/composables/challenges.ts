@@ -9,7 +9,7 @@ const ChallengeSchema = z.object({
   description: z.string(),
   tags: z.array(z.string()),
   points: z.number(),
-  flag: z.string(),
+  flag: z.string().nullable().optional(),
   visible: z.boolean(),
   max_submissions: z.number().nullable().optional(),
   created_at: z.string().nullable().optional(),
@@ -46,8 +46,9 @@ export async function listChallenges() {
       sortedByTags[t] = arr as Challenge[];
     }
     return sortedByTags;
-  } catch (e) {
-    console.log(e);
+  } catch (e: any) {
+    // Avoid printing full error objects to console (may contain sensitive data).
+    console.error('listChallenges failed:', e?.message ?? e);
     return {};
   }
 }
