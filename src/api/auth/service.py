@@ -37,12 +37,3 @@ class UserService:
         await self.db.commit()
         await self.db.refresh(user)
         return await self.with_user_from_username(username)
-
-    async def get_latest(self, challenge_id: int, user_id: int) -> User | None:
-        result = await self.db.execute(
-            select(User)
-            .where(User.user_id == user_id, User.challenge_id == challenge_id)
-            .order_by(desc(User.submitted_at))
-            .limit(1)
-        )
-        return result.scalars().first()
