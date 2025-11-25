@@ -1,5 +1,6 @@
 import api from '@/core/api';
-import { useMutation, useQuery } from '@tanstack/vue-query';
+import { useMe } from '@/core/auth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { ref, Ref } from 'vue';
 import { z } from 'zod';
 
@@ -15,9 +16,8 @@ export function useListTeamMembersQuery(teamName: string) {
   const query = useQuery<TeamMember[], Error>({
     queryKey: ['teams-members'],
     queryFn: async () => {
-      console.log('teamname ? ', teamName.value);
       const { data } = await api.get(`/teams/${teamName.value}`);
-      members = ListTeamMembersSchema.parse(data);
+      const members = ListTeamMembersSchema.parse(data);
       members.sort((a, b) => {
         if (a.is_captain) {
           return -1;
@@ -59,4 +59,27 @@ export function useListTeamsQuery() {
   });
 
   return query;
+}
+
+export function useCreateTeamMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['create-team'],
+    mutationFn: async ({ teamName }: { teamName: string }) => {
+      const { data } = await api.post<CreateTeam>('/teams/', {
+        team: teamName,
+      });
+
+      return true;
+    },
+    onSuccess: async () => {
+      try {
+        const userData = await useMe();
+        queryClient.setQueryData(['me'], userData);
+      } catch (err) {
+        console.log('An error occured when refreshing userData post team creation');
+        queryClient.invalidateQueries(['me']);
+      }
+    },
+  });
 }

@@ -1,12 +1,12 @@
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.datamodels import TeamCreate, UserUpdate
+from auth.datamodels import UserUpdate
 from auth.models import User
 from auth.service import UserService
 from core.db import get_session
-from team.datamodels import Team, TeamMember
+from team.datamodels import Team, TeamMember, TeamCreate
 
 
 async def get_team_service(session=Depends(get_session)):
@@ -23,9 +23,10 @@ class TeamService:
         """
         Returns the names of all teams, with the count of their members
         """
-        results = await self.db.query(User.team, func.count(User.username)).group_by(User.team)
+        statement = select(User.team, func.count(User.username)).where(User.team.isnot(None)).group_by(User.team)
+        results = await self.db.execute(statement)
 
-        return [Team(**{"username": n, "member_count": c}) for n, c in results.all()]
+        return [Team(**{"username": n, "member_count": c}) for n, c in results.scalars().all()]
 
     async def get_members(self, team_name: str) -> list[TeamMember]:
         """
@@ -42,6 +43,13 @@ class TeamService:
         """
         Creates team_name for username and sets him as captain
         """
+        existsQuery = select(
+            select(User)
+            .where(User.team == payload.team)
+            .exists()
+        )
+        if await self.db.scalar(existsQuery):
+            raise HTTPException(status_code=409, detail='Team already exists')
         return await self.user_service.update_user_from_username(
-            username, UserUpdate(**{"team": payload.team_name, "team_captain": True})
+            username, UserUpdate(**{"team": payload.team, "team_captain": True})
         )

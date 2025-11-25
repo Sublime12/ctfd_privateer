@@ -1,3 +1,3 @@
-from .router import router
+from challenge.router import router
 
 __all__ = ["router"]

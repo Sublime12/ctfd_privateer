@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Request, status
 
 from auth.acl import Action
-from auth.datamodels import MeOut, TeamCreate
+from auth.datamodels import MeOut
 from auth.decorators import with_acl
 from auth.dependencies import authorize
 from team.service import TeamService, get_team_service
+from team.datamodels import TeamCreate
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 router = APIRouter(prefix="/teams", dependencies=[Depends(authorize)])

@@ -5,24 +5,24 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { faTags, faAnchor } from '@fortawesome/free-solid-svg-icons';
 library.add(faTags, faAnchor);
 import api from '@/core/api';
-import { useListTeamMembersQuery } from '@/components/teams/composables/teams';
+import {
+  useListTeamMembersQuery,
+  useCreateTeamMutation,
+} from '@/components/teams/composables/teams';
 import { useMe, useManager } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
 const queryClient = useQueryClient();
 const { data: me } = useMe();
-const teamRef = computed(() => me?.team ?? null);
-const { data: members, isFetching } = useListTeamMembersQuery(teamRef, {
-  enabled: teamRef.value != null,
+const teamName = ref(me.value.team);
+const { data: members, isFetching } = useListTeamMembersQuery(teamName, {
+  enabled: !!me.team,
 });
 const newTeam = ref('');
-async function save() {
-  try {
-    let resp = await api.post('/teams/', { team_name: newTeam.value });
-    await refetchMe();
-  } catch (e) {
-    console.error('Failed to create team ', e);
-  } finally {
-  }
+const { mutateAsync: teamCreate, isLoading, isError, error } = useCreateTeamMutation();
+async function createTeam() {
+  const teamCreated = await teamCreate({
+    teamName: newTeam.value,
+  });
 }
 </script>
 
@@ -32,23 +32,24 @@ async function save() {
   </div>
 
   <div class="mx-auto w-full max-w-2xl text-left">
-    <div v-if="me?.team" class="space-y-4 py-4">
+    <div v-if="me?.team" class="items-center space-y-4 py-4 text-center">
       <div v-if="isFetching">A la recherche de l'équipage...</div>
 
       <div v-else>
-        <div class="font-barlow text-lg font-bold">
+        <div class="font-barlow text-center text-3xl text-lg font-bold">
           {{ me.team }}
-        </div>
-
-        <div
-          v-for="teamMember in members"
-          :key="teamMember.username"
-          class="flex items-center gap-2 py-2"
-        >
-          <span>{{ teamMember.username }}</span>
-          <span v-if="teamMember.is_captain">
+          <span v-if="me.team_captain">
             <font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl" />
           </span>
+        </div>
+
+        <div class="font-barlow flex flex-col items-center gap-2 py-2 text-center">
+          <div v-for="teamMember in members" :key="teamMember.username" class="flex">
+            <span>{{ teamMember.username }}</span>
+            <span v-if="teamMember.is_captain">
+              <font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl" />
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -65,7 +66,10 @@ async function save() {
           class="w-full rounded border p-2 placeholder-gray-500"
           placeholder="Nom d'équipe"
         />
-        <button @click="save" class="w-fit rounded bg-blue-500 px-4 py-2 text-white">
+        <span v-if="isError" class="error-message text-red-500">{{
+          error.response.data.detail
+        }}</span>
+        <button @click="createTeam" class="w-fit rounded bg-blue-500 px-4 py-2 text-white">
           Enregistrer
         </button>
       </div>
