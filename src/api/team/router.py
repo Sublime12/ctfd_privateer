@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, status, HTTPException
 
 from auth.acl import Action
 from auth.datamodels import MeOut
 from auth.decorators import with_acl
-from auth.dependencies import authorize, get_user_username
+from auth.dependencies import authorize, get_user_username, get_user_team, get_user_role
 from team.service import TeamService, get_team_service
 from team.datamodels import TeamCreate
 
@@ -11,7 +11,7 @@ ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE
 router = APIRouter(prefix="/teams", dependencies=[Depends(authorize)])
 
 
-@router.get("/")
+@router.get("/", status_code=status.HTTP_200_OK)
 @with_acl(ACL)
 async def list_teams(service: TeamService = Depends(get_team_service)):
     return await service.get_all()
@@ -31,7 +31,13 @@ async def create_team(
 
 @router.get("/{team_name}", status_code=status.HTTP_200_OK)
 @with_acl(ACL)
-async def team(team_name: str, request: Request, service: TeamService = Depends(get_team_service)):
-    # if team_name != request.state.session.get("team"):
-    #    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
+async def team(
+    request: Request,
+    team_name: str,
+    user_team: str = Depends(get_user_team),
+    role: str = Depends(get_user_role),
+    service: TeamService = Depends(get_team_service),
+):
+    if role != 'sa' and team_name != user_team:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
     return await service.get_members(team_name)

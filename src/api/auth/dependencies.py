@@ -32,6 +32,10 @@ async def get_user_username(session: dict = Depends(web_session)):
     return session.get("username")
 
 
+async def get_user_team(session: dict = Depends(web_session)):
+    return session.get("team")
+
+
 async def authorize(
     request: Request, role: str = Depends(get_user_role), session: dict = Depends(web_session)
 ):
