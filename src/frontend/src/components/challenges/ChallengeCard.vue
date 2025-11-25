@@ -104,7 +104,7 @@ function openDelete() {
           {{ tag }}
         </span>
       </div>
-      <div class="mt-4 mb-4 w-full">
+      <div v-if="isAdmin" class="mt-4 mb-4 w-full">
         <div
           class="w-full border-t"
           :class="challenge.visible ? 'border-white/30' : 'border-gray-300'"
