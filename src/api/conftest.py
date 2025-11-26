@@ -15,7 +15,6 @@ from main import app
 from scripts.seed import truncate_and_seed
 
 
-
 # --- Session-Scoped Engine Fixture ---
 @pytest.fixture(scope="session")
 def anyio_backend():

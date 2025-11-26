@@ -3,10 +3,10 @@ import datetime as dt
 import pytest
 from fastapi import status
 
+from auth.dependencies import TestSessionMiddleware
 from main import app
 from submission.service import SubmissionService
 from summary.router import get_submission_service
-from auth.dependencies import TestSessionMiddleware
 
 app.add_middleware(TestSessionMiddleware)
 

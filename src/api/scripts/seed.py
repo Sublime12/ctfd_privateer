@@ -159,13 +159,17 @@ user_just_for_fun = {"username": "just_for_fun", "administrator": False}
 user_pirate_a = {
     "username": "Dread Pirate Roberts",
     "administrator": False,
-    'team': 'Terror on the high sea',
-    'team_captain': True
+    "team": "Terror on the high sea",
+    "team_captain": True,
 }
-user_pirate_b = {"username": "grey_beard", "administrator": False, 'team': 'Terror on the high sea'}
-user_pirate_c = {"username": "davey_jones", "administrator": False, 'team': 'Terror on the high sea'}
-user_dead_tech_a = {"username": "COBOL", "administrator": False, 'team': 'Zombie tech'}
-user_dead_tech_b = {"username": "XSLT", "administrator": False, 'team': 'Zombie tech'}
+user_pirate_b = {"username": "grey_beard", "administrator": False, "team": "Terror on the high sea"}
+user_pirate_c = {
+    "username": "davey_jones",
+    "administrator": False,
+    "team": "Terror on the high sea",
+}
+user_dead_tech_a = {"username": "COBOL", "administrator": False, "team": "Zombie tech"}
+user_dead_tech_b = {"username": "XSLT", "administrator": False, "team": "Zombie tech"}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
 all_users = [
     user_ultime_flagger,
@@ -175,7 +179,7 @@ all_users = [
     user_pirate_b,
     user_pirate_c,
     user_dead_tech_a,
-    user_dead_tech_b
+    user_dead_tech_b,
 ]
 
 for sa in super_admins:

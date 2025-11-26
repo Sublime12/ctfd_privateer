@@ -6,7 +6,7 @@ from auth.datamodels import UserUpdate
 from auth.models import User
 from auth.service import UserService
 from core.db import get_session
-from team.datamodels import Team, TeamMember, TeamCreate
+from team.datamodels import Team, TeamCreate, TeamMember
 
 
 async def get_team_service(session=Depends(get_session)):
@@ -23,7 +23,11 @@ class TeamService:
         """
         Returns the names of all teams, with the count of their members
         """
-        statement = select(User.team, func.count(User.username)).where(User.team.isnot(None)).group_by(User.team)
+        statement = (
+            select(User.team, func.count(User.username))
+            .where(User.team.isnot(None))
+            .group_by(User.team)
+        )
         results = await self.db.execute(statement)
         res = results.scalars().all()
 
@@ -44,13 +48,9 @@ class TeamService:
         """
         Creates team_name for username and sets him as captain
         """
-        existsQuery = select(
-            select(User)
-            .where(User.team == payload.team)
-            .exists()
-        )
+        existsQuery = select(select(User).where(User.team == payload.team).exists())
         if await self.db.scalar(existsQuery):
-            raise HTTPException(status_code=409, detail='Team already exists')
+            raise HTTPException(status_code=409, detail="Team already exists")
         return await self.user_service.update_user_from_username(
             username, UserUpdate(**{"team": payload.team, "team_captain": True})
         )

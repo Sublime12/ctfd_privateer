@@ -14,6 +14,7 @@ class TestSessionMiddleware(BaseHTTPMiddleware):
             request.state.session = {"uid": 1}
         return await call_next(request)
 
+
 async def web_session(request: Request) -> dict:
     return request.state.session
 
