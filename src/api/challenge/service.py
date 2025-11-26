@@ -1,4 +1,6 @@
 import logging
+import os
+import re
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -87,6 +89,17 @@ class ChallengeService:
         await self.db.commit()
         return True
 
+    @staticmethod
+    def sanitize_filename(filename: str) -> str:
+        basename = os.path.basename(filename or "")
+
+        if not basename:
+            basename = "file"
+
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", basename)
+
+        return safe[:50]
+
     async def upload_files(
         self,
         cid: int,
@@ -100,7 +113,9 @@ class ChallengeService:
             content = await f.read()
             size = len(content)
 
-            stored_name = f"{uuid4().hex}_{f.filename}"
+            original_name = f.filename or "file"
+            safe_name = self.sanitize_filename(original_name)
+            stored_name = f"{uuid4().hex}_{safe_name}"
             file_path = UPLOAD_DIR / stored_name
 
             file_path.write_bytes(content)
@@ -108,7 +123,7 @@ class ChallengeService:
             db_file = ChallengeFile(
                 challenge_id=cid,
                 filename=stored_name,
-                original_name=f.filename,
+                original_name=original_name,
                 content_type=f.content_type,
                 size=size,
             )
