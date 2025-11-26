@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
 from contextlib import suppress
+
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from auth.acl import Action
 from auth.decorators import with_acl
