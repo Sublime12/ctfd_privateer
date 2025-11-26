@@ -9,6 +9,7 @@ from core.db import Base
 if TYPE_CHECKING:
     from .challenge import Challenge
 
+
 class ChallengeFile(Base):
     """File on challenge"""
 
