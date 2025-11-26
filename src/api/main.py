@@ -1,8 +1,8 @@
 import argparse
 import asyncio
 import inspect
-import sys
 import os
+import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -10,13 +10,13 @@ from redis import asyncio as aioredis
 from sqlalchemy import text
 
 import auth
-from challenge.router import router as challenge_router
 import scoreboard
 import setting
 import setup
 import submission
 import summary
 from auth.session import RedisSessionMiddleware
+from challenge.router import router as challenge_router
 from core.db import Base, engine
 from core.settings import settings
 from scripts.generate_schemas import generate_database_schema
@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI):
     if inspect.isawaitable(res):
         await res
 
-    if os.getenv('environment') != 'testing':
+    if os.getenv("environment") != "testing":
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
