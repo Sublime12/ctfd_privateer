@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI):
     if inspect.isawaitable(res):
         await res
 
-    if os.getenv("environment") != "testing":
+    if os.getenv("ENVIRONMENT") != "testing":
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
