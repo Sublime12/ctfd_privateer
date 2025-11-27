@@ -193,3 +193,5 @@ async def test_delete_file_removes_from_db_and_fs(tmp_path, monkeypatch):
 
     # Le fichier doit être supprimé du FS
     assert not file_path.exists()
+    
+

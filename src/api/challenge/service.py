@@ -16,7 +16,7 @@ from .datamodels import (
     ChallengeCreate,
     ChallengeUpdate,
 )
-from .models.challenge_file import ChallengeFile
+from challenge.models import ChallengeFile
 
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

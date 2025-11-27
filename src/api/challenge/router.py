@@ -18,6 +18,8 @@ from .datamodels import (
 )
 from .models.challenge_file import ChallengeFile
 from .service import ChallengeService, get_challenge_service
+from challenge.models import Challenge as ChallengeDB
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "uploads" / "challenges"
@@ -183,24 +185,49 @@ async def list_challenge_files(
 @with_acl(ACL)
 async def download_challenge_file(
     fid: int,
+    user_role=Depends(get_user_role),
     db: AsyncSession = Depends(get_session),
 ):
-    result = await db.execute(select(ChallengeFile).where(ChallengeFile.id == fid))
-    f = result.scalar_one_or_none()
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
 
-    if not f:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
+    stmt = (
+        select(ChallengeFile, ChallengeDB)
+        .join(ChallengeDB, ChallengeDB.id == ChallengeFile.challenge_id)
+        .where(ChallengeFile.id == fid)
+    )
+
+    result = await db.execute(stmt)
+    row = result.one_or_none()
+
+    if not row:
+        # Ni fichier, ni challenge -> 404 direct
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found",
+        )
+
+    f, chal = row
+
+    # Si le challenge nest pas visible et que lutilisateur nest pas admin → 404
+    if not chal.visible and not considered_admin:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found",
+        )
 
     file_path = UPLOAD_DIR / f.filename
     if not file_path.exists():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on server")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File missing on server",
+        )
 
     return FileResponse(
         file_path,
         filename=f.original_name,
         media_type=f.content_type or "application/octet-stream",
     )
-
+    
 
 @router.delete("/files/{fid}", status_code=status.HTTP_204_NO_CONTENT)
 @with_acl(ACL)
