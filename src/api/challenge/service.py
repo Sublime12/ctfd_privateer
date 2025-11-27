@@ -9,6 +9,7 @@ from fastapi import Depends, HTTPException, UploadFile
 from sqlalchemy import insert, select
 
 from challenge.models import Challenge as ChallengeDB
+from challenge.models import ChallengeFile
 from core.db import get_session
 
 from .datamodels import (
@@ -16,7 +17,6 @@ from .datamodels import (
     ChallengeCreate,
     ChallengeUpdate,
 )
-from challenge.models import ChallengeFile
 
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

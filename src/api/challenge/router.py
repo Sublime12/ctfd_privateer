@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.acl import Action
 from auth.decorators import with_acl
 from auth.dependencies import authorize, get_user_role, web_session
+from challenge.models import Challenge as ChallengeDB
 from core.db import get_session
 
 from .datamodels import (
@@ -18,8 +19,6 @@ from .datamodels import (
 )
 from .models.challenge_file import ChallengeFile
 from .service import ChallengeService, get_challenge_service
-from challenge.models import Challenge as ChallengeDB
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "uploads" / "challenges"
@@ -227,7 +226,7 @@ async def download_challenge_file(
         filename=f.original_name,
         media_type=f.content_type or "application/octet-stream",
     )
-    
+
 
 @router.delete("/files/{fid}", status_code=status.HTTP_204_NO_CONTENT)
 @with_acl(ACL)
