@@ -96,7 +96,7 @@ function openDelete() {
         <button
           v-if="isAdmin"
           @click.stop="openEditModal()"
-          class="rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
+          class="cursor-pointer rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
           type="button"
         >
           Modifier
@@ -104,7 +104,7 @@ function openDelete() {
         <button
           v-if="isAdmin"
           @click.stop="openDelete()"
-          class="rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500"
+          class="cursor-pointer rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500"
           type="button"
         >
           Supprimer
