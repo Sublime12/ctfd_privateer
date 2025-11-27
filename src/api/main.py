@@ -4,6 +4,7 @@ import inspect
 import os
 import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
@@ -30,6 +31,10 @@ async def lifespan(app: FastAPI):
 
     if inspect.isawaitable(res):
         await res
+
+    default_upload_dir = Path(__file__).resolve().parent / "uploads" / "challenges"
+    upload_dir = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(default_upload_dir)))
+    upload_dir.mkdir(parents=True, exist_ok=True)
 
     if os.getenv("ENVIRONMENT") != "testing":
         async with engine.begin() as conn:

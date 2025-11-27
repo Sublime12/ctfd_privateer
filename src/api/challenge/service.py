@@ -18,8 +18,8 @@ from .datamodels import (
     ChallengeUpdate,
 )
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
+UPLOAD_DIR = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(DEFAULT_UPLOAD_DIR)))
 
 
 async def get_challenge_service(session=Depends(get_session)):
