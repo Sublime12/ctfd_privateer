@@ -248,9 +248,15 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
                   <p class="text-muted-foreground text-xs">Mode : global</p>
                   <p class="text-muted-foreground text-xs">
                     Instance :
-                    <span v-if="orch.global_instance_host">
+                    <a
+                      v-if="orch.global_instance_host"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      :href="`https://${orch.global_instance_host}/`"
+                      class="font-medium underline"
+                    >
                       {{ orch.global_instance_host }}
-                    </span>
+                    </a>
                     <span v-else> aucune instance en cours </span>
                   </p>
                 </div>
