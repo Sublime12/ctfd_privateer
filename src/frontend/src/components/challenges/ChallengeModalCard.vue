@@ -47,8 +47,7 @@ const isEditing = ref(Boolean(editMode?.value ?? false));
 const notFound = ref(false);
 const loading = ref(false);
 
-const meQuery = useMe();
-const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+const { isAdmin } = useMe();
 
 type ChallengeFile = {
   id: number;

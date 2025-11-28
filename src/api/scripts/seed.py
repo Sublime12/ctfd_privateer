@@ -12,7 +12,9 @@ cur_date_timestamp = datetime.now(UTC)
 
 chal_cookie_admin = {
     "name": "Cookie Wizard",
-    "description": "Deviens admin en manipulant les cookies.\n\nhttp://chal-admin.ctfarena.net/admin",
+    "description": (
+        "Deviens admin en manipulant les cookies.\n\n " + "http://chal-admin.ctfarena.net/admin"
+    ),
     "visible": True,
     "tags": ["Web", "Auth Bypass", "Easy"],
     "flag": "FLAG-cookie-magic-1337",
@@ -127,7 +129,10 @@ chal_xss = {
 
 chal_encoding_meme = {
     "name": "Weird Encoding",
-    "description": "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\nhttp://weird-enc.ctfdecode.io/msg",
+    "description": (
+        "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\n"
+        + "http://weird-enc.ctfdecode.io/msg"
+    ),
     "visible": False,
     "tags": ["Crypto", "Encoding"],
     "flag": "FLAG-super-weird-enc",
@@ -151,8 +156,31 @@ all_challenges = [
 user_ultime_flagger = {"username": "ultimate_flagger", "administrator": False}
 user_pwn_master = {"username": "pwn_master", "administrator": False}
 user_just_for_fun = {"username": "just_for_fun", "administrator": False}
+user_pirate_a = {
+    "username": "Dread Pirate Roberts",
+    "administrator": False,
+    "team": "Terror on the high sea",
+    "team_captain": True,
+}
+user_pirate_b = {"username": "grey_beard", "administrator": False, "team": "Terror on the high sea"}
+user_pirate_c = {
+    "username": "davey_jones",
+    "administrator": False,
+    "team": "Terror on the high sea",
+}
+user_dead_tech_a = {"username": "COBOL", "administrator": False, "team": "Zombie tech"}
+user_dead_tech_b = {"username": "XSLT", "administrator": False, "team": "Zombie tech"}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
-all_users = [user_ultime_flagger, user_pwn_master, user_just_for_fun]
+all_users = [
+    user_ultime_flagger,
+    user_pwn_master,
+    user_just_for_fun,
+    user_pirate_a,
+    user_pirate_b,
+    user_pirate_c,
+    user_dead_tech_a,
+    user_dead_tech_b,
+]
 
 for sa in super_admins:
     all_users.append({"username": sa, "administrator": True})

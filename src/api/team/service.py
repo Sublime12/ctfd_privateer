@@ -1,0 +1,56 @@
+from fastapi import Depends, HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from auth.datamodels import UserUpdate
+from auth.models import User
+from auth.service import UserService
+from core.db import get_session
+from team.datamodels import Team, TeamCreate, TeamMember
+
+
+async def get_team_service(session=Depends(get_session)):
+    service = TeamService(session)
+    return service
+
+
+class TeamService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self.user_service = UserService(db)
+
+    async def get_all(self) -> list[Team]:
+        """
+        Returns the names of all teams, with the count of their members
+        """
+        statement = (
+            select(User.team, func.count(User.username))
+            .where(User.team.isnot(None))
+            .group_by(User.team)
+        )
+        results = await self.db.execute(statement)
+        res = results.scalars().all()
+
+        # TODO => fix member count read properly in next feature for joining team
+        return [Team(**{"name": n, "member_count": 1}) for n in res]
+
+    async def get_members(self, team_name: str) -> list[TeamMember]:
+        """
+        Returns the name of all members of a team, with a flag to indicate who is captain
+        """
+        team_query = await self.db.execute(select(User).where(User.team == team_name))
+        return [
+            TeamMember(**{"username": u.username, "is_captain": u.team_captain})
+            for u in team_query.scalars().all()
+        ]
+
+    async def create_team(self, payload: TeamCreate, username: str):
+        """
+        Creates team_name for username and sets him as captain
+        """
+        existsQuery = select(select(User).where(User.team == payload.team).exists())
+        if await self.db.scalar(existsQuery):
+            raise HTTPException(status_code=409, detail="Team already exists")
+        return await self.user_service.update_user_from_username(
+            username, UserUpdate(**{"team": payload.team, "team_captain": True})
+        )
