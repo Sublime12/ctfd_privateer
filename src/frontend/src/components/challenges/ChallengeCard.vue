@@ -1,13 +1,25 @@
 <script setup lang="ts">
-import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
 import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
-import { Alert } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from '@/components/ui/alert-dialog';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
   useDeleteChallengeMutation,
   useSubmitFlagMutation,
+  listChallenges,
 } from '@/components/challenges/composables/challenges';
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { toRefs, computed, ref, onMounted } from 'vue';
 import { useMe } from '@/core/auth';
@@ -18,14 +30,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api from '@/core/api';
 import { AlertCircleIcon } from 'lucide-vue-next';
+import { toast } from 'vue-sonner';
 
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
@@ -67,15 +80,20 @@ const tagInlineStyle = computed(() => {
   return { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' };
 });
 
-function openModal() {
-  dialog.show(ChallengeModalCard, { challenge: challenge });
-}
-
-function openEditModal() {
-  dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true });
-}
-
 const deleteMutation = useDeleteChallengeMutation();
+const isDeleteDialogOpen = ref(false);
+
+async function confirmDelete() {
+  try {
+    await deleteMutation.mutateAsync(challenge.value.id);
+    const grouped = await listChallenges();
+    queryClient.setQueryData(['challenges'], grouped);
+    isDeleteDialogOpen.value = false;
+    isOpen.value = false;
+  } catch (err) {
+    console.error('Failed to delete challenge', err);
+  }
+}
 
 function openDelete() {
   dialog.show(ConfirmDialog, {
@@ -228,7 +246,6 @@ const maxSubmissions = computed(() => {
 });
 
 const isValidFlag = computed(() => {
-  console.log('sub status: ', submissionStatus.value);
   if (!submissionStatus.value) {
     return false;
   }
@@ -237,7 +254,7 @@ const isValidFlag = computed(() => {
 
 const canSubmit = computed(() => {
   const max = Number(maxSubmissions.value ?? 0);
-  if (max === 0) return true; // 0 means unlimited
+  if (max === 0) return true;
   return Number(triesUsed.value ?? 0) < max;
 });
 
@@ -271,19 +288,126 @@ onMounted(() => {
     fetchFiles();
   }
 });
+
+/* EDIT FORM STATE (shadcn inputs) */
+
+const name = ref(challenge.value.name ?? '');
+const description = ref(challenge.value.description ?? '');
+const tags = ref((challenge.value.tags ?? []).join(', '));
+const points = ref(challenge.value.points ?? 0);
+const flag = ref(challenge.value.flag ?? '');
+const maxSubmissionsEdit = ref(challenge.value.max_submissions ?? 0);
+const visible = ref(challenge.value.visible ?? true);
+
+const selectedFile = ref<File | null>(null);
+const uploadingFile = ref(false);
+
+function onFileChange(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0] ?? null;
+  selectedFile.value = file;
+}
+
+async function uploadChallengeFile(challengeId: number) {
+  if (!selectedFile.value) return;
+
+  const formData = new FormData();
+  formData.append('files', selectedFile.value);
+
+  try {
+    uploadingFile.value = true;
+    await api.post(`/challenges/${challengeId}/files`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    await fetchFiles();
+    selectedFile.value = null;
+  } catch (err) {
+    console.error('Failed to upload challenge file', err);
+  } finally {
+    uploadingFile.value = false;
+  }
+}
+
+async function deleteFile(fileId: number) {
+  if (!window.confirm('Voulez-vous vraiment supprimer ce fichier ?')) return;
+
+  try {
+    await api.delete(`/challenges/files/${fileId}`);
+    await fetchFiles();
+  } catch (err) {
+    console.error('Failed to delete challenge file', err);
+  }
+}
+
+async function save() {
+  try {
+    const payload: Record<string, unknown> = {};
+    payload.name = name.value;
+    payload.description = description.value;
+    payload.tags = tags.value
+      .split(',')
+      .map((t: string) => t.trim())
+      .filter(Boolean);
+    payload.points = Number(points.value);
+    payload.flag = flag.value;
+    payload.visible = Boolean(visible.value);
+    payload.max_submissions = Number(maxSubmissionsEdit.value ?? 0);
+
+    let resp;
+    let challengeId: number;
+
+    if (challenge.value.id) {
+      resp = await api.put(`/challenges/${challenge.value.id}`, payload);
+      challengeId = challenge.value.id as number;
+    } else {
+      resp = await api.post(`/challenges/`, payload);
+      challengeId = resp.data.id;
+      challenge.value.id = challengeId as any;
+    }
+
+    if (selectedFile.value) {
+      await uploadChallengeFile(challengeId);
+    }
+
+    try {
+      const grouped = await listChallenges();
+      queryClient.setQueryData(['challenges'], grouped);
+    } catch (err) {
+      console.error('Failed to refresh challenges list after save', err);
+    }
+
+    isOpen.value = false;
+    toast('Challenge enregistré', {
+      description: 'Les modifications ont été sauvegardées.',
+    });
+  } catch (e) {
+    console.error('Failed to save challenge', e);
+  }
+}
+
+const isOpen = ref(false);
+
+function cancel() {
+  isOpen.value = false;
+}
 </script>
 
 <template>
-  <Dialog>
+  <Dialog v-model:open="isOpen">
     <DialogTrigger>Open</DialogTrigger>
     <DialogContent>
       <DialogHeader>
         <Tabs default-value="challenge">
           <TabsList>
-            <TabsTrigger value="challenge"> Challenge </TabsTrigger>
+            <TabsTrigger value="challenge">Challenge</TabsTrigger>
+            <TabsTrigger v-if="isAdmin" value="edit">Modifier</TabsTrigger>
           </TabsList>
+
+          <!-- VIEW / FLAG TAB -->
           <TabsContent value="challenge">
-            <DialogTitle class="mt-2 text-2xl font-bold"> {{ challenge.name }} </DialogTitle>
+            <DialogTitle class="mt-2 text-2xl font-bold">{{ challenge.name }}</DialogTitle>
             <div class="mt-2 mb-4">
               <span
                 v-for="tag in challenge.tags ?? []"
@@ -343,8 +467,8 @@ onMounted(() => {
                   v-show="orchestrationForChallenge.mode == 'per_user'"
                 >
                   <Button size="sm" :disabled="!canStartInstance" @click="handleStartInstance">
-                    <span v-if="isStartingInstance"> Démarrage... </span>
-                    <span v-else> Start </span>
+                    <span v-if="isStartingInstance">Démarrage...</span>
+                    <span v-else>Start</span>
                   </Button>
                   <Button
                     size="sm"
@@ -352,8 +476,8 @@ onMounted(() => {
                     :disabled="!canStopInstance"
                     @click="handleStopInstance"
                   >
-                    <span v-if="isStoppingInstance"> Arrêt... </span>
-                    <span v-else> Stop </span>
+                    <span v-if="isStoppingInstance">Arrêt...</span>
+                    <span v-else>Stop</span>
                   </Button>
                 </div>
 
@@ -414,31 +538,137 @@ onMounted(() => {
               v-else-if="showSubmissionResult"
             >
               <AlertCircleIcon :class="submissionSuccess ? 'stroke-green-600' : 'stroke-red-600'" />
-              <AlertTitle :class="submissionSuccess ? 'text-green-600' : 'text-red-600'">{{
-                submissionMsg
-              }}</AlertTitle>
+              <AlertTitle :class="submissionSuccess ? 'text-green-600' : 'text-red-600'">
+                {{ submissionMsg }}
+              </AlertTitle>
             </Alert>
-            <div
-              :class="[
-                submissionSuccess
-                  ? 'font-seminbold rounded bg-green-500 text-white'
-                  : 'font-seminbold rounded bg-red-700 text-white',
-              ]"
-              v-else-if="showSubmissionResult"
-            >
-              {{ submissionMsg }}
-            </div>
+          </TabsContent>
+
+          <TabsContent value="edit" v-if="isAdmin">
+            <DialogTitle class="mt-2 text-2xl font-bold">Modifier le challenge</DialogTitle>
+
+            <form class="mt-4 space-y-4" @submit.prevent="save">
+              <div class="space-y-1">
+                <Label for="name">Nom</Label>
+                <Input id="name" v-model="name" />
+              </div>
+
+              <div class="space-y-1">
+                <Label for="description">Description</Label>
+                <Textarea id="description" v-model="description" rows="4" />
+              </div>
+
+              <div class="space-y-1">
+                <Label for="tags">Tags (séparés par des virgules)</Label>
+                <Input id="tags" v-model="tags" />
+              </div>
+
+              <div class="space-y-1">
+                <Label for="points">Points</Label>
+                <Input id="points" type="number" v-model.number="points" class="w-32" />
+              </div>
+
+              <div class="space-y-1">
+                <Label for="flag-edit">Flag</Label>
+                <Input id="flag-edit" v-model="flag" />
+              </div>
+
+              <div class="space-y-1">
+                <Label for="max-sub">Nombre maximal de soumissions (0 pour illimité)</Label>
+                <Input
+                  id="max-sub"
+                  type="number"
+                  min="0"
+                  v-model.number="maxSubmissionsEdit"
+                  class="w-32"
+                />
+              </div>
+
+              <div class="flex items-center space-x-2">
+                <Checkbox id="visible" v-model:checked="visible" />
+                <Label for="visible">Visible</Label>
+              </div>
+
+              <div class="space-y-2 pt-2">
+                <Label for="file-input">Fichier du challenge</Label>
+                <Input id="file-input" type="file" @change="onFileChange" />
+                <div v-if="selectedFile" class="mt-1 text-sm text-gray-600">
+                  Fichier sélectionné : {{ selectedFile.name }}
+                </div>
+
+                <div v-if="uploadingFile" class="mt-1 text-sm text-gray-500">
+                  Téléversement en cours...
+                </div>
+
+                <div v-if="existingFiles.length" class="mt-3 text-sm">
+                  <div class="font-medium">Fichiers existants</div>
+                  <ul class="mt-1 space-y-1">
+                    <li v-for="f in existingFiles" :key="f.id" class="flex items-center gap-2">
+                      <a
+                        :href="`/api/challenges/files/${f.id}`"
+                        target="_blank"
+                        class="text-blue-600 underline"
+                      >
+                        {{ f.original_name }}
+                      </a>
+                      <span class="text-xs text-gray-500">
+                        {{ formatSize(f.size) }}
+                      </span>
+                      <Button
+                        v-if="isAdmin"
+                        type="button"
+                        variant="ghost"
+                        class="h-6 px-2 text-xs"
+                        @click="deleteFile(f.id)"
+                      >
+                        Supprimer
+                      </Button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flex justify-between pt-4">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  v-if="isAdmin"
+                  @click="isDeleteDialogOpen = true"
+                >
+                  Supprimer le challenge
+                </Button>
+                <div class="ml-auto flex gap-2">
+                  <Button type="button" variant="outline" @click="cancel">Annuler</Button>
+                  <Button type="submit">Enregistrer</Button>
+                </div>
+              </div>
+            </form>
           </TabsContent>
         </Tabs>
       </DialogHeader>
     </DialogContent>
   </Dialog>
 
+  <AlertDialog v-model:open="isDeleteDialogOpen">
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Supprimer ce challenge ?</AlertDialogTitle>
+        <AlertDialogDescription>
+          Cette action est irréversible. Voulez-vous vraiment supprimer {{ challenge.name }} ?
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Annuler</AlertDialogCancel>
+        <AlertDialogAction @click="confirmDelete" variant="destructive" class="">
+          Supprimer
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+
   <div
-    @click="openModal()"
     role="button"
     tabindex="0"
-    @keydown.enter="openModal()"
     :class="[
       'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
       cardClass,
@@ -471,9 +701,9 @@ onMounted(() => {
       <div class="flex items-center gap-3">
         <button
           v-if="isAdmin"
-          @click.stop="openEditModal()"
           class="cursor-pointer rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
           type="button"
+          @click="dialog.show($options, { challenge })"
         >
           Modifier
         </button>

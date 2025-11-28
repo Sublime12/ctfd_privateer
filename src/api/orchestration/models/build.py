@@ -15,7 +15,9 @@ class Build(Base):
     __tablename__ = "builds"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    orchestration_id: Mapped[int] = mapped_column(ForeignKey("orchestrations.id"))
+    orchestration_id: Mapped[int] = mapped_column(
+        ForeignKey("orchestrations.id", ondelete="CASCADE")
+    )
 
     status: Mapped[str] = mapped_column(String(32), default="pending")
     image_tag: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -28,4 +30,8 @@ class Build(Base):
         back_populates="builds",
         foreign_keys=[orchestration_id],
     )
-    instances: Mapped[list["Instance"]] = relationship(back_populates="build")
+    instances: Mapped[list["Instance"]] = relationship(
+        back_populates="build",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

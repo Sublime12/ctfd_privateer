@@ -6,11 +6,13 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, HTTPException, UploadFile
-from sqlalchemy import insert, select
+from sqlalchemy import delete, insert, select
 
 from challenge.models import Challenge as ChallengeDB
 from challenge.models import ChallengeFile
 from core.db import get_session
+from orchestration.models.build import Build
+from orchestration.models.orchestration import Orchestration
 
 from .datamodels import (
     Challenge,
@@ -83,6 +85,16 @@ class ChallengeService:
         return Challenge.model_validate(chal)
 
     async def delete_challenge(self, cid: int) -> bool:
+        orch_ids_result = await self.db.execute(
+            select(Orchestration.id).where(Orchestration.challenge_id == cid)
+        )
+        orch_ids = [oid for (oid,) in orch_ids_result.all()]
+        if orch_ids:
+            await self.db.execute(delete(Build).where(Build.orchestration_id.in_(orch_ids)))
+
+        # delete orchestrations
+        await self.db.execute(delete(Orchestration).where(Orchestration.challenge_id == cid))
+
         chal = await self.with_challenge(id=cid)
         await self.db.delete(chal)
         await self.db.flush()

@@ -31,4 +31,6 @@ class Orchestration(Base):
     builds: Mapped[list["Build"]] = relationship(
         back_populates="orchestration",
         foreign_keys="Build.orchestration_id",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )

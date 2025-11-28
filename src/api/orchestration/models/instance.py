@@ -13,7 +13,10 @@ if TYPE_CHECKING:
 class Instance(Base):
     __tablename__ = "instances"
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    build_id: Mapped[int] = mapped_column(ForeignKey("builds.id"), nullable=False)
+    build_id: Mapped[int] = mapped_column(
+        ForeignKey("builds.id", ondelete="CASCADE"),
+        nullable=False,
+    )
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
 
     host: Mapped[str] = mapped_column(String(255), nullable=False)
