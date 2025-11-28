@@ -12,10 +12,8 @@ import Password from './pages/settings/Password.vue';
 import Profile from './pages/Profile.vue';
 import Layout from './pages/admin/Layout.vue';
 import Dashboard from './pages/admin/Dashboard.vue';
-import Challenges from './pages/admin/Challenges.vue';
-import Builds from './pages/admin/Builds.vue';
 import Orchestration from './pages/admin/Orchestration.vue';
-import Infra from './pages/admin/Infra.vue';
+import Upload from './pages/admin/Upload.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -42,20 +40,12 @@ const routes = [
         component: Dashboard,
       },
       {
-        path: 'challenges',
-        component: Challenges,
-      },
-      {
-        path: 'builds',
-        component: Builds,
-      },
-      {
         path: 'orchestration',
         component: Orchestration,
       },
       {
-        path: 'infra',
-        component: Infra,
+        path: 'orchestration/upload',
+        component: Upload,
       },
     ],
   },

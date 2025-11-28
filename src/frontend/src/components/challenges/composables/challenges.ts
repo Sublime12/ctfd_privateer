@@ -19,6 +19,11 @@ const ListChallengeSchema = z.array(ChallengeSchema);
 
 export type Challenge = z.infer<typeof ChallengeSchema>;
 
+export async function challenges() {
+  const res = await api.get<Challenge[]>('/challenges/');
+  return res.data;
+}
+
 export async function listChallenges() {
   const { data } = await api.get('/challenges/');
   let byTags: Record<string, Challenge[]> = {};

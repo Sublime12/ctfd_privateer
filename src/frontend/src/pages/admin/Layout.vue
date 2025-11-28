@@ -31,24 +31,9 @@ const items = [
     icon: Home,
   },
   {
-    title: 'Challenges',
-    url: '/admin/challenges',
-    icon: Flag,
-  },
-  {
-    title: 'Builds',
-    url: '/admin/builds',
-    icon: Hammer,
-  },
-  {
     title: 'Orchestration',
     url: '/admin/orchestration',
     icon: GitBranch,
-  },
-  {
-    title: 'Infra',
-    url: '/admin/infra',
-    icon: ServerCog,
   },
 ];
 

@@ -1,36 +1,103 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RouterLink } from 'vue-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import api from '@/core/api';
 
-const workers = ref([
-  { id: 'worker-build-1', type: 'build', status: 'online', queueSize: 1 },
-  { id: 'worker-instance-1', type: 'instance', status: 'online', queueSize: 0 },
-]);
+type OrchestrationSummary = {
+  id: number;
+  challenge_id: number;
+  challenge_name: string;
+  builds_count: number;
+  active_build_status: string | null;
+  mode: 'global' | 'per_user';
+  global_instance_id: number | null;
+  global_instance_host: string | null;
+};
 
-const startingInstances = ref([
-  { id: 'inst-101', challenge: 'web-login', team: 'Team Alpha', status: 'pulling image' },
-]);
-
-const runningInstances = ref([
-  {
-    id: 'inst-102',
-    challenge: 'crypto-easy',
-    team: 'Team Omega',
-    url: 'https://ctf.local/i/inst-102',
-    uptime: '3m',
+const orchestrationSummaryQuery = useQuery({
+  queryKey: ['orchestration-summary'],
+  queryFn: async () => {
+    const res = await api.get<OrchestrationSummary[]>('/orchestrations/summary');
+    return res.data;
   },
-  {
-    id: 'inst-103',
-    challenge: 'pwn-me',
-    team: 'Team Beta',
-    url: 'https://ctf.local/i/inst-103',
-    uptime: '9m',
+});
+
+const totalOrchestrations = computed(() => orchestrationSummaryQuery.data.value?.length ?? 0);
+
+const totalBuilds = computed(
+  () => orchestrationSummaryQuery.data.value?.reduce((sum, o) => sum + o.builds_count, 0) ?? 0,
+);
+
+const activeSuccess = computed(
+  () =>
+    orchestrationSummaryQuery.data.value?.filter((o) => o.active_build_status === 'success')
+      .length ?? 0,
+);
+
+const activeFailed = computed(
+  () =>
+    orchestrationSummaryQuery.data.value?.filter((o) => o.active_build_status === 'failed')
+      .length ?? 0,
+);
+
+const activePending = computed(
+  () =>
+    orchestrationSummaryQuery.data.value?.filter(
+      (o) =>
+        o.active_build_status !== null &&
+        o.active_build_status !== 'success' &&
+        o.active_build_status !== 'failed',
+    ).length ?? 0,
+);
+
+const globalOrchestrations = computed(() =>
+  (orchestrationSummaryQuery.data.value ?? []).filter((o) => o.mode === 'global'),
+);
+
+const queryClient = useQueryClient();
+
+const startInstanceMutation = useMutation({
+  mutationFn: async (challengeId: number) => {
+    const res = await api.post(`/instances/${challengeId}`);
+    return res.data as {
+      id: number;
+      challenge_id: number;
+      build_id: number;
+      host: string;
+      url: string;
+    };
   },
-]);
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['orchestration-summary'] });
+  },
+});
+
+const stopInstanceMutation = useMutation({
+  mutationFn: async (instanceId: number) => {
+    await api.delete(`/instances/${instanceId}`);
+  },
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['orchestration-summary'] });
+  },
+});
+
+function handleStart(orch: OrchestrationSummary) {
+  if (startInstanceMutation.isPending.value) return;
+  startInstanceMutation.mutate(orch.challenge_id);
+}
+
+function handleStop(orch: OrchestrationSummary) {
+  if (!orch.global_instance_id) return;
+  if (stopInstanceMutation.isPending.value) return;
+  stopInstanceMutation.mutate(orch.global_instance_id);
+}
+
+const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.value);
 </script>
 
 <template>
@@ -39,7 +106,7 @@ const runningInstances = ref([
       <div>
         <h1 class="text-xl leading-tight font-semibold">Orchestration</h1>
         <p class="text-muted-foreground text-sm">
-          Upload de Dockerfile, builds et surveillance des workers et instances.
+          Upload de Dockerfile, builds et orchestration globale ou par personne.
         </p>
       </div>
       <div class="flex gap-2">
@@ -49,128 +116,206 @@ const runningInstances = ref([
       </div>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Instances en création</CardDescription>
+          <CardDescription>Orchestrations</CardDescription>
           <CardTitle class="text-2xl">
-            {{ startingInstances.length }}
+            {{ totalOrchestrations }}
           </CardTitle>
         </CardHeader>
       </Card>
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Instances actives</CardDescription>
+          <CardDescription>Builds</CardDescription>
           <CardTitle class="text-2xl">
-            {{ runningInstances.length }}
+            {{ totalBuilds }}
           </CardTitle>
+        </CardHeader>
+      </Card>
+      <Card>
+        <CardHeader class="pb-2">
+          <CardDescription>Builds actifs OK</CardDescription>
+          <CardTitle class="text-2xl">
+            {{ activeSuccess }}
+          </CardTitle>
+        </CardHeader>
+      </Card>
+      <Card>
+        <CardHeader class="pb-2">
+          <CardDescription>Builds KO / en attente</CardDescription>
+          <CardTitle class="text-2xl">
+            {{ activeFailed + activePending }}
+          </CardTitle>
+          <p class="text-muted-foreground mt-1 text-xs">
+            Échecs: {{ activeFailed }} · Autres: {{ activePending }}
+          </p>
         </CardHeader>
       </Card>
     </div>
 
-    <Tabs default-value="instances" class="flex flex-col gap-4">
+    <Tabs default-value="builds" class="flex flex-col gap-4">
       <TabsList class="w-fit">
-        <TabsTrigger value="instances"> Instances </TabsTrigger>
-        <TabsTrigger value="challenges"> Challenges </TabsTrigger>
+        <TabsTrigger value="builds"> Builds </TabsTrigger>
+        <TabsTrigger value="instances"> Instances globales </TabsTrigger>
       </TabsList>
 
       <TabsContent value="instances" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Instances en création</CardTitle>
-            <CardDescription>Instances en train de se faire créer.</CardDescription>
+            <CardTitle class="text-sm">Instances globales</CardTitle>
+            <CardDescription>
+              Challenges en mode global, partageant une instance commune.
+            </CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
-            <div
-              v-for="inst in startingInstances"
-              :key="inst.id"
-              class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
-            >
-              <div>
-                <p class="font-medium">{{ inst.challenge }}</p>
-                <p class="text-muted-foreground text-xs">
-                  {{ inst.team }}
-                </p>
-              </div>
-              <Badge variant="outline">
-                {{ inst.status }}
-              </Badge>
-            </div>
-            <p v-if="startingInstances.length === 0" class="text-muted-foreground text-xs">
-              Aucune instance en démarrage.
-            </p>
-          </CardContent>
-        </Card>
+            <div v-if="isLoadingSummary" class="text-muted-foreground text-xs">Chargement...</div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle class="text-sm">Instances actives</CardTitle>
-            <CardDescription>Instances actuellement actives.</CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-2">
-            <div
-              v-for="inst in runningInstances"
-              :key="inst.id"
-              class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
-            >
-              <div>
-                <p class="font-medium">{{ inst.challenge }}</p>
-                <p class="text-muted-foreground text-xs">
-                  {{ inst.team }}
-                </p>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="text-right">
-                  <a
-                    :href="inst.url"
-                    target="_blank"
-                    rel="noreferrer"
-                    class="block text-xs text-blue-600 underline"
-                  >
-                    Ouvrir l’instance
-                  </a>
-                  <p class="text-muted-foreground text-xs">Uptime : {{ inst.uptime }}</p>
+            <div v-else-if="globalOrchestrations.length" class="space-y-2">
+              <div
+                v-for="orch in globalOrchestrations"
+                :key="orch.id"
+                class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
+              >
+                <div>
+                  <p class="font-medium">
+                    {{ orch.challenge_name }}
+                  </p>
+                  <p class="text-muted-foreground text-xs">
+                    Orchestration #{{ orch.id }} · Builds : {{ orch.builds_count }}
+                  </p>
+                  <p class="text-muted-foreground mt-1 text-xs">Mode : global</p>
+                  <p class="text-muted-foreground mt-1 text-xs">
+                    Instance :
+                    <span v-if="orch.global_instance_host">
+                      {{ orch.global_instance_host }}
+                    </span>
+                    <span v-else> aucune instance en cours </span>
+                  </p>
                 </div>
-                <Button size="icon" variant="outline" class="h-7 w-7 text-xs"> × </Button>
+                <div class="flex flex-col items-end gap-2">
+                  <div class="flex items-center gap-2">
+                    <Badge
+                      v-if="orch.active_build_status"
+                      variant="outline"
+                      :class="
+                        orch.active_build_status === 'success'
+                          ? 'border-emerald-500 text-emerald-600'
+                          : orch.active_build_status === 'failed'
+                            ? 'border-destructive text-destructive'
+                            : 'border-muted-foreground text-muted-foreground'
+                      "
+                    >
+                      Build actif : {{ orch.active_build_status }}
+                    </Badge>
+                    <Badge
+                      v-else
+                      variant="outline"
+                      class="border-muted-foreground text-muted-foreground"
+                    >
+                      Aucun build actif
+                    </Badge>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      :disabled="
+                        startInstanceMutation.isPending.value ||
+                        stopInstanceMutation.isPending.value ||
+                        !orch.active_build_status ||
+                        orch.active_build_status !== 'success'
+                      "
+                      @click="handleStart(orch)"
+                    >
+                      Start
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      :disabled="stopInstanceMutation.isPending.value || !orch.global_instance_id"
+                      @click="handleStop(orch)"
+                    >
+                      Stop
+                    </Button>
+                    <a
+                      v-if="orch.global_instance_host"
+                      :href="`https://${orch.global_instance_host}/`"
+                      target="_blank"
+                      rel="noreferrer"
+                      class="text-xs text-blue-600 underline"
+                    >
+                      Ouvrir
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
-            <p v-if="runningInstances.length === 0" class="text-muted-foreground text-xs">
-              Aucune instance en cours d’exécution.
+
+            <p v-else class="text-muted-foreground text-xs">
+              Aucun challenge en mode global pour le moment.
             </p>
           </CardContent>
         </Card>
       </TabsContent>
 
-      <TabsContent value="workers" class="flex flex-col gap-4">
+      <TabsContent value="builds" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Challenges</CardTitle>
-            <CardDescription>Les instances reliées aux challenges.</CardDescription>
+            <CardTitle class="text-sm">Builds</CardTitle>
+            <CardDescription> Orchestrations et builds par challenge. </CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
-            <div
-              v-for="worker in workers"
-              :key="worker.id"
-              class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
-            >
-              <div>
-                <p class="font-medium">{{ worker.id }}</p>
-                <p class="text-muted-foreground text-xs">Type : {{ worker.type }}</p>
-              </div>
-              <div class="text-right">
-                <Badge
-                  variant="outline"
-                  :class="
-                    worker.status === 'online'
-                      ? 'border-emerald-500 text-emerald-600'
-                      : 'border-destructive text-destructive'
-                  "
-                >
-                  {{ worker.status }}
-                </Badge>
-                <p class="text-muted-foreground text-xs">File : {{ worker.queueSize }}</p>
+            <div v-if="isLoadingSummary" class="text-muted-foreground text-xs">Chargement...</div>
+
+            <div v-else-if="orchestrationSummaryQuery.data.value?.length" class="space-y-2">
+              <div
+                v-for="orch in orchestrationSummaryQuery.data.value"
+                :key="orch.id"
+                class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
+              >
+                <div>
+                  <p class="font-medium">
+                    {{ orch.challenge_name }}
+                  </p>
+                  <p class="text-muted-foreground text-xs">
+                    Orchestration #{{ orch.id }} · Builds : {{ orch.builds_count }}
+                  </p>
+                  <p class="text-muted-foreground mt-1 text-xs">
+                    Mode :
+                    <span v-if="orch.mode === 'global'">global</span>
+                    <span v-else>par personne</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 text-right">
+                  <Badge
+                    v-if="orch.active_build_status"
+                    variant="outline"
+                    :class="
+                      orch.active_build_status === 'success'
+                        ? 'border-emerald-500 text-emerald-600'
+                        : orch.active_build_status === 'failed'
+                          ? 'border-destructive text-destructive'
+                          : 'border-muted-foreground text-muted-foreground'
+                    "
+                  >
+                    Build actif : {{ orch.active_build_status }}
+                  </Badge>
+                  <Badge
+                    v-else
+                    variant="outline"
+                    class="border-muted-foreground text-muted-foreground"
+                  >
+                    Aucun build actif
+                  </Badge>
+                </div>
               </div>
             </div>
+
+            <p v-else class="text-muted-foreground text-xs">
+              Aucune orchestration configurée pour le moment.
+            </p>
           </CardContent>
         </Card>
       </TabsContent>

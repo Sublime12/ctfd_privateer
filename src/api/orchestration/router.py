@@ -1,4 +1,5 @@
 import random
+import re
 import shutil
 import string
 import tempfile
@@ -6,11 +7,14 @@ from datetime import datetime
 from pathlib import Path
 
 import docker
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from auth.router import require_user
+from challenge.models.challenge import Challenge
 from core.db import get_session
 from orchestration.models import Build
 from orchestration.models.instance import Instance
@@ -21,10 +25,131 @@ router = APIRouter()
 BASE_DIR = Path("/data/orchestrations")
 
 
-def generate_random_string(length):
+def generate_random_string(length: int) -> str:
     characters = string.ascii_letters + string.digits
     random_string = "".join(random.choice(characters) for _ in range(length))
     return random_string
+
+
+def normalize_subdomain(value: str) -> str:
+    value = value.strip().lower()
+    if not value:
+        raise HTTPException(status_code=400, detail="Hostname est requis")
+
+    max_value = 63
+    if len(value) > max_value:
+        raise HTTPException(status_code=400, detail="Hostname trop long")
+
+    if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?", value):
+        raise HTTPException(
+            status_code=400,
+            detail="Le hostname doit être valide dans un url.",
+        )
+
+    return value
+
+
+def validate_internal_port(port: int) -> int:
+    max_port = 65535
+    if port <= 0 or port > max_port:
+        raise HTTPException(status_code=400, detail="Invalid internal port")
+    return port
+
+
+def validate_mode(mode: str) -> str:
+    if mode not in ("global", "per_user"):
+        raise HTTPException(status_code=400, detail="Invalid orchestration mode")
+    return mode
+
+
+class OrchestrationSummary(BaseModel):
+    id: int
+    challenge_id: int
+    challenge_name: str
+    builds_count: int
+    active_build_status: str | None
+    mode: str
+    global_instance_id: int | None
+    global_instance_host: str | None
+
+
+@router.get(
+    "/orchestrations/summary",
+    response_model=list[OrchestrationSummary],
+)
+async def get_orchestration_summary(
+    db: AsyncSession = Depends(get_session),
+    user_id: int = Depends(require_user),
+):
+    builds_count_subq = (
+        select(func.count(Build.id))
+        .where(Build.orchestration_id == Orchestration.id)
+        .correlate(Orchestration)
+        .scalar_subquery()
+    )
+
+    ActiveBuild = aliased(Build)
+
+    global_instance_id_subq = (
+        select(Instance.id)
+        .join(Build, Instance.build_id == Build.id)
+        .where(
+            Build.orchestration_id == Orchestration.id,
+            Instance.status == "running",
+        )
+        .order_by(Instance.created_at.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+
+    global_instance_host_subq = (
+        select(Instance.host)
+        .join(Build, Instance.build_id == Build.id)
+        .where(
+            Build.orchestration_id == Orchestration.id,
+            Instance.status == "running",
+        )
+        .order_by(Instance.created_at.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+
+    stmt = (
+        select(
+            Orchestration.id,
+            Orchestration.challenge_id,
+            Challenge.name.label("challenge_name"),
+            builds_count_subq.label("builds_count"),
+            ActiveBuild.status.label("active_build_status"),
+            Orchestration.spec,
+            global_instance_id_subq.label("global_instance_id"),
+            global_instance_host_subq.label("global_instance_host"),
+        )
+        .join(Challenge, Challenge.id == Orchestration.challenge_id)
+        .outerjoin(ActiveBuild, ActiveBuild.id == Orchestration.active_build_id)
+    )
+
+    result = await db.execute(stmt)
+    rows = result.all()
+
+    summaries: list[OrchestrationSummary] = []
+    for row in rows:
+        spec = row.spec or {}
+        mode = spec.get("mode", "per_user")
+        summaries.append(
+            OrchestrationSummary(
+                id=row.id,
+                challenge_id=row.challenge_id,
+                challenge_name=row.challenge_name,
+                builds_count=row.builds_count or 0,
+                active_build_status=row.active_build_status,
+                mode=mode,
+                global_instance_id=row.global_instance_id,
+                global_instance_host=row.global_instance_host,
+            )
+        )
+
+    return summaries
 
 
 @router.post(
@@ -33,11 +158,17 @@ def generate_random_string(length):
 )
 async def configure_orchestration(
     challenge_id: int,
-    internal_port: int,
+    internal_port: int = Form(...),
+    hostname_base: str = Form(...),
+    mode: str = Form("per_user"),
     bundle: UploadFile = File(...),
     db: AsyncSession = Depends(get_session),
     user_id: int = Depends(require_user),
 ):
+    internal_port = validate_internal_port(internal_port)
+    hostname_base = normalize_subdomain(hostname_base)
+    mode = validate_mode(mode)
+
     if bundle.filename is None:
         raise HTTPException(status_code=400, detail="Invalid file name")
 
@@ -65,6 +196,8 @@ async def configure_orchestration(
         user_id=user_id,
         internal_port=internal_port,
         bundle_path=str(bundle_path),
+        hostname_base=hostname_base,
+        mode=mode,
     )
 
     try:
@@ -88,7 +221,13 @@ async def configure_orchestration(
 
 
 async def create_orchestration_and_build(
-    db, challenge_id: int, user_id: int, internal_port: int, bundle_path: str
+    db: AsyncSession,
+    challenge_id: int,
+    user_id: int,
+    internal_port: int,
+    bundle_path: str,
+    hostname_base: str,
+    mode: str,
 ) -> tuple[Build, Orchestration]:
     orchestration = await db.scalar(
         select(Orchestration).where(Orchestration.challenge_id == challenge_id)
@@ -99,12 +238,17 @@ async def create_orchestration_and_build(
             internal_port=internal_port,
             bundle_path=bundle_path,
             created_by_user_id=user_id,
+            spec={"hostname_base": hostname_base, "mode": mode},
         )
         db.add(orchestration)
         await db.flush()
     else:
         orchestration.internal_port = internal_port
         orchestration.bundle_path = bundle_path
+        spec = orchestration.spec or {}
+        spec["hostname_base"] = hostname_base
+        spec["mode"] = mode
+        orchestration.spec = spec
 
     build = Build(
         orchestration_id=orchestration.id,
@@ -116,6 +260,7 @@ async def create_orchestration_and_build(
 
 
 docker_client = docker.from_env()
+SUBDOMAIN_SUFFIX = "chals.privateer.localhost"
 
 
 @router.post(
@@ -140,25 +285,55 @@ async def start_instance(
     if build is None or build.status != "success":
         raise HTTPException(status_code=400, detail="Active build is not usable")
 
-    existing_instance = await db.scalar(
-        select(Instance).where(
-            Instance.build_id == build.id,
-            Instance.user_id == user_id,
-            Instance.status == "running",
+    spec = orchestration.spec or {}
+    base = spec.get("hostname_base")
+    if not base:
+        raise HTTPException(status_code=400, detail="Orchestration hostname is not configured")
+
+    base = normalize_subdomain(base)
+    mode = spec.get("mode", "per_user")
+
+    if mode == "global":
+        existing_instance = await db.scalar(
+            select(Instance).where(
+                Instance.build_id == build.id,
+                Instance.status == "running",
+            )
         )
-    )
+    else:
+        existing_instance = await db.scalar(
+            select(Instance).where(
+                Instance.build_id == build.id,
+                Instance.user_id == user_id,
+                Instance.status == "running",
+            )
+        )
 
     if existing_instance is not None and existing_instance.container_id:
         try:
             container = docker_client.containers.get(existing_instance.container_id)
             container.reload()
             if container.status in ("running", "restarting"):
-                return {"id": existing_instance.id, "url": f"https://{existing_instance.host}/"}
+                return {
+                    "id": existing_instance.id,
+                    "challenge_id": challenge_id,
+                    "build_id": build.id,
+                    "host": existing_instance.host,
+                    "url": f"https://{existing_instance.host}/",
+                }
         except Exception:
             existing_instance.status = "stopped"
             await db.commit()
 
-    host = f"user{user_id}-ch{challenge_id}.chals.privateer.localhost"
+    if mode == "global":
+        label = f"{base}-global-c{challenge_id}"
+    else:
+        label = f"{base}-u{user_id}-c{challenge_id}"
+
+    if len(label) > 63:
+        raise HTTPException(status_code=400, detail="Resulting hostname is too long")
+
+    host = f"{label}.{SUBDOMAIN_SUFFIX}"
 
     instance = start_instance_from_build(build, user_id=user_id, host=host)
 
@@ -166,7 +341,13 @@ async def start_instance(
     await db.commit()
     await db.refresh(instance)
 
-    return {"id": instance.id, "url": f"https://{instance.host}/"}
+    return {
+        "id": instance.id,
+        "challenge_id": challenge_id,
+        "build_id": build.id,
+        "host": instance.host,
+        "url": f"https://{instance.host}/",
+    }
 
 
 def run_build(build: Build, orchestration: Orchestration, context_dir: str) -> None:
@@ -177,7 +358,7 @@ def run_build(build: Build, orchestration: Orchestration, context_dir: str) -> N
         tag=tag,
         rm=True,
     )
-    output_lines = []
+    output_lines: list[str] = []
     for chunk in logs:
         if isinstance(chunk, dict) and "stream" in chunk:
             output_lines.append(chunk["stream"])
