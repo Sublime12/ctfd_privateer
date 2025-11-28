@@ -5,7 +5,7 @@ import { useDeleteChallengeMutation } from '@/components/challenges/composables/
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { Input } from '@/components/ui/input';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
-import { toRefs, computed, unref, Ref, ref, onMounted } from 'vue';
+import { toRefs, computed, ref, onMounted } from 'vue';
 import { useMe } from '@/core/auth';
 import { useCheckChallengeSolvedQuery } from '@/components/challenges/composables/challenges';
 import {
@@ -229,7 +229,7 @@ onMounted(() => {
             >
               <div class="space-y-2">
                 <p class="text-muted-foreground text-xs">
-                  Builds :
+                  No. du build :
                   {{ orchestrationForChallenge.builds_count }}
                 </p>
 
@@ -249,7 +249,10 @@ onMounted(() => {
               </div>
 
               <div class="flex flex-col items-end gap-2">
-                <div class="flex items-center gap-2">
+                <div
+                  class="flex items-center gap-2"
+                  v-show="orchestrationForChallenge.mode == 'per_user'"
+                >
                   <Button size="sm" :disabled="!canStartInstance" @click="handleStartInstance">
                     <span v-if="isStartingInstance"> Démarrage... </span>
                     <span v-else> Start </span>
