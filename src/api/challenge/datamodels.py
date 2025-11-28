@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, ValidationInfo
 
-# Tag constraints
 TAG_MAX_LENGTH = 30
 TAGS_MAX = 10
 
@@ -83,6 +82,14 @@ class Challenge(ChallengeCreate):
     created_at: datetime
     updated_at: datetime | None = None
     max_submissions: int | None = None
+
+    @field_validator("flag", mode="after")
+    def _hide_flag_for_non_admins(cls, v: str | None, info: ValidationInfo) -> str | None:
+        ctx = getattr(info, "context", None) or {}
+        considered_admin = bool(ctx.get("considered_admin"))
+        if not considered_admin:
+            return None
+        return v
 
 
 class ChallengeFileOut(BaseModel):

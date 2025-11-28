@@ -53,11 +53,10 @@ async def list_challenges(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins may include hidden challenges",
         )
-    challenges = await service.list_challenges(include_hidden=include_hidden or considered_admin)
-    if not considered_admin:
-        for c in challenges:
-            with suppress(Exception):
-                c.flag = None
+    challenges = await service.list_challenges(
+        include_hidden=include_hidden or considered_admin,
+        considered_admin=considered_admin,
+    )
     return challenges
 
 
@@ -65,9 +64,11 @@ async def list_challenges(
 @with_acl(ACL)
 async def create_challenge(
     payload: ChallengeCreate,
+    user_role=Depends(get_user_role),
     service: ChallengeService = Depends(get_challenge_service),
 ):
-    return await service.create_challenge(payload=payload)
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    return await service.create_challenge(payload=payload, considered_admin=considered_admin)
 
 
 @router.get("/{cid}", response_model=Challenge)
@@ -77,15 +78,13 @@ async def get_challenge(
     user_role=Depends(get_user_role),
     service: ChallengeService = Depends(get_challenge_service),
 ):
-    c = await service.get_challenge(cid=cid)
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    c = await service.get_challenge(cid=cid, considered_admin=considered_admin)
     if not c:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
     if not c.visible and not considered_admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    if not considered_admin:
-        with suppress(Exception):
-            c.flag = None
+    # Let the datamodel/service hide the flag based on validation context
     return c
 
 
@@ -104,7 +103,7 @@ async def update_challenge(
             detail="Only admins may update challenges",
         )
 
-    updated = await service.update_challenge(cid=cid, payload=payload)
+    updated = await service.update_challenge(cid=cid, payload=payload, considered_admin=considered_admin)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     print(updated.updated_at)
@@ -144,8 +143,9 @@ async def set_visibility(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins may change visibility",
         )
-
-    updated = await service.update_challenge(cid=cid, payload=ChallengeUpdate(visible=visible))
+    updated = await service.update_challenge(
+        cid=cid, payload=ChallengeUpdate(visible=visible), considered_admin=considered_admin
+    )
     return updated
 
 
@@ -178,11 +178,10 @@ async def list_challenge_files(
     user_role=Depends(get_user_role),
     service: ChallengeService = Depends(get_challenge_service),
 ):
-    c = await service.get_challenge(cid=cid)
+    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
+    c = await service.get_challenge(cid=cid, considered_admin=considered_admin)
     if not c:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-
-    considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
     if not c.visible and not considered_admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
@@ -208,7 +207,6 @@ async def download_challenge_file(
     row = result.one_or_none()
 
     if not row:
-        # Ni fichier, ni challenge -> 404 direct
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="File not found",
@@ -216,7 +214,6 @@ async def download_challenge_file(
 
     f, chal = row
 
-    # Si le challenge nest pas visible et que lutilisateur nest pas admin → 404
     if not chal.visible and not considered_admin:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
