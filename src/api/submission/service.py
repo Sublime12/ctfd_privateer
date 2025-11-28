@@ -58,7 +58,9 @@ class SubmissionService:
                         if user_obj is not None:
                             username_to_use = getattr(user_obj, "username", None)
                     except Exception as exc:
-                        self.logger.debug("Failed to lookup user for notification: %s", exc, exc_info=True)
+                        self.logger.debug(
+                            "Failed to lookup user for notification: %s", exc, exc_info=True
+                        )
                         username_to_use = None
 
                 # challenge may be a Pydantic model with a name attribute
@@ -66,7 +68,9 @@ class SubmissionService:
                 try:
                     challenge_name = getattr(challenge, "name", None)
                 except Exception as exc:
-                    self.logger.debug("Failed to resolve challenge name for notification: %s", exc, exc_info=True)
+                    self.logger.debug(
+                        "Failed to resolve challenge name for notification: %s", exc, exc_info=True
+                    )
                     challenge_name = None
 
                 payload = {
