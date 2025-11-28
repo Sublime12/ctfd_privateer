@@ -72,3 +72,6 @@ check:
 	ruff check .
 
 ci: check test-frontend test-api
+
+close:
+	script/close.sh
