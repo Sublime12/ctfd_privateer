@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -86,14 +86,29 @@ const stopInstanceMutation = useMutation({
   },
 });
 
+const isStarting = computed(() => startInstanceMutation.isPending.value);
+const isStopping = computed(() => stopInstanceMutation.isPending.value);
+
+function canStart(orch: OrchestrationSummary) {
+  if (isStarting.value || isStopping.value) return false;
+  if (orch.global_instance_id) return false;
+  if (orch.active_build_status !== 'success') return false;
+  return true;
+}
+
+function canStop(orch: OrchestrationSummary) {
+  if (isStopping.value) return false;
+  if (!orch.global_instance_id) return false;
+  return true;
+}
+
 function handleStart(orch: OrchestrationSummary) {
-  if (startInstanceMutation.isPending.value) return;
+  if (!canStart(orch)) return;
   startInstanceMutation.mutate(orch.challenge_id);
 }
 
 function handleStop(orch: OrchestrationSummary) {
-  if (!orch.global_instance_id) return;
-  if (stopInstanceMutation.isPending.value) return;
+  if (!canStop(orch) || !orch.global_instance_id) return;
   stopInstanceMutation.mutate(orch.global_instance_id);
 }
 
@@ -111,7 +126,7 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
       </div>
       <div class="flex gap-2">
         <RouterLink to="/admin/orchestration/upload">
-          <Button size="sm" variant="default"> Uploader un Dockerfile </Button>
+          <Button size="sm"> Uploader un Dockerfile </Button>
         </RouterLink>
       </div>
     </div>
@@ -135,7 +150,7 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
       </Card>
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Builds actifs OK</CardDescription>
+          <CardDescription>Builds actifs</CardDescription>
           <CardTitle class="text-2xl">
             {{ activeSuccess }}
           </CardTitle>
@@ -143,7 +158,7 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
       </Card>
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Builds KO / en attente</CardDescription>
+          <CardDescription>Builds échoué / en attente</CardDescription>
           <CardTitle class="text-2xl">
             {{ activeFailed + activePending }}
           </CardTitle>
@@ -168,24 +183,24 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
               Challenges en mode global, partageant une instance commune.
             </CardDescription>
           </CardHeader>
-          <CardContent class="space-y-2">
+          <CardContent class="space-y-3">
             <div v-if="isLoadingSummary" class="text-muted-foreground text-xs">Chargement...</div>
 
             <div v-else-if="globalOrchestrations.length" class="space-y-2">
               <div
                 v-for="orch in globalOrchestrations"
                 :key="orch.id"
-                class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
+                class="flex items-start justify-between rounded-lg border px-3 py-3 text-sm"
               >
-                <div>
+                <div class="space-y-1">
                   <p class="font-medium">
                     {{ orch.challenge_name }}
                   </p>
                   <p class="text-muted-foreground text-xs">
                     Orchestration #{{ orch.id }} · Builds : {{ orch.builds_count }}
                   </p>
-                  <p class="text-muted-foreground mt-1 text-xs">Mode : global</p>
-                  <p class="text-muted-foreground mt-1 text-xs">
+                  <p class="text-muted-foreground text-xs">Mode : global</p>
+                  <p class="text-muted-foreground text-xs">
                     Instance :
                     <span v-if="orch.global_instance_host">
                       {{ orch.global_instance_host }}
@@ -218,33 +233,25 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
                   </div>
 
                   <div class="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      :disabled="
-                        startInstanceMutation.isPending.value ||
-                        stopInstanceMutation.isPending.value ||
-                        !orch.active_build_status ||
-                        orch.active_build_status !== 'success'
-                      "
-                      @click="handleStart(orch)"
-                    >
-                      Start
+                    <Button size="sm" :disabled="!canStart(orch)" @click="handleStart(orch)">
+                      <span v-if="isStarting">Démarrage…</span>
+                      <span v-else>Start</span>
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      :disabled="stopInstanceMutation.isPending.value || !orch.global_instance_id"
+                      :disabled="!canStop(orch)"
                       @click="handleStop(orch)"
                     >
-                      Stop
+                      <span v-if="isStopping">Arrêt…</span>
+                      <span v-else>Stop</span>
                     </Button>
                     <a
                       v-if="orch.global_instance_host"
                       :href="`https://${orch.global_instance_host}/`"
                       target="_blank"
                       rel="noreferrer"
-                      class="text-xs text-blue-600 underline"
+                      class="text-primary text-xs underline"
                     >
                       Ouvrir
                     </a>
@@ -275,14 +282,14 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
                 :key="orch.id"
                 class="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
               >
-                <div>
+                <div class="space-y-1">
                   <p class="font-medium">
                     {{ orch.challenge_name }}
                   </p>
                   <p class="text-muted-foreground text-xs">
                     Orchestration #{{ orch.id }} · Builds : {{ orch.builds_count }}
                   </p>
-                  <p class="text-muted-foreground mt-1 text-xs">
+                  <p class="text-muted-foreground text-xs">
                     Mode :
                     <span v-if="orch.mode === 'global'">global</span>
                     <span v-else>par personne</span>

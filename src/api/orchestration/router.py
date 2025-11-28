@@ -3,7 +3,7 @@ import re
 import shutil
 import string
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import docker
@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from auth.models.user import User
 from auth.router import require_user
 from challenge.models.challenge import Challenge
 from core.db import get_session
@@ -431,3 +432,137 @@ async def stop_instance(
 
     instance.status = "stopped"
     await db.commit()
+
+
+class DashboardStats(BaseModel):
+    active_instances: int
+    builds_last_hour: int
+    builds_last_24h: int
+
+
+class RecentBuild(BaseModel):
+    id: int
+    challenge_name: str
+    status: str
+    finished_at: datetime | None
+
+
+class RunningInstance(BaseModel):
+    id: int
+    challenge_name: str
+    user_label: str
+    uptime_seconds: int
+
+
+class OrchestrationDashboard(BaseModel):
+    stats: DashboardStats
+    recent_builds: list[RecentBuild]
+    running_instances: list[RunningInstance]
+
+
+@router.get(
+    "/orchestrations/dashboard",
+    response_model=OrchestrationDashboard,
+)
+async def get_orchestration_dashboard(
+    db: AsyncSession = Depends(get_session),
+    user_id: int = Depends(require_user),
+):
+    now = datetime.utcnow()
+    one_hour_ago = now - timedelta(hours=1)
+    day_ago = now - timedelta(hours=24)
+
+    active_instances_count = await db.scalar(
+        select(func.count(Instance.id)).where(Instance.status == "running")
+    )
+
+    builds_last_hour = await db.scalar(
+        select(func.count(Build.id)).where(
+            Build.finished_at.is_not(None),
+            Build.finished_at >= one_hour_ago,
+        )
+    )
+
+    builds_last_24h = await db.scalar(
+        select(func.count(Build.id)).where(
+            Build.finished_at.is_not(None),
+            Build.finished_at >= day_ago,
+        )
+    )
+
+    BuildChallenge = aliased(Build)
+    stmt_builds = (
+        select(
+            BuildChallenge.id,
+            Challenge.name.label("challenge_name"),
+            BuildChallenge.status,
+            BuildChallenge.finished_at,
+        )
+        .join(Orchestration, Orchestration.id == BuildChallenge.orchestration_id)
+        .join(Challenge, Challenge.id == Orchestration.challenge_id)
+        .where(BuildChallenge.finished_at.is_not(None))
+        .order_by(BuildChallenge.finished_at.desc())
+        .limit(10)
+    )
+    builds_result = await db.execute(stmt_builds)
+    build_rows = builds_result.all()
+
+    InstanceChallenge = aliased(Instance)
+    stmt_instances = (
+        select(
+            InstanceChallenge.id,
+            Challenge.name.label("challenge_name"),
+            User.username.label("user_name"),
+            User.id.label("user_id"),
+            InstanceChallenge.created_at,
+        )
+        .join(Build, Build.id == InstanceChallenge.build_id)
+        .join(Orchestration, Orchestration.id == Build.orchestration_id)
+        .join(Challenge, Challenge.id == Orchestration.challenge_id)
+        .join(User, User.id == InstanceChallenge.user_id)
+        .where(InstanceChallenge.status == "running")
+        .order_by(InstanceChallenge.created_at.desc())
+        .limit(10)
+    )
+    instances_result = await db.execute(stmt_instances)
+    instance_rows = instances_result.all()
+
+    stats = DashboardStats(
+        active_instances=active_instances_count or 0,
+        builds_last_hour=builds_last_hour or 0,
+        builds_last_24h=builds_last_24h or 0,
+    )
+
+    recent_builds = [
+        RecentBuild(
+            id=row.id,
+            challenge_name=row.challenge_name,
+            status=row.status,
+            finished_at=row.finished_at,
+        )
+        for row in build_rows
+    ]
+
+    running_instances: list[RunningInstance] = []
+    for row in instance_rows:
+        created_at = row.created_at
+        if created_at is None:
+            uptime_seconds = 0
+        else:
+            uptime_delta = now - created_at.replace(tzinfo=None)
+            uptime_seconds = max(int(uptime_delta.total_seconds()), 0)
+        user_label = row.user_name or f"User #{row.user_id}"
+        running_instances.append(
+            RunningInstance(
+                id=row.id,
+                challenge_name=row.challenge_name,
+                user_label=user_label,
+                uptime_seconds=uptime_seconds,
+            )
+        )
+
+    return OrchestrationDashboard(
+        stats=stats,
+        recent_builds=recent_builds,
+        running_instances=running_instances,
+    )
