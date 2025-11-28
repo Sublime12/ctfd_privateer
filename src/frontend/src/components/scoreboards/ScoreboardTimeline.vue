@@ -62,8 +62,9 @@ const ys = computed(() => {
 });
 
 const triggers = {
-  [Line.selectors.line]: (d: Row, i) => {
-    return usersTimeline.value?.[i]?.username ?? 'unknown';
+  [Line.selectors.line]: (d: Row, i: number) => {
+    console.log('El: ', d);
+    return `${usersTimeline.value?.[i]?.username} -  ${d}`;
   },
 };
 
@@ -84,7 +85,7 @@ watchEffect(() => {
 </script>
 <template>
   <div v-if="isFetching">Chargement des évolutions...</div>
-  <div v-else-if="isError">Erreurs lors du chargement des évolutions</div>
+  <div v-else-if="isError">Erreur lors du chargement des évolutions</div>
   <VisXYContainer :data="data" class="chart" v-else>
     <VisLine
       :data="data"

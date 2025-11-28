@@ -24,5 +24,4 @@ async def list_scoreboard(
 async def get_all_users_timeline(
     submission_service: SubmissionService = Depends(get_submission_service),
 ):
-    # TODO: dans une autre pr, mettre en cache le timeline
     return await submission_service.get_all_users_score_timelines()

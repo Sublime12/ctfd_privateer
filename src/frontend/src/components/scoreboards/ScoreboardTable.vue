@@ -9,7 +9,7 @@ const { data: usersWithPoints, isFetching, isError } = useFetchUsersPointsQuery(
 </script>
 <template>
   <div v-if="isFetching">Chargement des scores...</div>
-  <div v-else-if="isError">Erreurs lors du chargement des scores</div>
+  <div v-else-if="isError">Erreur lors du chargement des scores</div>
   <Table v-else>
     <TableCaption>Les points de tous les utilisateurs</TableCaption>
     <TableHeader>
