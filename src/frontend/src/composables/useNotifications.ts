@@ -53,18 +53,12 @@ function handleMessage(
       if (typeof handler === 'function') {
         handler(data);
       } else {
-        // Unknown event type — log for debugging but don't throw
-        // eslint-disable-next-line no-console
         console.debug('Unknown notification type:', data.type, data);
       }
     } catch (err) {
-      // Log handler runtime errors for developer visibility.
-      // eslint-disable-next-line no-console
       console.error('Error handling notification:', err, data);
     }
   } catch (e) {
-    // ignore invalid messages but surface in dev console
-    // eslint-disable-next-line no-console
     console.debug('Received invalid notification payload', e);
   }
 }
