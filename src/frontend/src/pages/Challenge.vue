@@ -21,7 +21,7 @@ function openCreate() {
     editMode: true,
   });
 }
-const { data: challenges, isFetching, isError } = useListChallengesQuery();
+const { data: challenges, isLoading, isError } = useListChallengesQuery();
 
 const groupedChallenges = computed(() => challenges?.value ?? {});
 const hasChallenges = computed(() => Object.keys(groupedChallenges.value).length > 0);
@@ -42,7 +42,7 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
         </button>
       </div>
     </div>
-    <div v-if="isFetching">Loading challenges...</div>
+    <div v-if="isLoading">Loading challenges...</div>
 
     <div v-else-if="isError">Erreur lors du chargement des challenges.</div>
 

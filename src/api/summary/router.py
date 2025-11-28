@@ -52,3 +52,4 @@ async def get_my_profile(
         "rank": rank,
         "history": score_history,
     }
+

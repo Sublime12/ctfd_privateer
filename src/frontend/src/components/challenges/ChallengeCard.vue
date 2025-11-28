@@ -5,14 +5,12 @@ import { useDeleteChallengeMutation } from '@/components/challenges/composables/
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { Input } from '@/components/ui/input';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
-import { toRefs, computed } from 'vue';
+import { toRefs, computed, unref, Ref, ref, onMounted } from 'vue';
 import { useMe } from '@/core/auth';
 import { useCheckChallengeSolvedQuery } from '@/components/challenges/composables/challenges';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -21,6 +19,8 @@ import { Label } from '@/components/ui/label';
 
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import api from '@/core/api';
 
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
@@ -86,6 +86,122 @@ function openDelete() {
     },
   });
 }
+
+const orchestrationSummaryQuery = useQuery({
+  queryKey: ['orchestration-summary'],
+  queryFn: async () => {
+    const res = await api.get<any[]>('/orchestrations/summary');
+    return res.data;
+  },
+});
+
+const queryClient = useQueryClient();
+
+const orchestrationForChallenge = computed(() => {
+  return (
+    orchestrationSummaryQuery.data.value?.find((o) => o.challenge_id === challenge.value.id) ?? null
+  );
+});
+
+const startInstanceMutation = useMutation({
+  mutationFn: async (challengeId: number) => {
+    const res = await api.post(`/instances/${challengeId}`);
+    return res.data as {
+      id: number;
+      challenge_id: number;
+      build_id: number;
+      host: string;
+      url: string;
+    };
+  },
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['orchestration-summary'] });
+  },
+});
+
+const stopInstanceMutation = useMutation({
+  mutationFn: async (instanceId: number) => {
+    await api.delete(`/instances/${instanceId}`);
+  },
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['orchestration-summary'] });
+  },
+});
+
+const isLoadingOrchestration = computed(() => orchestrationSummaryQuery.isLoading.value);
+const isStartingInstance = computed(() => startInstanceMutation.isPending.value);
+const isStoppingInstance = computed(() => stopInstanceMutation.isPending.value);
+
+const instanceHost = computed(() => orchestrationForChallenge.value?.global_instance_host ?? null);
+const hasInstance = computed(() => !!orchestrationForChallenge.value?.global_instance_id);
+
+const canStartInstance = computed(() => {
+  const orch = orchestrationForChallenge.value;
+  if (!orch) return false;
+  if (isStartingInstance.value || isStoppingInstance.value) return false;
+  if (orch.global_instance_id) return false;
+  if (orch.active_build_status !== 'success') return false;
+  return true;
+});
+
+const canStopInstance = computed(() => {
+  const orch = orchestrationForChallenge.value;
+  if (!orch) return false;
+  if (isStoppingInstance.value) return false;
+  if (!orch.global_instance_id) return false;
+  return true;
+});
+
+function handleStartInstance() {
+  const orch = orchestrationForChallenge.value;
+  if (!orch || !canStartInstance.value) return;
+  startInstanceMutation.mutate(orch.challenge_id);
+}
+
+function handleStopInstance() {
+  const orch = orchestrationForChallenge.value;
+  if (!orch || !orch.global_instance_id || !canStopInstance.value) return;
+  stopInstanceMutation.mutate(orch.global_instance_id);
+}
+
+type ChallengeFile = {
+  id: number;
+  original_name: string;
+  size: number | null;
+  content_type: string | null;
+  created_at: string;
+};
+
+const existingFiles = ref<ChallengeFile[]>([]);
+const loadingFiles = ref(false);
+
+function formatSize(size: number | null): string {
+  if (!size || size <= 0) return '';
+  if (size < 1024) return `${size} o`;
+  const kb = size / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} Ko`;
+  const mb = kb / 1024;
+  return `${mb.toFixed(1)} Mo`;
+}
+
+async function fetchFiles() {
+  if (!challenge.value.id) return;
+  try {
+    loadingFiles.value = true;
+    const { data } = await api.get<ChallengeFile[]>(`/challenges/${challenge.value.id}/files`);
+    existingFiles.value = data;
+  } catch (err) {
+    console.error('Failed to fetch challenge files', err);
+  } finally {
+    loadingFiles.value = false;
+  }
+}
+
+onMounted(() => {
+  if (challenge.value.id) {
+    fetchFiles();
+  }
+});
 </script>
 
 <template>
@@ -96,13 +212,88 @@ function openDelete() {
         <Tabs default-value="challenge">
           <TabsList>
             <TabsTrigger value="challenge"> Challenge </TabsTrigger>
-            <TabsTrigger value="solves"> Solves </TabsTrigger>
-            <TabsTrigger value="instances"> Instances </TabsTrigger>
           </TabsList>
           <TabsContent value="challenge">
-            <DialogTitle class="mt-2 text-2xl font-bold"> Cookie Wizard </DialogTitle>
-            Tu dois répondre à une série d'équations générées aléatoirement... très vite. nc
-            fastmath.ctf-node.net 5051
+            <DialogTitle class="mt-2 text-2xl font-bold"> {{ challenge.name }} </DialogTitle>
+            <DialogDescription>
+              {{ challenge.description }}
+            </DialogDescription>
+
+            <div v-if="isLoadingOrchestration" class="text-muted-foreground text-xs">
+              Chargement de l'instance...
+            </div>
+
+            <div
+              v-else-if="orchestrationForChallenge"
+              class="my-3 flex items-start justify-between gap-4 rounded-lg border px-3 py-3 text-sm"
+            >
+              <div class="space-y-2">
+                <p class="text-muted-foreground text-xs">
+                  Builds :
+                  {{ orchestrationForChallenge.builds_count }}
+                </p>
+
+                <p class="text-muted-foreground text-xs">
+                  Instance :
+                  <a
+                    v-if="instanceHost"
+                    :href="`https://${instanceHost}/`"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium underline"
+                  >
+                    {{ instanceHost }}
+                  </a>
+                  <span v-else> aucune instance en cours </span>
+                </p>
+              </div>
+
+              <div class="flex flex-col items-end gap-2">
+                <div class="flex items-center gap-2">
+                  <Button size="sm" :disabled="!canStartInstance" @click="handleStartInstance">
+                    <span v-if="isStartingInstance"> Démarrage... </span>
+                    <span v-else> Start </span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    :disabled="!canStopInstance"
+                    @click="handleStopInstance"
+                  >
+                    <span v-if="isStoppingInstance"> Arrêt... </span>
+                    <span v-else> Stop </span>
+                  </Button>
+                </div>
+
+                <a
+                  v-if="hasInstance && instanceHost"
+                  :href="`https://${instanceHost}/`"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="text-primary text-xs underline"
+                >
+                  Ouvrir l'instance
+                </a>
+              </div>
+            </div>
+
+            <div v-if="existingFiles.length" class="mt-4 text-sm">
+              <div class="mb-1 font-medium">Fichiers du challenge</div>
+              <ul class="list-inside list-disc">
+                <li v-for="f in existingFiles" :key="f.id">
+                  <a
+                    :href="`/api/challenges/files/${f.id}`"
+                    target="_blank"
+                    class="text-blue-600 underline"
+                  >
+                    {{ f.original_name }}
+                  </a>
+                  <span class="ml-1 text-xs text-gray-500">
+                    {{ formatSize(f.size) }}
+                  </span>
+                </li>
+              </ul>
+            </div>
 
             <form action="" class="mt-4">
               <Label class="mb-2 font-medium" for="flag">Entrer un flag</Label>
