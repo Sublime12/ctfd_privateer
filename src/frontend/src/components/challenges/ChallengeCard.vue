@@ -284,6 +284,26 @@ onMounted(() => {
           </TabsList>
           <TabsContent value="challenge">
             <DialogTitle class="mt-2 text-2xl font-bold"> {{ challenge.name }} </DialogTitle>
+            <div class="mt-2 mb-4">
+              <span
+                v-for="tag in challenge.tags ?? []"
+                :key="tag"
+                :class="['my-4 mr-2 rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm']"
+                :style="
+                  challenge.visible
+                    ? {
+                        borderColor: 'rgb(59 130 246 / 1)',
+                        color: 'rgb(29 78 216 / 1)',
+                        backgroundColor: 'rgb(239 246 255 / 1)',
+                      }
+                    : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
+                "
+                style="min-width: 40px; text-align: center"
+              >
+                {{ tag }}
+              </span>
+            </div>
+
             <DialogDescription>
               {{ challenge.description }}
             </DialogDescription>
@@ -367,7 +387,7 @@ onMounted(() => {
               </ul>
             </div>
 
-            <div class="mt-4 flex w-1/2 flex-col">
+            <div class="mt-4 flex w-1/2 flex-col" v-if="!isValidFlag">
               <div class="mb-1 text-sm text-gray-900">
                 Tentatives: {{ triesUsed }} / {{ maxSubmissions === 0 ? '∞' : maxSubmissions }}
               </div>
