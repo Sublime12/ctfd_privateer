@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Sequence
 from typing import Any
 
@@ -8,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
+from notifications.broadcaster import manager as notifications_manager
 from submission.datamodels import SubmissionStatus, UserWithPoints
 from submission.models.submission import Submission
 
@@ -16,6 +18,7 @@ class SubmissionService:
     def __init__(self, db: AsyncSession, chal_service: ChallengeService | None = None):
         self.db = db
         self.chal_service = chal_service or ChallengeService(db)
+        self.logger = logging.getLogger("uvicorn")
 
     async def create(
         self,
@@ -23,6 +26,7 @@ class SubmissionService:
         user_id: int,
         flag: str,
         has_succeeded: bool | None,
+        username: str | None = None,
     ) -> Submission:
         challenge = await self.chal_service.get_challenge(cid=challenge_id)
         assert challenge
@@ -45,6 +49,43 @@ class SubmissionService:
         self.db.add(submission)
         await self.db.commit()
         assert submission
+        try:
+            if submission.has_succeeded:
+                username_to_use = username
+                if username_to_use is None:
+                    try:
+                        user_obj = await self.db.get(User, submission.user_id)
+                        if user_obj is not None:
+                            username_to_use = getattr(user_obj, "username", None)
+                    except Exception as exc:
+                        self.logger.debug(
+                            "Failed to lookup user for notification: %s", exc, exc_info=True
+                        )
+                        username_to_use = None
+
+                # challenge may be a Pydantic model with a name attribute
+                challenge_name = None
+                try:
+                    challenge_name = getattr(challenge, "name", None)
+                except Exception as exc:
+                    self.logger.debug(
+                        "Failed to resolve challenge name for notification: %s", exc, exc_info=True
+                    )
+                    challenge_name = None
+
+                payload = {
+                    "type": "solve",
+                    "challenge_id": submission.challenge_id,
+                    "user_id": submission.user_id,
+                }
+                if username_to_use:
+                    payload["username"] = username_to_use
+                if challenge_name:
+                    payload["challenge_name"] = challenge_name
+
+                await notifications_manager.broadcast(payload)
+        except Exception as exc:
+            self.logger.exception("Failed to broadcast submission notification: %s", exc)
         return submission
 
     async def get_latest(self, challenge_id: int, user_id: int) -> Submission | None:

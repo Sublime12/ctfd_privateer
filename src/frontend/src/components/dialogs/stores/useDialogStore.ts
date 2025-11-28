@@ -18,6 +18,7 @@ export const useDialogStore = defineStore('dialog', () => {
     isOpen: false,
     payload: null,
   });
+  const pendingRefresh = ref(false);
 
   function show(
     component: Component,
@@ -33,6 +34,16 @@ export const useDialogStore = defineStore('dialog', () => {
     state.value.payload = null;
   }
 
+  function setPendingRefresh(v: boolean) {
+    pendingRefresh.value = v;
+  }
+
+  function consumePendingRefresh() {
+    const v = pendingRefresh.value;
+    pendingRefresh.value = false;
+    return v;
+  }
+
   function toggle() {
     state.value.isOpen ? close() : (state.value.isOpen = true);
   }
@@ -42,5 +53,8 @@ export const useDialogStore = defineStore('dialog', () => {
     show,
     close,
     toggle,
+    pendingRefresh,
+    setPendingRefresh,
+    consumePendingRefresh,
   };
 });

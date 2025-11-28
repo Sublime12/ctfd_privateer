@@ -11,6 +11,7 @@ from sqlalchemy import insert, select
 from challenge.models import Challenge as ChallengeDB
 from challenge.models import ChallengeFile
 from core.db import get_session
+from notifications.broadcaster import manager as notifications_manager
 
 from .datamodels import (
     Challenge,
@@ -66,10 +67,21 @@ class ChallengeService:
             )
             .returning(ChallengeDB)
         )
+
         await self.db.commit()
-        return Challenge.model_validate(
-            result.scalars().one(), context={"considered_admin": considered_admin}
-        )
+        created = Challenge.model_validate(result.scalars().one())
+        try:
+            await notifications_manager.broadcast(
+                {
+                    "type": "challenge_created",
+                    "challenge_id": created.id,
+                    "name": created.name,
+                    "visible": bool(created.visible),
+                }
+            )
+        except Exception as exc:
+            self.logger.exception("Failed to broadcast challenge_created: %s", exc)
+        return created
 
     async def get_challenge(self, cid: int, considered_admin: bool = False) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
@@ -79,6 +91,7 @@ class ChallengeService:
         self, cid: int, payload: ChallengeUpdate, considered_admin: bool = False
     ) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
+        was_visible = bool(chal.visible)
 
         for var, value in vars(payload).items():
             if value is not None:
@@ -90,7 +103,21 @@ class ChallengeService:
         await self.db.flush()
         await self.db.commit()
         chal = await self.with_challenge(id=cid)
-        return Challenge.model_validate(chal, context={"considered_admin": considered_admin})
+        updated = Challenge.model_validate(chal)
+
+        if not was_visible and bool(updated.visible):
+            try:
+                await notifications_manager.broadcast(
+                    {
+                        "type": "challenge_revealed",
+                        "challenge_id": updated.id,
+                        "name": updated.name,
+                    }
+                )
+            except Exception as exc:
+                self.logger.exception("Failed to broadcast challenge_revealed: %s", exc)
+
+        return updated
 
     async def delete_challenge(self, cid: int) -> bool:
         chal = await self.with_challenge(id=cid)

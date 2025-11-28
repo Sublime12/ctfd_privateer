@@ -48,11 +48,15 @@ const tagInlineStyle = computed(() => {
 });
 
 function openModal() {
-  dialog.show(ChallengeModalCard, { challenge: challenge });
+  dialog.show(ChallengeModalCard, { challenge: challenge }, { dialogType: 'challenge' });
 }
 
 function openEditModal() {
-  dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true });
+  dialog.show(
+    ChallengeModalCard,
+    { challenge: challenge, editMode: true },
+    { dialogType: 'challenge' },
+  );
 }
 
 const deleteMutation = useDeleteChallengeMutation();

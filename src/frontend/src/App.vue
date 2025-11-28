@@ -5,6 +5,9 @@ import { VueQueryDevtools } from '@tanstack/vue-query-devtools';
 import { Toaster } from '@/components/ui/sonner';
 import Footer from './components/Footer.vue';
 import 'vue-sonner/style.css';
+import { useNotifications } from '@/composables/useNotifications';
+
+useNotifications();
 </script>
 
 <template>
