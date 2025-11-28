@@ -148,11 +148,14 @@ function handleConfirmDelete() {
   deleteOrchestrationMutation.mutate(orchestrationToDelete.value.challenge_id);
 }
 
+function handleCancelDelete() {
+  if (isDeleting.value) return;
+  showDeleteDialog.value = false;
+  orchestrationToDelete.value = null;
+}
+
 function handleDialogOpenChange(open: boolean) {
   showDeleteDialog.value = open;
-  if (!open && !isDeleting.value) {
-    orchestrationToDelete.value = null;
-  }
 }
 
 const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.value);
@@ -391,13 +394,15 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isDeleting"> Annuler </AlertDialogCancel>
+          <AlertDialogCancel :disabled="isDeleting" @click="handleCancelDelete">
+            Annuler
+          </AlertDialogCancel>
           <AlertDialogAction
             :disabled="isDeleting"
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            class="bg-destructive hover:bg-destructive/90"
             @click="handleConfirmDelete"
           >
-            <span v-if="isDeleting"> Suppression… </span>
+            <span v-if="isDeleting"> Suppression... </span>
             <span v-else> Supprimer </span>
           </AlertDialogAction>
         </AlertDialogFooter>

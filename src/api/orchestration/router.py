@@ -353,7 +353,15 @@ async def start_instance(
 
     host = f"{label}.{SUBDOMAIN_SUFFIX}"
 
-    instance = start_instance_from_build(build, user_id=user_id, host=host)
+    try:
+        instance = start_instance_from_build(build, user_id=user_id, host=host)
+    except Exception as e:
+        if "already in use" in str(e):
+            raise HTTPException(
+                status_code=409,
+                detail="An instance container with this name already exists. Try stopping it first.",
+            ) from e
+        raise HTTPException(status_code=500, detail="Docker start failed") from e
 
     db.add(instance)
     await db.commit()
@@ -395,6 +403,8 @@ def start_instance_from_build(build: Build, user_id: int, host: str) -> Instance
 
     orchestration = build.orchestration
     router_name = host.replace(".", "_")
+    random_suffix = generate_random_string(6)
+    container_name = f"inst_{build.id}_{user_id}_{random_suffix}"
 
     labels = {
         "traefik.enable": "true",
@@ -413,7 +423,7 @@ def start_instance_from_build(build: Build, user_id: int, host: str) -> Instance
         environment={},
         network="web",
         labels=labels,
-        name=f"inst_{build.id}_{user_id}",
+        name=container_name,
     )
 
     instance = Instance(
@@ -606,9 +616,7 @@ async def delete_orchestration(
     builds = builds_result.scalars().all()
 
     for build in builds:
-        instances_result = await db.execute(
-            select(Instance).where(Instance.build_id == build.id)
-        )
+        instances_result = await db.execute(select(Instance).where(Instance.build_id == build.id))
         instances = instances_result.scalars().all()
 
         for instance in instances:
@@ -629,4 +637,3 @@ async def delete_orchestration(
 
     await db.delete(orchestration)
     await db.commit()
-
