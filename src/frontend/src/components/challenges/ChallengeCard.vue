@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
 import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
-import { useDeleteChallengeMutation } from '@/components/challenges/composables/challenges';
+import {
+  useDeleteChallengeMutation,
+  useSubmitFlagMutation,
+} from '@/components/challenges/composables/challenges';
 import type { Challenge } from '@/components/challenges/composables/challenges';
 import { Input } from '@/components/ui/input';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
@@ -197,6 +200,70 @@ async function fetchFiles() {
   }
 }
 
+const submissionFlag = ref('');
+const { mutateAsync: submitFlag } = useSubmitFlagMutation();
+
+const submissionSuccess = ref(false);
+const showSubmissionResult = ref(false);
+
+const submissionMsg = computed(() => {
+  if (submissionSuccess.value) {
+    return 'The flag is correct';
+  } else {
+    return 'The flag is incorrect';
+  }
+});
+
+const {
+  data: submissionStatus,
+  refetch,
+  isLoading: loading,
+} = useCheckChallengeSolvedQuery(challenge);
+
+const triesUsed = computed(() => submissionStatus.value?.tries_used ?? 0);
+const maxSubmissions = computed(() => {
+  return submissionStatus.value?.max_submissions ?? challenge.value?.max_submissions ?? 0;
+});
+
+const isValidFlag = computed(() => {
+  console.log('sub status: ', submissionStatus.value);
+  if (!submissionStatus.value) {
+    return false;
+  }
+  return submissionStatus.value.is_valid;
+});
+
+const canSubmit = computed(() => {
+  const max = Number(maxSubmissions.value ?? 0);
+  if (max === 0) return true; // 0 means unlimited
+  return Number(triesUsed.value ?? 0) < max;
+});
+
+async function handleFlagUpdate(e: Event) {
+  e.preventDefault();
+  if (!canSubmit.value) {
+    showSubmissionResult.value = true;
+    submissionSuccess.value = false;
+    setTimeout(() => {
+      showSubmissionResult.value = false;
+    }, 5000);
+    return;
+  }
+
+  const submissionStatusResult = await submitFlag({
+    flag: submissionFlag.value,
+    challengeId: challenge.value.id as number,
+  });
+  await refetch();
+
+  submissionSuccess.value = submissionStatusResult.is_valid;
+  showSubmissionResult.value = true;
+
+  setTimeout(() => {
+    showSubmissionResult.value = false;
+  }, 2000);
+}
+
 onMounted(() => {
   if (challenge.value.id) {
     fetchFiles();
@@ -298,11 +365,41 @@ onMounted(() => {
               </ul>
             </div>
 
-            <form action="" class="mt-4">
+            <div class="mt-4 flex w-1/2 flex-col">
+              <div class="mb-1 text-sm text-gray-900">
+                Tentatives: {{ triesUsed }} / {{ maxSubmissions === 0 ? '∞' : maxSubmissions }}
+              </div>
+              <div v-if="!canSubmit" class="mb-1 text-sm text-red-600">
+                Nombre maximal de soumissions atteint.
+              </div>
+            </div>
+
+            <form :onSubmit="handleFlagUpdate" class="mt-4">
               <Label class="mb-2 font-medium" for="flag">Entrer un flag</Label>
               <div class="flex gap-2">
-                <Input type="text" id="flag" />
+                <Input type="text" id="flag" v-model="submissionFlag" />
                 <Button variant="secondary">Vérifier</Button>
+              </div>
+            </form>
+
+            <form method="post" class="pt-3">
+              <div v-if="loading">chargement de la dernière soumission de flag...</div>
+              <div
+                :class="[
+                  submissionSuccess
+                    ? 'font-seminbold rounded bg-green-500 text-white'
+                    : 'font-seminbold rounded bg-red-700 text-white',
+                ]"
+                v-else-if="showSubmissionResult"
+              >
+                {{ submissionMsg }}
+              </div>
+              <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag"></div>
+              <div
+                v-else
+                class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
+              >
+                Ce challenge a été validé !
               </div>
             </form>
           </TabsContent>
