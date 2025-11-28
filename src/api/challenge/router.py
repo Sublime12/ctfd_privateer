@@ -103,7 +103,9 @@ async def update_challenge(
             detail="Only admins may update challenges",
         )
 
-    updated = await service.update_challenge(cid=cid, payload=payload, considered_admin=considered_admin)
+    updated = await service.update_challenge(
+        cid=cid, payload=payload, considered_admin=considered_admin
+    )
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     print(updated.updated_at)
