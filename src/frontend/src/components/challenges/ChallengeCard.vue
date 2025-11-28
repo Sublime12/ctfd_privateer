@@ -3,10 +3,24 @@ import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
 import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
 import { useDeleteChallengeMutation } from '@/components/challenges/composables/challenges';
 import type { Challenge } from '@/components/challenges/composables/challenges';
+import { Input } from '@/components/ui/input';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { toRefs, computed } from 'vue';
 import { useMe } from '@/core/auth';
 import { useCheckChallengeSolvedQuery } from '@/components/challenges/composables/challenges';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
@@ -75,6 +89,34 @@ function openDelete() {
 </script>
 
 <template>
+  <Dialog>
+    <DialogTrigger>Open</DialogTrigger>
+    <DialogContent>
+      <DialogHeader>
+        <Tabs default-value="challenge">
+          <TabsList>
+            <TabsTrigger value="challenge"> Challenge </TabsTrigger>
+            <TabsTrigger value="solves"> Solves </TabsTrigger>
+            <TabsTrigger value="instances"> Instances </TabsTrigger>
+          </TabsList>
+          <TabsContent value="challenge">
+            <DialogTitle class="mt-2 text-2xl font-bold"> Cookie Wizard </DialogTitle>
+            Tu dois répondre à une série d'équations générées aléatoirement... très vite. nc
+            fastmath.ctf-node.net 5051
+
+            <form action="" class="mt-4">
+              <Label class="mb-2 font-medium" for="flag">Entrer un flag</Label>
+              <div class="flex gap-2">
+                <Input type="text" id="flag" />
+                <Button variant="secondary">Vérifier</Button>
+              </div>
+            </form>
+          </TabsContent>
+        </Tabs>
+      </DialogHeader>
+    </DialogContent>
+  </Dialog>
+
   <div
     @click="openModal()"
     role="button"
