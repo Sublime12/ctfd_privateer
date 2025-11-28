@@ -69,6 +69,7 @@ export function loginOnClient() {
 interface Setup {
   settings: {
     name: string;
+    slogan: string;
     description: string;
   };
   is_setup: boolean;
@@ -81,6 +82,7 @@ export async function getSetup(payload: any) {
 
 export interface SetupPayload {
   name: string;
+  slogan: string;
   description: string;
   mode: string;
   username: string;

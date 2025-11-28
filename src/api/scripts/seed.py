@@ -10,60 +10,150 @@ from core.db import get_session
 from setup.models.setting import Setting
 
 cur_date_timestamp = datetime.now(UTC)
-# basic challenge for tests and seed
-chal_simple = {
-    "name": "Simple challenge",
-    "description": "Can you guess my name. Im a Leet Haxxor.",
+
+chal_cookie_admin = {
+    "name": "Cookie Wizard",
+    "description": "Deviens admin en manipulant les cookies.\n\nhttp://chal-admin.ctfarena.net/admin",
     "visible": True,
-    "tags": ["Simple", "Trivia", "ORLY?"],
-    "flag": "FLAG-....-1337",
-    "points": 65,
-    "max_submissions": 3,
-}
-
-
-# not visible by default
-chal_hidden = {
-    "name": "Ninja challenge",
-    "description": "youll never find me",
-    "visible": False,
-    "tags": ["Simple", "Trivia"],
-    "flag": "FLAG-SHORYUKEN",
-    "points": 70,
-    "max_submissions": 4,
-}
-
-
-# just some more data
-chal_complex = {
-    "name": "WEB IS REALLY FUN",
-    "description": "The web is an insecure platform by design and by operation",
-    "visible": True,
-    "tags": ["Advanced", "Web"],
-    "flag": "FLAG-FOO-BAR",
-    "points": 90,
-    "max_submissions": 5,
-}
-
-
-# points is 3 digits, for now sole representant of PWN
-chal_complex_2 = {
-    "name": "PWN 2 WIN",
-    "description": "This challenge does not require payment for victory. Or does it?",
-    "visible": True,
-    "tags": ["Advanced", "PWN"],
-    "flag": "FLAG-FOO-BAZ-BAT",
-    "points": 100,
+    "tags": ["Web", "Auth Bypass", "Easy"],
+    "flag": "FLAG-cookie-magic-1337",
+    "points": 50,
     "max_submissions": 0,
 }
 
-all_challenges = [chal_simple, chal_hidden, chal_complex, chal_complex_2]
+chal_overflow = {
+    "name": "Stack Smash Lite",
+    "description": (
+        "Envoie un input très long pour déclencher un comportement inattendu."
+        "\n\nnc overflow.ctf-challs.net 4040"
+    ),
+    "visible": True,
+    "tags": ["Pwn", "Overflow", "Easy"],
+    "flag": "FLAG-smash-stack-beginner",
+    "points": 75,
+    "max_submissions": 5,
+}
 
-simple_admin = {"username": "simple.admin@privateer.localhost", "administrator": True}
-user_joe_io = {"username": "joe@team_a.io", "administrator": False}
-user_jill_io = {"username": "jill@team_a.io", "administrator": False}
+chal_base64 = {
+    "name": "Base64ception",
+    "description": (
+        "On dirait que ce message a été encodé... plusieurs fois. Décoderas-tu "
+        "jusqu'au bout?\n\nhttp://decode-me.ctflab.dev/msg"
+    ),
+    "visible": True,
+    "tags": ["Crypto", "Encoding", "Easy"],
+    "flag": "FLAG-many-layers-of-encoding",
+    "points": 60,
+    "max_submissions": 0,
+}
+
+chal_sql = {
+    "name": "Blind Librarian",
+    "description": (
+        "Le moteur de recherche semble renvoyer des résultats étranges... "
+        "une injection SQL aveugle peut-être?\n\n"
+        "http://library-blind.ctfworld.app/search"
+    ),
+    "visible": True,
+    "tags": ["Web", "SQLi"],
+    "flag": "FLAG-blind-sql-l33t",
+    "points": 200,
+    "max_submissions": 3,
+}
+
+chal_rev = {
+    "name": "Reverse Box",
+    "description": (
+        "On t'a laissé une fonction à analyser. Trouve la chaîne correcte "
+        "pour qu'elle te révèle son secret.\n\nhttp://reversebox.ctfplanet.net/chal"
+    ),
+    "visible": True,
+    "tags": ["Reverse", "Logic"],
+    "flag": "FLAG-rev-me-if-u-can",
+    "points": 180,
+    "max_submissions": 3,
+}
+
+chal_math = {
+    "name": "Fast Thinker",
+    "description": (
+        "Tu dois répondre à une série d'équations générées aléatoirement... "
+        "très vite.\n\nnc fastmath.ctf-node.net 5051"
+    ),
+    "visible": True,
+    "tags": ["Misc", "Automation"],
+    "flag": "FLAG-robot-speed",
+    "points": 150,
+    "max_submissions": 0,
+}
+
+chal_crypto = {
+    "name": "RSA Oddity",
+    "description": (
+        "Un système RSA a été mal configuré... peut-être un exposant étrange? "
+        "À toi de jouer.\n\nhttp://rsa-oddity.ctfsec.dev/pubkey"
+    ),
+    "visible": True,
+    "tags": ["Crypto", "RSA"],
+    "flag": "FLAG-rsa-oops",
+    "points": 250,
+    "max_submissions": 7,
+}
+
+chal_pwn_format = {
+    "name": "Format Me Not",
+    "description": (
+        "Le serveur répète tout ce que tu lui envoies, littéralement. Peut-être "
+        "un format string vulnérable?\n\nnc formatstring.ctf-exploits.net 9007"
+    ),
+    "visible": True,
+    "tags": ["Pwn", "Format String"],
+    "flag": "FLAG-fmt-win",
+    "points": 275,
+    "max_submissions": 5,
+}
+
+chal_xss = {
+    "name": "Reflected Chaos",
+    "description": (
+        "On dit que cet input n'est pas correctement échappé... À toi de tester.\n\n"
+        "http://reflected-chaos.webctf.zone/search"
+    ),
+    "visible": True,
+    "tags": ["Web", "XSS"],
+    "flag": "FLAG-js-chaos",
+    "points": 120,
+    "max_submissions": 0,
+}
+
+chal_encoding_meme = {
+    "name": "Weird Encoding",
+    "description": "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\nhttp://weird-enc.ctfdecode.io/msg",
+    "visible": False,
+    "tags": ["Crypto", "Encoding"],
+    "flag": "FLAG-super-weird-enc",
+    "points": 130,
+    "max_submissions": 6,
+}
+
+all_challenges = [
+    chal_cookie_admin,
+    chal_overflow,
+    chal_base64,
+    chal_sql,
+    chal_rev,
+    chal_math,
+    chal_crypto,
+    chal_pwn_format,
+    chal_xss,
+    chal_encoding_meme,
+]
+
+user_ultime_flagger = {"username": "ultimate_flagger", "administrator": False}
+user_pwn_master = {"username": "pwn_master", "administrator": False}
+user_just_for_fun = {"username": "just_for_fun", "administrator": False}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
-all_users = [simple_admin, user_joe_io, user_jill_io]
+all_users = [user_ultime_flagger, user_pwn_master, user_just_for_fun]
 
 for sa in super_admins:
     all_users.append({"username": sa, "administrator": True})
@@ -94,8 +184,6 @@ async def truncate():
         await session.commit()
 
 
-# Keep in mind dependency order with foreign keys should be opposite of
-# insert order when deleting everything
 async def seed():
     """
     Seeds a minimal set of data for demo or dev purposes.

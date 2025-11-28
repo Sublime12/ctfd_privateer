@@ -1,10 +1,15 @@
 import logging
+import os
+import re
 from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, UploadFile
 from sqlalchemy import insert, select
 
 from challenge.models import Challenge as ChallengeDB
+from challenge.models import ChallengeFile
 from core.db import get_session
 
 from .datamodels import (
@@ -12,6 +17,9 @@ from .datamodels import (
     ChallengeCreate,
     ChallengeUpdate,
 )
+
+DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
+UPLOAD_DIR = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(DEFAULT_UPLOAD_DIR)))
 
 
 async def get_challenge_service(session=Depends(get_session)):
@@ -79,4 +87,78 @@ class ChallengeService:
         await self.db.delete(chal)
         await self.db.flush()
         await self.db.commit()
+        return True
+
+    @staticmethod
+    def sanitize_filename(filename: str) -> str:
+        basename = os.path.basename(filename or "")
+
+        if not basename:
+            basename = "file"
+
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", basename)
+
+        return safe[:50]
+
+    async def upload_files(
+        self,
+        cid: int,
+        files: list[UploadFile],
+    ) -> list[ChallengeFile]:
+        await self.with_challenge(id=cid)
+
+        stored_files: list[ChallengeFile] = []
+
+        for f in files:
+            content = await f.read()
+            size = len(content)
+
+            original_name = f.filename or "file"
+            safe_name = self.sanitize_filename(original_name)
+            stored_name = f"{uuid4().hex}_{safe_name}"
+            file_path = UPLOAD_DIR / stored_name
+
+            file_path.write_bytes(content)
+
+            db_file = ChallengeFile(
+                challenge_id=cid,
+                filename=stored_name,
+                original_name=original_name,
+                content_type=f.content_type,
+                size=size,
+            )
+
+            self.db.add(db_file)
+            stored_files.append(db_file)
+
+        await self.db.flush()
+        await self.db.commit()
+
+        return stored_files
+
+    async def list_files(self, cid: int) -> list[ChallengeFile]:
+        result = await self.db.execute(
+            select(ChallengeFile).where(ChallengeFile.challenge_id == cid)
+        )
+        return list(result.scalars().all())
+
+    async def delete_file(self, fid: int) -> bool:
+        result = await self.db.execute(select(ChallengeFile).where(ChallengeFile.id == fid))
+        f = result.scalar_one_or_none()
+
+        if not f:
+            return False
+
+        file_path = UPLOAD_DIR / f.filename
+
+        await self.db.delete(f)
+        await self.db.flush()
+        await self.db.commit()
+
+        try:
+            if file_path.exists():
+                file_path.unlink()
+        except OSError:
+            self.logger.warning("Unable to delete file %s from filesystem", file_path)
+
         return True

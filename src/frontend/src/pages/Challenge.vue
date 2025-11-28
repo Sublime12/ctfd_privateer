@@ -21,7 +21,10 @@ function openCreate() {
     editMode: true,
   });
 }
-const { data: challenges, isFetching } = useListChallengesQuery();
+const { data: challenges, isFetching, isError } = useListChallengesQuery();
+
+const groupedChallenges = computed(() => challenges?.value ?? {});
+const hasChallenges = computed(() => Object.keys(groupedChallenges.value).length > 0);
 const meQuery = useMe();
 const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 </script>
@@ -40,17 +43,21 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
       </div>
     </div>
     <div v-if="isFetching">Loading challenges...</div>
-    <div v-else v-for="tag in Object.keys(challenges)" class="">
+
+    <div v-else-if="isError">Erreur lors du chargement des challenges.</div>
+
+    <div v-else-if="hasChallenges" v-for="tag in Object.keys(challenges || {})" class="">
       <h4
         class="my-4 flex justify-center text-2xl font-extrabold tracking-wider uppercase md:text-3xl"
       >
         {{ tag }}
       </h4>
       <div class="flex flex-row p-4">
-        <div v-for="challenge in challenges[tag]">
+        <div v-for="challenge in challenges?.[tag] || []">
           <ChallengeCard :challenge="challenge" />
         </div>
       </div>
     </div>
+    <div v-else>Aucun challenge pour le moment.</div>
   </div>
 </template>

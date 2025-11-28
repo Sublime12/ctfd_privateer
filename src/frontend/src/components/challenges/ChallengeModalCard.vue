@@ -50,6 +50,78 @@ const loading = ref(false);
 const meQuery = useMe();
 const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
+type ChallengeFile = {
+  id: number;
+  original_name: string;
+  size: number | null;
+  content_type: string | null;
+  created_at: string;
+};
+
+const existingFiles = ref<ChallengeFile[]>([]);
+const selectedFile = ref<File | null>(null);
+const uploadingFile = ref(false);
+
+function onFileChange(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0] ?? null;
+  selectedFile.value = file;
+}
+
+function formatSize(size: number | null): string {
+  if (!size || size <= 0) return '';
+  if (size < 1024) return `${size} o`;
+  const kb = size / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} Ko`;
+  const mb = kb / 1024;
+  return `${mb.toFixed(1)} Mo`;
+}
+
+async function fetchFiles() {
+  if (!challenge.value.id) return;
+  try {
+    const { data } = await api.get(`/challenges/${challenge.value.id}/files`);
+    existingFiles.value = data;
+  } catch (err) {
+    console.error('Failed to fetch challenge files', err);
+  }
+}
+
+async function uploadChallengeFile(challengeId: number) {
+  if (!selectedFile.value) return;
+
+  const formData = new FormData();
+  formData.append('files', selectedFile.value);
+
+  try {
+    uploadingFile.value = true;
+    await api.post(`/challenges/${challengeId}/files`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    // refresh liste des fichiers
+    await fetchFiles();
+
+    selectedFile.value = null;
+  } catch (err) {
+    console.error('Failed to upload challenge file', err);
+  } finally {
+    uploadingFile.value = false;
+  }
+}
+
+async function deleteFile(fileId: number) {
+  if (!window.confirm('Voulez-vous vraiment supprimer ce fichier ?')) return;
+
+  try {
+    await api.delete(`/challenges/files/${fileId}`);
+    await fetchFiles(); // recharger la liste après suppression
+  } catch (err) {
+    console.error('Failed to delete challenge file', err);
+  }
+}
+
 onMounted(async () => {
   if (challenge?.value?.id && !isEditing.value) {
     loading.value = true;
@@ -72,6 +144,11 @@ onMounted(async () => {
     } finally {
       loading.value = false;
     }
+  }
+
+  // charger les fichiers si on a déjà un id
+  if (challenge?.value?.id) {
+    await fetchFiles();
   }
 });
 
@@ -111,17 +188,25 @@ async function save() {
     payload.points = Number(points.value);
     payload.flag = flag.value;
     payload.visible = Boolean(visible.value);
-    // include admin-editable max submissions
     payload.max_submissions = Number(maxSubmissionsEdit.value ?? 0);
 
     let resp;
+    let challengeId: number;
+
     if (challenge?.value?.id) {
       resp = await api.put(`/challenges/${challenge.value.id}`, payload);
+      challengeId = challenge.value.id as number;
     } else {
       resp = await api.post(`/challenges/`, payload);
+      challengeId = resp.data.id;
+      challenge.value.id = challengeId as any;
     }
 
     console.log('Saved challenge (server DB):', resp.data);
+
+    if (selectedFile.value) {
+      await uploadChallengeFile(challengeId);
+    }
 
     try {
       const grouped = await listChallenges();
@@ -163,13 +248,13 @@ async function handleFlagUpdate() {
     return;
   }
 
-  const submissionStatus = await submitFlag({
+  const submissionStatusResult = await submitFlag({
     flag: submissionFlag.value,
-    challengeId: challenge.value.id,
+    challengeId: challenge.value.id as number,
   });
   await refetch();
 
-  submissionSuccess.value = submissionStatus.is_valid;
+  submissionSuccess.value = submissionStatusResult.is_valid;
   showSubmissionResult.value = true;
 
   setTimeout(() => {
@@ -200,6 +285,7 @@ const canSubmit = computed(() => {
   return Number(triesUsed.value ?? 0) < max;
 });
 </script>
+
 <template>
   <div>
     <div class="flex items-center justify-between pr-5">
@@ -208,14 +294,14 @@ const canSubmit = computed(() => {
         <button
           v-if="!isEditing && isAdmin"
           @click="isEditing = true"
-          class="rounded bg-gray-200 px-3 py-1"
+          class="cursor-pointer rounded bg-gray-200 px-3 py-1 hover:bg-gray-100"
         >
           Modifier
         </button>
         <button
           v-if="!isEditing && isAdmin"
           @click.stop="openDelete"
-          class="rounded bg-red-600 px-3 py-1 text-white"
+          class="cursor-pointer rounded bg-red-600 px-3 py-1 text-white hover:bg-red-500"
         >
           Supprimer
         </button>
@@ -223,7 +309,7 @@ const canSubmit = computed(() => {
     </div>
 
     <div class="pt-3">
-      <template v-if="l">
+      <template v-if="loading">
         <div>Chargement des challenges...</div>
       </template>
 
@@ -263,11 +349,62 @@ const canSubmit = computed(() => {
             <input type="checkbox" v-model="visible" class="mr-2" /> Visible
           </label>
 
+          <div class="pt-2">
+            <label class="font-medium">Fichier du challenge : </label>
+            <input
+              type="file"
+              @change="onFileChange"
+              class="mt-1 ml-4 cursor-pointer rounded border p-2"
+            />
+            <div v-if="selectedFile" class="mt-1 text-sm text-gray-600">
+              Fichier sélectionné : {{ selectedFile.name }}
+            </div>
+
+            <div v-if="uploadingFile" class="mt-1 text-sm text-gray-500">
+              Téléversement en cours...
+            </div>
+
+            <div v-if="existingFiles.length" class="mt-3 text-sm">
+              <div class="font-medium">Fichiers existants</div>
+              <ul class="list-inside list-disc">
+                <li v-for="f in existingFiles" :key="f.id">
+                  <a
+                    :href="`/api/challenges/files/${f.id}`"
+                    target="_blank"
+                    class="text-blue-600 underline"
+                  >
+                    {{ f.original_name }}
+                  </a>
+                  <span class="text-xs text-gray-500">
+                    {{ formatSize(f.size) }}
+                  </span>
+
+                  <button
+                    v-if="isAdmin"
+                    type="button"
+                    @click="deleteFile(f.id)"
+                    class="ml-2 cursor-pointer rounded bg-red-600 px-2 py-0.5 text-xs text-white hover:bg-red-500"
+                  >
+                    Supprimer
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
           <div class="pt-3">
-            <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
+            <button
+              @click="save"
+              class="mr-2 cursor-pointer rounded bg-blue-500 px-3 py-1 text-white hover:bg-blue-600"
+            >
               Enregistrer
             </button>
-            <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Annuler</button>
+            <button
+              @click="cancel"
+              class="cursor-pointer rounded bg-gray-200 px-3 py-1 hover:bg-gray-400"
+            >
+              Annuler
+            </button>
           </div>
         </div>
       </template>
@@ -275,7 +412,7 @@ const canSubmit = computed(() => {
       <template v-else>
         <div class="mt-2 flex flex-row items-center gap-2">
           <span
-            v-for="tag in challenge.tags"
+            v-for="tag in challenge.tags ?? []"
             :key="tag"
             :class="['rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm']"
             :style="
@@ -294,7 +431,24 @@ const canSubmit = computed(() => {
         </div>
         <div class="text-md pt-3" v-html="linkedDescription"></div>
 
-        <!-- Submission form left as-is -->
+        <div v-if="existingFiles.length" class="mt-4 text-sm">
+          <div class="mb-1 font-medium">Fichiers du challenge</div>
+          <ul class="list-inside list-disc">
+            <li v-for="f in existingFiles" :key="f.id">
+              <a
+                :href="`/api/challenges/files/${f.id}`"
+                target="_blank"
+                class="text-blue-600 underline"
+              >
+                {{ f.original_name }}
+              </a>
+              <span class="ml-1 text-xs text-gray-500">
+                {{ formatSize(f.size) }}
+              </span>
+            </li>
+          </ul>
+        </div>
+
         <form method="post" class="pt-3">
           <div v-if="loading">chargement de la dernière soumission de flag...</div>
           <div
