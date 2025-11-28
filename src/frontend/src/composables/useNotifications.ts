@@ -13,7 +13,11 @@ function wsUrl(): string {
   return `${protocol}//${loc.host}/api/notifications/ws`;
 }
 
-function handleMessage(ev: MessageEvent, queryClient: ReturnType<typeof useQueryClient>, dialog: ReturnType<typeof useDialogStore>) {
+function handleMessage(
+  ev: MessageEvent,
+  queryClient: ReturnType<typeof useQueryClient>,
+  dialog: ReturnType<typeof useDialogStore>,
+) {
   try {
     const data = JSON.parse(ev.data);
     switch (data.type) {
@@ -60,7 +64,6 @@ function connect() {
   socket.addEventListener('open', () => {
     reconnectTimer = 0;
   });
-
 
   socket.addEventListener('close', () => {
     socket = null;

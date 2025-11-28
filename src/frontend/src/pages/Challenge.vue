@@ -12,13 +12,13 @@ function openCreate() {
   dialog.show(
     ChallengeModalCard,
     {
-    challenge: {
-      name: '',
-      description: '',
-      tags: [],
-      points: 0,
-      flag: '',
-      visible: true,
+      challenge: {
+        name: '',
+        description: '',
+        tags: [],
+        points: 0,
+        flag: '',
+        visible: true,
       },
       editMode: true,
     },

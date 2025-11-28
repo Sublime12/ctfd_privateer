@@ -53,7 +53,11 @@ function openModal() {
 }
 
 function openEditModal() {
-  dialog.show(ChallengeModalCard, { challenge: challenge, editMode: true }, { dialogType: 'challenge' });
+  dialog.show(
+    ChallengeModalCard,
+    { challenge: challenge, editMode: true },
+    { dialogType: 'challenge' },
+  );
 }
 
 const deleteMutation = useDeleteChallengeMutation();

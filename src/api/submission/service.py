@@ -54,14 +54,14 @@ class SubmissionService:
                 try:
                     user_obj = await self.db.get(User, submission.user_id)
                     if user_obj is not None:
-                        username = getattr(user_obj, 'username', None)
+                        username = getattr(user_obj, "username", None)
                 except Exception:
                     username = None
 
                 # challenge may be a Pydantic model with a name attribute
                 challenge_name = None
                 try:
-                    challenge_name = getattr(challenge, 'name', None)
+                    challenge_name = getattr(challenge, "name", None)
                 except Exception:
                     challenge_name = None
 
