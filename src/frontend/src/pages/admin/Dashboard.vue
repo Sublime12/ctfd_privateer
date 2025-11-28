@@ -3,9 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Separator } from '@/components/ui/separator';
 
 const stats = [
-  { label: 'Workers online', value: '3' },
-  { label: 'Active instances', value: '12' },
-  { label: 'Builds last hour', value: '7' },
+  { label: 'Instances actives', value: '12' },
+  { label: 'Builds dans la dernière heure', value: '7' },
 ];
 </script>
 
@@ -14,11 +13,11 @@ const stats = [
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-xl leading-tight font-semibold">Dashboard</h1>
-        <p class="text-muted-foreground text-sm">Overview of builds, instances and workers.</p>
+        <p class="text-muted-foreground text-sm">Tous ce qu'il faut pour l'orchestration.</p>
       </div>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-2">
       <Card v-for="stat in stats" :key="stat.label">
         <CardHeader class="pb-2">
           <CardDescription>{{ stat.label }}</CardDescription>
@@ -30,19 +29,23 @@ const stats = [
     <div class="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle class="text-sm">Recent builds</CardTitle>
-          <CardDescription>Latest build activity across challenges.</CardDescription>
+          <CardTitle class="text-sm">Builds récent</CardTitle>
+          <CardDescription>Les builds dans la dernière heure.</CardDescription>
         </CardHeader>
         <CardContent>
           <ul class="space-y-2 text-sm">
             <li class="flex items-center justify-between">
               <span>web-login</span>
-              <span class="text-muted-foreground text-xs">success • 2m ago</span>
+              <span class="text-muted-foreground text-xs"
+                ><span class="text-green-600">success</span> • il y a 2m</span
+              >
             </li>
             <Separator />
             <li class="flex items-center justify-between">
               <span>pwn-me</span>
-              <span class="text-muted-foreground text-xs">failed • 10m ago</span>
+              <span class="text-muted-foreground text-xs"
+                ><span class="text-red-600">failed</span> • il y a 10m</span
+              >
             </li>
           </ul>
         </CardContent>

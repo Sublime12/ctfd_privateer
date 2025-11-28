@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RouterLink } from 'vue-router';
 
 const workers = ref([
   { id: 'worker-build-1', type: 'build', status: 'online', queueSize: 1 },
@@ -42,23 +43,16 @@ const runningInstances = ref([
         </p>
       </div>
       <div class="flex gap-2">
-        <Button size="sm" variant="outline"> Redémarrer les workers </Button>
-        <Button size="sm" variant="default"> Uploader un Dockerfile </Button>
+        <RouterLink to="/admin/orchestration/upload">
+          <Button size="sm" variant="default"> Uploader un Dockerfile </Button>
+        </RouterLink>
       </div>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-2">
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Workers en ligne</CardDescription>
-          <CardTitle class="text-2xl">
-            {{ workers.length }}
-          </CardTitle>
-        </CardHeader>
-      </Card>
-      <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>Instances en démarrage</CardDescription>
+          <CardDescription>Instances en création</CardDescription>
           <CardTitle class="text-2xl">
             {{ startingInstances.length }}
           </CardTitle>
@@ -66,7 +60,7 @@ const runningInstances = ref([
       </Card>
       <Card>
         <CardHeader class="pb-2">
-          <CardDescription>Instances en cours d’exécution</CardDescription>
+          <CardDescription>Instances actives</CardDescription>
           <CardTitle class="text-2xl">
             {{ runningInstances.length }}
           </CardTitle>
@@ -77,14 +71,14 @@ const runningInstances = ref([
     <Tabs default-value="instances" class="flex flex-col gap-4">
       <TabsList class="w-fit">
         <TabsTrigger value="instances"> Instances </TabsTrigger>
-        <TabsTrigger value="workers"> Workers </TabsTrigger>
+        <TabsTrigger value="challenges"> Challenges </TabsTrigger>
       </TabsList>
 
       <TabsContent value="instances" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Instances en démarrage</CardTitle>
-            <CardDescription>Instances actuellement créées par les workers.</CardDescription>
+            <CardTitle class="text-sm">Instances en création</CardTitle>
+            <CardDescription>Instances en train de se faire créer.</CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
             <div
@@ -110,8 +104,8 @@ const runningInstances = ref([
 
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Instances en cours d’exécution</CardTitle>
-            <CardDescription>Instances actuellement actives pour les équipes.</CardDescription>
+            <CardTitle class="text-sm">Instances actives</CardTitle>
+            <CardDescription>Instances actuellement actives.</CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
             <div
@@ -150,10 +144,8 @@ const runningInstances = ref([
       <TabsContent value="workers" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Workers</CardTitle>
-            <CardDescription
-              >Workers de build et d’instances avec leur taille de file.</CardDescription
-            >
+            <CardTitle class="text-sm">Challenges</CardTitle>
+            <CardDescription>Les instances reliées aux challenges.</CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
             <div
