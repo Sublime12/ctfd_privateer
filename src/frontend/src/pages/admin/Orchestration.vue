@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RouterLink } from 'vue-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api from '@/core/api';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 type OrchestrationSummary = {
   id: number;
@@ -86,18 +96,33 @@ const stopInstanceMutation = useMutation({
   },
 });
 
+const showDeleteDialog = ref(false);
+const orchestrationToDelete = ref<OrchestrationSummary | null>(null);
+
+const deleteOrchestrationMutation = useMutation({
+  mutationFn: async (challengeId: number) => {
+    await api.delete(`/orchestrations/${challengeId}`);
+  },
+  onSuccess: () => {
+    showDeleteDialog.value = false;
+    orchestrationToDelete.value = null;
+    queryClient.invalidateQueries({ queryKey: ['orchestration-summary'] });
+  },
+});
+
 const isStarting = computed(() => startInstanceMutation.isPending.value);
 const isStopping = computed(() => stopInstanceMutation.isPending.value);
+const isDeleting = computed(() => deleteOrchestrationMutation.isPending.value);
 
 function canStart(orch: OrchestrationSummary) {
-  if (isStarting.value || isStopping.value) return false;
+  if (isStarting.value || isStopping.value || isDeleting.value) return false;
   if (orch.global_instance_id) return false;
   if (orch.active_build_status !== 'success') return false;
   return true;
 }
 
 function canStop(orch: OrchestrationSummary) {
-  if (isStopping.value) return false;
+  if (isStopping.value || isDeleting.value) return false;
   if (!orch.global_instance_id) return false;
   return true;
 }
@@ -110,6 +135,24 @@ function handleStart(orch: OrchestrationSummary) {
 function handleStop(orch: OrchestrationSummary) {
   if (!canStop(orch) || !orch.global_instance_id) return;
   stopInstanceMutation.mutate(orch.global_instance_id);
+}
+
+function openDeleteDialog(orch: OrchestrationSummary) {
+  if (isDeleting.value) return;
+  orchestrationToDelete.value = orch;
+  showDeleteDialog.value = true;
+}
+
+function handleConfirmDelete() {
+  if (!orchestrationToDelete.value || isDeleting.value) return;
+  deleteOrchestrationMutation.mutate(orchestrationToDelete.value.challenge_id);
+}
+
+function handleDialogOpenChange(open: boolean) {
+  showDeleteDialog.value = open;
+  if (!open && !isDeleting.value) {
+    orchestrationToDelete.value = null;
+  }
 }
 
 const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.value);
@@ -178,7 +221,7 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
       <TabsContent value="instances" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Instances globales</CardTitle>
+            <CardTitle class="text-sm"> Instances globales </CardTitle>
             <CardDescription>
               Challenges en mode global, partageant une instance commune.
             </CardDescription>
@@ -234,8 +277,8 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
 
                   <div class="flex items-center gap-2">
                     <Button size="sm" :disabled="!canStart(orch)" @click="handleStart(orch)">
-                      <span v-if="isStarting">Démarrage…</span>
-                      <span v-else>Start</span>
+                      <span v-if="isStarting"> Démarrage… </span>
+                      <span v-else> Start </span>
                     </Button>
                     <Button
                       size="sm"
@@ -243,8 +286,8 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
                       :disabled="!canStop(orch)"
                       @click="handleStop(orch)"
                     >
-                      <span v-if="isStopping">Arrêt…</span>
-                      <span v-else>Stop</span>
+                      <span v-if="isStopping"> Arrêt… </span>
+                      <span v-else> Stop </span>
                     </Button>
                     <a
                       v-if="orch.global_instance_host"
@@ -270,7 +313,7 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
       <TabsContent value="builds" class="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle class="text-sm">Builds</CardTitle>
+            <CardTitle class="text-sm"> Builds </CardTitle>
             <CardDescription> Orchestrations et builds par challenge. </CardDescription>
           </CardHeader>
           <CardContent class="space-y-2">
@@ -291,8 +334,8 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
                   </p>
                   <p class="text-muted-foreground text-xs">
                     Mode :
-                    <span v-if="orch.mode === 'global'">global</span>
-                    <span v-else>par personne</span>
+                    <span v-if="orch.mode === 'global'"> global </span>
+                    <span v-else> par personne </span>
                   </p>
                 </div>
                 <div class="flex items-center gap-2 text-right">
@@ -316,6 +359,15 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
                   >
                     Aucun build actif
                   </Badge>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    class="ml-2"
+                    :disabled="isDeleting"
+                    @click="openDeleteDialog(orch)"
+                  >
+                    Supprimer
+                  </Button>
                 </div>
               </div>
             </div>
@@ -327,5 +379,29 @@ const isLoadingSummary = computed(() => orchestrationSummaryQuery.isLoading.valu
         </Card>
       </TabsContent>
     </Tabs>
+
+    <AlertDialog v-model:open="showDeleteDialog" @update:open="handleDialogOpenChange">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle> Supprimer l’orchestration ? </AlertDialogTitle>
+          <AlertDialogDescription>
+            Êtes-vous sûr de vouloir supprimer l’orchestration du challenge «
+            {{ orchestrationToDelete?.challenge_name }} » ? Toutes les instances et builds associés
+            seront arrêtés et supprimés. Cette action est irréversible.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel :disabled="isDeleting"> Annuler </AlertDialogCancel>
+          <AlertDialogAction
+            :disabled="isDeleting"
+            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            @click="handleConfirmDelete"
+          >
+            <span v-if="isDeleting"> Suppression… </span>
+            <span v-else> Supprimer </span>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>

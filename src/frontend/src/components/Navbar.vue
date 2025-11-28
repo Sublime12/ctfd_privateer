@@ -63,8 +63,8 @@ watch(
 
 <template>
   <nav
-    class="font-barlow fixed top-0 right-0 z-50 flex w-max flex-row-reverse pt-6 pr-12 text-xl uppercase"
-    v-if="!isSetup && !isAdminPath"
+    class="font-barlow fixed top-0 right-0 z-50 flex w-max flex-row-reverse pt-3 pr-12 text-xl uppercase"
+    v-if="!isSetup"
   >
     <button
       type="button"

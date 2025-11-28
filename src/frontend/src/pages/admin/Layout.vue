@@ -48,13 +48,20 @@ const currentSectionTitle = computed(
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div class="grid flex-1 gap-1 py-4 text-left text-sm leading-tight">
-              <span class="truncate font-semibold">
-                {{ me?.username }}
-              </span>
-              <span class="text-muted-foreground truncate text-xs">
-                {{ me?.affiliation || 'Administrator' }}
-              </span>
+            <div class="flex flex-1 gap-1 py-4 text-left text-sm leading-tight">
+              <div
+                class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+              >
+                <GalleryVerticalEnd class="size-4" />
+              </div>
+              <div class="ml-2 flex flex-col">
+                <span class="truncate font-semibold">
+                  {{ me?.username }}
+                </span>
+                <span class="text-muted-foreground truncate text-xs">
+                  {{ me?.affiliation || 'Administrator' }}
+                </span>
+              </div>
             </div>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -80,13 +87,6 @@ const currentSectionTitle = computed(
                   </RouterLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton as-child :class="cn('bottom-8 w-full justify-start text-left')">
-                  <RouterLink to="/challenges" class="mt-auto flex h-full items-center gap-2">
-                    <span>Retourner aux challenges</span>
-                  </RouterLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -97,7 +97,7 @@ const currentSectionTitle = computed(
 
     <SidebarInset>
       <header
-        class="bg-background flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
+        class="bg-background flex h-20 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
       >
         <div class="flex items-center gap-2">
           <SidebarTrigger class="-ml-1" />

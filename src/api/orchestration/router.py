@@ -170,6 +170,8 @@ async def configure_orchestration(
     hostname_base = normalize_subdomain(hostname_base)
     mode = validate_mode(mode)
 
+    await assert_hostname_unique(db, hostname_base, challenge_id)
+
     if bundle.filename is None:
         raise HTTPException(status_code=400, detail="Invalid file name")
 
@@ -264,6 +266,24 @@ docker_client = docker.from_env()
 SUBDOMAIN_SUFFIX = "chals.privateer.localhost"
 
 
+async def assert_hostname_unique(
+    db: AsyncSession,
+    hostname_base: str,
+    challenge_id: int,
+) -> None:
+    stmt = select(Orchestration).where(Orchestration.challenge_id != challenge_id)
+    result = await db.execute(stmt)
+    rows = result.scalars().all()
+
+    for orch in rows:
+        spec = orch.spec or {}
+        if spec.get("hostname_base") == hostname_base:
+            raise HTTPException(
+                status_code=400,
+                detail="Ce hostname est déjà utilisé par un autre challenge",
+            )
+
+
 @router.post(
     "/instances/{challenge_id}",
     status_code=status.HTTP_201_CREATED,
@@ -326,10 +346,7 @@ async def start_instance(
             existing_instance.status = "stopped"
             await db.commit()
 
-    if mode == "global":
-        label = f"{base}-global-c{challenge_id}"
-    else:
-        label = f"{base}-u{user_id}-c{challenge_id}"
+    label = f"{base}" if mode == "global" else f"{base}-u{user_id}"
 
     if len(label) > 63:
         raise HTTPException(status_code=400, detail="Resulting hostname is too long")
@@ -566,3 +583,50 @@ async def get_orchestration_dashboard(
         recent_builds=recent_builds,
         running_instances=running_instances,
     )
+
+
+@router.delete(
+    "/orchestrations/{challenge_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_orchestration(
+    challenge_id: int,
+    db: AsyncSession = Depends(get_session),
+    user_id: int = Depends(require_user),
+):
+    orchestration = await db.scalar(
+        select(Orchestration).where(Orchestration.challenge_id == challenge_id)
+    )
+    if orchestration is None:
+        raise HTTPException(status_code=404, detail="Orchestration not found for this challenge")
+
+    builds_result = await db.execute(
+        select(Build).where(Build.orchestration_id == orchestration.id)
+    )
+    builds = builds_result.scalars().all()
+
+    for build in builds:
+        instances_result = await db.execute(
+            select(Instance).where(Instance.build_id == build.id)
+        )
+        instances = instances_result.scalars().all()
+
+        for instance in instances:
+            if instance.container_id:
+                try:
+                    container = docker_client.containers.get(instance.container_id)
+                    container.stop()
+                    container.remove()
+                except Exception:
+                    pass
+            await db.delete(instance)
+
+        await db.delete(build)
+
+    challenge_dir = BASE_DIR / str(challenge_id)
+    if challenge_dir.exists():
+        shutil.rmtree(challenge_dir, ignore_errors=True)
+
+    await db.delete(orchestration)
+    await db.commit()
+
