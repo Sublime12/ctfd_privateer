@@ -2,19 +2,11 @@ import datetime as dt
 
 import pytest
 from fastapi import status
-from starlette.middleware.base import BaseHTTPMiddleware
 
+from auth.dependencies import TestSessionMiddleware
 from main import app
 from submission.service import SubmissionService
 from summary.router import get_submission_service
-
-
-class TestSessionMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
-        if not hasattr(request.state, "session"):
-            request.state.session = {"uid": 1}
-        return await call_next(request)
-
 
 app.add_middleware(TestSessionMiddleware)
 

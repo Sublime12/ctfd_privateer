@@ -39,14 +39,21 @@ class ChallengeService:
             raise HTTPException(status_code=404, detail="Challenge not found")
         return chal
 
-    async def list_challenges(self, include_hidden: bool = False) -> list[Challenge]:
+    async def list_challenges(
+        self, include_hidden: bool = False, considered_admin: bool = False
+    ) -> list[Challenge]:
         query = select(ChallengeDB)
         if not include_hidden:
             query = query.where(ChallengeDB.visible).order_by(ChallengeDB.id)
         results = await self.db.execute(query)
-        return [Challenge.model_validate(c) for c in results.scalars()]
+        return [
+            Challenge.model_validate(c, context={"considered_admin": considered_admin})
+            for c in results.scalars()
+        ]
 
-    async def create_challenge(self, payload: ChallengeCreate) -> Challenge | None:
+    async def create_challenge(
+        self, payload: ChallengeCreate, considered_admin: bool = False
+    ) -> Challenge | None:
         result = await self.db.execute(
             insert(ChallengeDB)
             .values(
@@ -76,11 +83,13 @@ class ChallengeService:
             self.logger.exception("Failed to broadcast challenge_created: %s", exc)
         return created
 
-    async def get_challenge(self, cid: int) -> Challenge | None:
+    async def get_challenge(self, cid: int, considered_admin: bool = False) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
-        return Challenge.model_validate(chal)
+        return Challenge.model_validate(chal, context={"considered_admin": considered_admin})
 
-    async def update_challenge(self, cid: int, payload: ChallengeUpdate) -> Challenge | None:
+    async def update_challenge(
+        self, cid: int, payload: ChallengeUpdate, considered_admin: bool = False
+    ) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
         was_visible = bool(chal.visible)
 

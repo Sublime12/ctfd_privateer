@@ -44,11 +44,11 @@ frontend-fmt:
 
 test: test-api
 test-api:
-	$(COMPOSE) --env-file .env run --rm api pytest -v
+	$(COMPOSE) --env-file .env run --rm api pytest -v --import-mode=importlib
 api-generate-migration:
 	docker exec --env-file .env -it api alembic revision --autogenerate -m "$(REV_NAME)"
 api-migrate:
-	docker exec --env-file .env -it api alembic upgrade head
+	docker exec --env-file .env -it api alembic upgrade heads
 api-migrate-down:
 	docker exec --env-file .env -it api alembic downgrade $(REV)
 api-regenerate:
