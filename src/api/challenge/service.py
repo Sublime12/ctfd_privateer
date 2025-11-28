@@ -1,4 +1,3 @@
-import contextlib
 import logging
 import os
 import re
@@ -61,11 +60,10 @@ class ChallengeService:
             )
             .returning(ChallengeDB)
         )
-        # commit so the new challenge is visible to other transactions/sessions
+
         await self.db.commit()
         created = Challenge.model_validate(result.scalars().one())
-        # Broadcast creation (avoid leaking flags)
-        with contextlib.suppress(Exception):
+        try:
             await notifications_manager.broadcast(
                 {
                     "type": "challenge_created",
@@ -74,6 +72,8 @@ class ChallengeService:
                     "visible": bool(created.visible),
                 }
             )
+        except Exception as exc:
+            self.logger.exception("Failed to broadcast challenge_created: %s", exc)
         return created
 
     async def get_challenge(self, cid: int) -> Challenge | None:
@@ -96,9 +96,8 @@ class ChallengeService:
         chal = await self.with_challenge(id=cid)
         updated = Challenge.model_validate(chal)
 
-        # Broadcast when a challenge becomes visible (revealed)
-        try:
-            if not was_visible and bool(updated.visible):
+        if not was_visible and bool(updated.visible):
+            try:
                 await notifications_manager.broadcast(
                     {
                         "type": "challenge_revealed",
@@ -106,8 +105,8 @@ class ChallengeService:
                         "name": updated.name,
                     }
                 )
-        except Exception:
-            pass
+            except Exception as exc:
+                self.logger.exception("Failed to broadcast challenge_revealed: %s", exc)
 
         return updated
 

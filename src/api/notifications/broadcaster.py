@@ -28,7 +28,6 @@ class NotificationManager:
             try:
                 await ws.send_text(message)
             except Exception:
-                # schedule removal of broken connections
                 to_remove.append(ws)
 
         if to_remove:

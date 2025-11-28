@@ -9,7 +9,6 @@ let reconnectTimer = 0;
 function wsUrl(): string {
   const loc = window.location;
   const protocol = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-  // backend API root is mounted under /api
   return `${protocol}//${loc.host}/api/notifications/ws`;
 }
 
@@ -20,39 +19,53 @@ function handleMessage(
 ) {
   try {
     const data = JSON.parse(ev.data);
-    switch (data.type) {
-      case 'solve':
-        if (data.username && data.challenge_name) {
-          toast(`${data.username} a résolu ${data.challenge_name}!`, { duration: 6000 });
-        } else if (data.username) {
-          toast(`${data.username} a résolu le challenge #${data.challenge_id}`, { duration: 6000 });
+
+    const handlers: Record<string, (d: any) => void> = {
+      solve: (d) => {
+        if (d.username && d.challenge_name) {
+          toast(`${d.username} a résolu ${d.challenge_name}!`, { duration: 6000 });
+        } else if (d.username) {
+          toast(`${d.username} a résolu le challenge #${d.challenge_id}`, { duration: 6000 });
         } else {
-          toast(`Quelqu'un a résolu le challenge #${data.challenge_id}`, { duration: 5000 });
+          toast(`Quelqu'un a résolu le challenge #${d.challenge_id}`, { duration: 5000 });
         }
-        break;
-      case 'challenge_created':
-        toast(`Nouveau challenge ajouté : ${data.name}`, { duration: 5000 });
-        // if a challenge modal is open, defer invalidation until it's closed
+      },
+      challenge_created: (d) => {
+        toast(`Nouveau challenge ajouté : ${d.name}`, { duration: 5000 });
         if (dialog.state.isOpen && dialog.state.payload?.meta?.dialogType === 'challenge') {
           dialog.setPendingRefresh(true);
         } else {
           queryClient.invalidateQueries(['challenges']);
         }
-        break;
-      case 'challenge_revealed':
-        toast(`Un challenge a été révélé : ${data.name}`, { duration: 7000 });
+      },
+      challenge_revealed: (d) => {
+        toast(`Un challenge a été révélé : ${d.name}`, { duration: 7000 });
         if (dialog.state.isOpen && dialog.state.payload?.meta?.dialogType === 'challenge') {
           dialog.setPendingRefresh(true);
         } else {
           queryClient.invalidateQueries(['challenges']);
         }
-        break;
-      default:
-        // ignore unknown events
-        break;
+      },
+    };
+
+    try {
+      const handler = handlers[data.type];
+      if (typeof handler === 'function') {
+        handler(data);
+      } else {
+        // Unknown event type — log for debugging but don't throw
+        // eslint-disable-next-line no-console
+        console.debug('Unknown notification type:', data.type, data);
+      }
+    } catch (err) {
+      // Log handler runtime errors for developer visibility.
+      // eslint-disable-next-line no-console
+      console.error('Error handling notification:', err, data);
     }
   } catch (e) {
-    // ignore invalid messages
+    // ignore invalid messages but surface in dev console
+    // eslint-disable-next-line no-console
+    console.debug('Received invalid notification payload', e);
   }
 }
 
@@ -67,7 +80,6 @@ function connect() {
 
   socket.addEventListener('close', () => {
     socket = null;
-    // simple reconnect with backoff
     reconnectTimer = Math.min(30000, reconnectTimer + 1000 || 1000);
     setTimeout(() => connect(), reconnectTimer);
   });
@@ -99,7 +111,6 @@ export function useNotifications() {
     disconnect();
   });
 
-  // If a refresh was deferred while a challenge modal was open, apply it once the modal closes.
   watch(
     () => dialog.state.isOpen,
     (isOpen) => {
