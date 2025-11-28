@@ -10,6 +10,7 @@ from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
 from submission.datamodels import SubmissionStatus, UserWithPoints
 from submission.models.submission import Submission
+from notifications.broadcaster import manager as notifications_manager
 
 
 class SubmissionService:
@@ -45,6 +46,39 @@ class SubmissionService:
         self.db.add(submission)
         await self.db.commit()
         assert submission
+        # Broadcast a global notification when a user successfully solves a challenge
+        try:
+            if submission.has_succeeded:
+                # Resolve username if available (best-effort). Do not include sensitive fields.
+                username = None
+                try:
+                    user_obj = await self.db.get(User, submission.user_id)
+                    if user_obj is not None:
+                        username = getattr(user_obj, 'username', None)
+                except Exception:
+                    username = None
+
+                # challenge may be a Pydantic model with a name attribute
+                challenge_name = None
+                try:
+                    challenge_name = getattr(challenge, 'name', None)
+                except Exception:
+                    challenge_name = None
+
+                payload = {
+                    "type": "solve",
+                    "challenge_id": submission.challenge_id,
+                    "user_id": submission.user_id,
+                }
+                if username:
+                    payload["username"] = username
+                if challenge_name:
+                    payload["challenge_name"] = challenge_name
+
+                await notifications_manager.broadcast(payload)
+        except Exception:
+            # Notification failure should not block submission processing
+            pass
         return submission
 
     async def get_latest(self, challenge_id: int, user_id: int) -> Submission | None:

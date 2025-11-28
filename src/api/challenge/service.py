@@ -17,6 +17,7 @@ from .datamodels import (
     ChallengeCreate,
     ChallengeUpdate,
 )
+from notifications.broadcaster import manager as notifications_manager
 
 DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
 UPLOAD_DIR = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(DEFAULT_UPLOAD_DIR)))
@@ -61,7 +62,20 @@ class ChallengeService:
         )
         # commit so the new challenge is visible to other transactions/sessions
         await self.db.commit()
-        return Challenge.model_validate(result.scalars().one())
+        created = Challenge.model_validate(result.scalars().one())
+        # Broadcast creation (avoid leaking flags)
+        try:
+            await notifications_manager.broadcast(
+                {
+                    "type": "challenge_created",
+                    "challenge_id": created.id,
+                    "name": created.name,
+                    "visible": bool(created.visible),
+                }
+            )
+        except Exception:
+            pass
+        return created
 
     async def get_challenge(self, cid: int) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
@@ -69,6 +83,7 @@ class ChallengeService:
 
     async def update_challenge(self, cid: int, payload: ChallengeUpdate) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
+        was_visible = bool(chal.visible)
 
         for var, value in vars(payload).items():
             if value is not None:
@@ -80,7 +95,22 @@ class ChallengeService:
         await self.db.flush()
         await self.db.commit()
         chal = await self.with_challenge(id=cid)
-        return Challenge.model_validate(chal)
+        updated = Challenge.model_validate(chal)
+
+        # Broadcast when a challenge becomes visible (revealed)
+        try:
+            if not was_visible and bool(updated.visible):
+                await notifications_manager.broadcast(
+                    {
+                        "type": "challenge_revealed",
+                        "challenge_id": updated.id,
+                        "name": updated.name,
+                    }
+                )
+        except Exception:
+            pass
+
+        return updated
 
     async def delete_challenge(self, cid: int) -> bool:
         chal = await self.with_challenge(id=cid)
