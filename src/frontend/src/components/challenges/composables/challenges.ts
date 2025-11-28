@@ -116,13 +116,41 @@ const SubmissionStatusSchema = z.object({
 
 type SubmissionStatus = z.infer<typeof SubmissionStatusSchema>;
 
-export function useCheckChallengeSolvedQuery(challenge: Ref<Challenge>) {
+export function useCheckChallengeSolvedQuery(
+  challenge: Ref<Challenge>,
+  enabled: boolean | Ref<boolean> = true,
+) {
   const challengeId = ref(challenge.value.id);
   return useQuery({
     queryKey: ['check-flag', challenge.value.id],
     queryFn: async () => {
-      const { data } = await api.get<SubmissionStatus>(`submissions/${challengeId.value}`);
-      return SubmissionStatusSchema.parse(data);
+      try {
+        const { data } = await api.get<SubmissionStatus | null>(`submissions/${challengeId.value}`);
+        // If server returns null (no submissions yet) treat as not solved
+        if (!data) {
+          return {
+            challenge_id: challengeId.value,
+            flag: '',
+            is_valid: false,
+            tries_used: null,
+            max_submissions: null,
+          } as SubmissionStatus;
+        }
+        return SubmissionStatusSchema.parse(data);
+      } catch (e: any) {
+        // If unauthorized or not found, return not-solved result
+        if (e?.response?.status === 401 || e?.response?.status === 404) {
+          return {
+            challenge_id: challengeId.value,
+            flag: '',
+            is_valid: false,
+            tries_used: null,
+            max_submissions: null,
+          } as SubmissionStatus;
+        }
+        throw e;
+      }
     },
+    enabled,
   });
 }

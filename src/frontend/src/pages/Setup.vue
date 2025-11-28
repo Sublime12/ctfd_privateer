@@ -130,6 +130,25 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
           class="block w-full"
         >
           <form
+            @keydown.enter.prevent="
+              async (e) => {
+                const target = e.target as HTMLElement;
+                if (target.tagName === 'TEXTAREA' && e.shiftKey) {
+                  return;
+                }
+                if (target.closest('[data-no-enter-submit]')) {
+                  return;
+                }
+
+                await validate();
+
+                if (stepIndex !== steps.length) {
+                  if (meta.valid && !isNextDisabled) nextStep();
+                } else if (meta.valid && !isPending) {
+                  onSubmit(values);
+                }
+              }
+            "
             @submit="
               (e) => {
                 e.preventDefault();
@@ -240,7 +259,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
 
               <template v-if="stepIndex === 3">
                 <FormField v-slot="{ componentField }" name="mode">
-                  <FormItem>
+                  <FormItem data-no-enter-submit>
                     <FormLabel>Mode du CTF</FormLabel>
 
                     <Select v-bind="componentField">
@@ -263,13 +282,19 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
             </div>
 
             <div class="mt-8 flex items-center justify-between">
-              <Button :disabled="isPrevDisabled" variant="outline" size="sm" @click="prevStep()">
+              <Button
+                type="button"
+                :disabled="isPrevDisabled"
+                variant="outline"
+                size="sm"
+                @click="prevStep()"
+              >
                 Back
               </Button>
               <div class="flex items-center gap-3">
                 <Button
                   v-if="stepIndex !== 3"
-                  :type="meta.valid ? 'button' : 'submit'"
+                  type="button"
                   :disabled="isNextDisabled"
                   size="sm"
                   @click="meta.valid && nextStep()"

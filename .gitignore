@@ -293,3 +293,6 @@ certs/*
 
 # End of https://www.toptal.com/developers/gitignore/api/vim,python,linux,windows,macos,vue,vuejs
 
+# Uploads Challenge
+
+src/api/uploads/challenges

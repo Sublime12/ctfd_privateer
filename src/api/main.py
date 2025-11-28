@@ -1,21 +1,23 @@
 import argparse
 import asyncio
 import inspect
+import os
 import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
 from sqlalchemy import text
 
 import auth
-import challenge
 import scoreboard
 import setting
 import setup
 import submission
 import summary
 from auth.session import RedisSessionMiddleware
+from challenge.router import router as challenge_router
 from core.db import Base, engine
 from core.settings import settings
 from scripts.generate_schemas import generate_database_schema
@@ -30,8 +32,13 @@ async def lifespan(app: FastAPI):
     if inspect.isawaitable(res):
         await res
 
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    default_upload_dir = Path(__file__).resolve().parent / "uploads" / "challenges"
+    upload_dir = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(default_upload_dir)))
+    upload_dir.mkdir(parents=True, exist_ok=True)
+
+    if os.getenv("ENVIRONMENT") != "testing":
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
 
     async with engine.connect() as conn:
         await conn.execute(text("select 1"))
@@ -51,7 +58,7 @@ def create_app() -> FastAPI:
     app.include_router(summary.router)
     app.include_router(setting.router)
     app.include_router(setup.router)
-    app.include_router(challenge.router)
+    app.include_router(challenge_router)
     app.include_router(scoreboard.router)
     app.include_router(submission.router)
 

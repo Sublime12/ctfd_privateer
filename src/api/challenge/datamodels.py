@@ -83,3 +83,13 @@ class Challenge(ChallengeCreate):
     created_at: datetime
     updated_at: datetime | None = None
     max_submissions: int | None = None
+
+
+class ChallengeFileOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    original_name: str
+    content_type: str | None = None
+    size: int | None = None
+    created_at: datetime
