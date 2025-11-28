@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ChallengeModalCard from '@/components/challenges/ChallengeModalCard.vue';
 import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
+import { Alert } from '@/components/ui/alert';
 import {
   useDeleteChallengeMutation,
   useSubmitFlagMutation,
@@ -24,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api from '@/core/api';
+import { AlertCircleIcon } from 'lucide-vue-next';
 
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
@@ -208,9 +210,9 @@ const showSubmissionResult = ref(false);
 
 const submissionMsg = computed(() => {
   if (submissionSuccess.value) {
-    return 'The flag is correct';
+    return 'Le flag est correct';
   } else {
-    return 'The flag is incorrect';
+    return 'Le flag est incorrect';
   }
 });
 
@@ -375,33 +377,37 @@ onMounted(() => {
             </div>
 
             <form :onSubmit="handleFlagUpdate" class="mt-4">
-              <Label class="mb-2 font-medium" for="flag">Entrer un flag</Label>
-              <div class="flex gap-2">
+              <Label class="mb-2 font-medium" for="flag" v-if="!isValidFlag">Entrer un flag</Label>
+              <div class="flex gap-2" v-if="!isValidFlag">
                 <Input type="text" id="flag" v-model="submissionFlag" />
                 <Button variant="secondary">Vérifier</Button>
               </div>
+              <Alert variant="default" class="border-green-600" v-else>
+                <AlertCircleIcon class="stroke-green-600" />
+                <AlertTitle class="text-green-600">Le flag a été validé!</AlertTitle>
+              </Alert>
             </form>
-
-            <form method="post" class="pt-3">
-              <div v-if="loading">chargement de la dernière soumission de flag...</div>
-              <div
-                :class="[
-                  submissionSuccess
-                    ? 'font-seminbold rounded bg-green-500 text-white'
-                    : 'font-seminbold rounded bg-red-700 text-white',
-                ]"
-                v-else-if="showSubmissionResult"
-              >
-                {{ submissionMsg }}
-              </div>
-              <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag"></div>
-              <div
-                v-else
-                class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
-              >
-                Ce challenge a été validé !
-              </div>
-            </form>
+            <div v-if="loading">chargement de la dernière soumission de flag...</div>
+            <Alert
+              variant="default"
+              :class="submissionSuccess ? 'mt-3 border-green-600' : 'mt-3 border-red-600'"
+              v-else-if="showSubmissionResult"
+            >
+              <AlertCircleIcon :class="submissionSuccess ? 'stroke-green-600' : 'stroke-red-600'" />
+              <AlertTitle :class="submissionSuccess ? 'text-green-600' : 'text-red-600'">{{
+                submissionMsg
+              }}</AlertTitle>
+            </Alert>
+            <div
+              :class="[
+                submissionSuccess
+                  ? 'font-seminbold rounded bg-green-500 text-white'
+                  : 'font-seminbold rounded bg-red-700 text-white',
+              ]"
+              v-else-if="showSubmissionResult"
+            >
+              {{ submissionMsg }}
+            </div>
           </TabsContent>
         </Tabs>
       </DialogHeader>
