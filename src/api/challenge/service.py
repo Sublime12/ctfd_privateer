@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import os
 import re
@@ -11,13 +12,13 @@ from sqlalchemy import insert, select
 from challenge.models import Challenge as ChallengeDB
 from challenge.models import ChallengeFile
 from core.db import get_session
+from notifications.broadcaster import manager as notifications_manager
 
 from .datamodels import (
     Challenge,
     ChallengeCreate,
     ChallengeUpdate,
 )
-from notifications.broadcaster import manager as notifications_manager
 
 DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "challenges"
 UPLOAD_DIR = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(DEFAULT_UPLOAD_DIR)))
@@ -64,7 +65,7 @@ class ChallengeService:
         await self.db.commit()
         created = Challenge.model_validate(result.scalars().one())
         # Broadcast creation (avoid leaking flags)
-        try:
+        with contextlib.suppress(Exception):
             await notifications_manager.broadcast(
                 {
                     "type": "challenge_created",
@@ -73,8 +74,6 @@ class ChallengeService:
                     "visible": bool(created.visible),
                 }
             )
-        except Exception:
-            pass
         return created
 
     async def get_challenge(self, cid: int) -> Challenge | None:

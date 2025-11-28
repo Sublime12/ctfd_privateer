@@ -8,9 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
+from notifications.broadcaster import manager as notifications_manager
 from submission.datamodels import SubmissionStatus, UserWithPoints
 from submission.models.submission import Submission
-from notifications.broadcaster import manager as notifications_manager
 
 
 class SubmissionService:

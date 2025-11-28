@@ -1,13 +1,12 @@
 import asyncio
 import json
-from typing import Set
 
 from starlette.websockets import WebSocket
 
 
 class NotificationManager:
     def __init__(self):
-        self._connections: Set[WebSocket] = set()
+        self._connections: set[WebSocket] = set()
         self._lock = asyncio.Lock()
 
     async def connect(self, websocket: WebSocket):
