@@ -64,7 +64,7 @@ const ys = computed(() => {
 const triggers = {
   [Line.selectors.line]: (d: Row, i: number) => {
     console.log('El: ', d);
-    return `${usersTimeline.value?.[i]?.username} -  ${d}`;
+    return `${usersTimeline.value?.[i]?.username}`;
   },
 };
 
