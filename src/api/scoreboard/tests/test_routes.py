@@ -20,7 +20,6 @@ async def test_create_and_list_entries(async_client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_list_timeline(async_client: AsyncClient):
-    # Provide a fake session with a uid so submissions are associated with a user
     async def web_session_test():
         return {"uid": 1}
 
@@ -38,12 +37,13 @@ async def test_list_timeline(async_client: AsyncClient):
     assert r.status_code == status.HTTP_200_OK
     timeline = r.json()
 
+    user_entry = next((u for u in timeline if u.get("user_id") == 1), None)
+    assert user_entry is not None, f"no timeline entry for user 1; timeline={timeline!r}"
+
+    assert isinstance(user_entry.get("timeline"), list)
+
     assert any(
-        (entry.get("challenge_id") == chal["id"])
-        or (entry.get("challenge") == chal["id"])
-        or (entry.get("challengeId") == chal["id"])
-        or (entry.get("flag") == chal["flag"])
-        for entry in timeline
-    )
+        pt.get("points") >= chal["points"] for pt in user_entry["timeline"]
+    ), f"no timeline point with points={chal['points']} in {user_entry['timeline']!r}"
 
     async_client._transport.app.dependency_overrides.clear()
