@@ -688,7 +688,7 @@ function formatPoints(points: number) {
     tabindex="0"
     @click="isOpen = true"
     :class="[
-      'flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
+      'flex w-[300px] cursor-pointer items-center justify-center rounded-2xl py-8',
       cardClass,
     ]"
     :style="cardStyle"
