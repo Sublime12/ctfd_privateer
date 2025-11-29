@@ -535,16 +535,22 @@ function formatPoints(points: number) {
               <div class="mb-1 text-sm text-gray-900">
                 Tentatives: {{ triesUsed }} / {{ maxSubmissions === 0 ? '∞' : maxSubmissions }}
               </div>
-              <div v-if="!canSubmit" class="mb-1 text-sm text-red-600">
-                Nombre maximal de soumissions atteint.
-              </div>
             </div>
+            <Alert variant="destructive" :class="'mt-3 border-red-600'" v-if="!canSubmit">
+              <AlertCircleIcon :class="'stroke-red-600'" />
+              <AlertTitle class="text-red-600"> Nombre maximal de soumissions atteint. </AlertTitle>
+            </Alert>
 
             <form :onSubmit="handleFlagUpdate" class="mt-4">
               <Label class="mb-2 font-medium" for="flag" v-if="!isValidFlag">Entrer un flag</Label>
               <div class="flex gap-2" v-if="!isValidFlag">
-                <Input type="text" id="flag" v-model="submissionFlag" />
-                <Button variant="default" class="px-8" :disabled="!challenge.visible"
+                <Input
+                  type="text"
+                  id="flag"
+                  v-model="submissionFlag"
+                  :disabled="!challenge.visible || !canSubmit"
+                />
+                <Button variant="default" class="px-8" :disabled="!challenge.visible || !canSubmit"
                   >Vérifier</Button
                 >
               </div>
