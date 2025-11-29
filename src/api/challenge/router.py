@@ -78,7 +78,7 @@ async def get_challenge(
     service: ChallengeService = Depends(get_challenge_service),
 ):
     considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
-    c = await service.get_challenge(cid=cid, considered_admin=considered_admin)
+    c = await service.get_challenge(cid=cid, with_flag=considered_admin)
     if not c:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     if not c.visible and not considered_admin:
@@ -179,7 +179,7 @@ async def list_challenge_files(
     service: ChallengeService = Depends(get_challenge_service),
 ):
     considered_admin = user_role in ADMIN_EQUIVALENT_ROLES
-    c = await service.get_challenge(cid=cid, considered_admin=considered_admin)
+    c = await service.get_challenge(cid=cid, with_flag=considered_admin)
     if not c:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     if not c.visible and not considered_admin:

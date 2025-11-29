@@ -189,7 +189,6 @@ async def get_orchestration_summary(
     return summaries
 
 
-
 @router.post(
     "/orchestrations/{challenge_id}",
     status_code=status.HTTP_201_CREATED,
