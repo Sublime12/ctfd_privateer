@@ -22,9 +22,10 @@ const reactiveTeams = computed(() => teams.value ?? []);
 const filteredTeams = computed(() => {
   if (!teamQuery.value) return reactiveTeams.value;
   const searchPattern = new RegExp(teamQuery.value, 'gi');
-  return reactiveTeams.value.filter((res) => { return res.name.match(searchPattern) })
+  return reactiveTeams.value.filter((res) => {
+    return res.name.match(searchPattern);
+  });
 });
-
 
 async function tryJoin(name: string) {
   errorMessage.value = '';
@@ -84,9 +85,7 @@ function close() {
       <hr />
 
       <div v-if="isLoading">Loading teams…</div>
-      <div v-else-if="!!!teams">
-        Aucune équipe n'a été trouvée pour le CTF?
-      </div>
+      <div v-else-if="!!!teams">Aucune équipe n'a été trouvée pour le CTF?</div>
       <Table v-else>
         <TableCaption>Équipages disponibles</TableCaption>
         <TableHeader>

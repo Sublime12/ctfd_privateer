@@ -12,24 +12,23 @@ const ListTeamMembersSchema = z.array(TeamMemberSchema);
 
 export type TeamMember = z.infer<typeof TeamMemberSchema>;
 
-
 export function useListTeamMembersQuery(teamName: Ref<string | undefined>) {
   const query = useQuery<TeamMember[], Error>({
     queryKey: ['teams-members', teamName],
     queryFn: async () => {
-        const { data } = await api.get(`/teams/${teamName.value}`);
-        const members = ListTeamMembersSchema.parse(data);
-        members.sort((a, b) => {
-          if (a.is_captain) {
-            return -1;
-          } else if (b.is_captain) {
-            return 1;
-          }
-          return a.username.localeCompare(b.username);
-        });
-        return members;
+      const { data } = await api.get(`/teams/${teamName.value}`);
+      const members = ListTeamMembersSchema.parse(data);
+      members.sort((a, b) => {
+        if (a.is_captain) {
+          return -1;
+        } else if (b.is_captain) {
+          return 1;
+        }
+        return a.username.localeCompare(b.username);
+      });
+      return members;
     },
-    enabled: computed(() => !!teamName.value)
+    enabled: computed(() => !!teamName.value),
   });
 
   return query;

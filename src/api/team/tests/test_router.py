@@ -2,7 +2,7 @@ import pytest
 from fastapi import Depends, status
 from httpx import AsyncClient
 
-from auth.dependencies import get_user_role, get_user_team, get_user_username, web_session
+from auth.dependencies import get_user_role, get_user_username, web_session
 
 
 @pytest.mark.anyio
@@ -25,10 +25,10 @@ async def test_list_team_members(async_client: AsyncClient):
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
-    async def get_user_team_test(session: dict = Depends(web_session)):
-        return "Zombie tech"
+    async def get_user_username_test(session: dict = Depends(web_session)):
+        return "XSLT"
 
-    async_client._transport.app.dependency_overrides[get_user_team] = get_user_team_test
+    async_client._transport.app.dependency_overrides[get_user_username] = get_user_username_test
 
     r = await async_client.get("/api/teams/Zombie tech")
     assert r.status_code == status.HTTP_200_OK
@@ -43,12 +43,7 @@ async def test_list_team_members_rejects_not_own_team(async_client: AsyncClient)
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
-    async def get_user_team_test(session: dict = Depends(web_session)):
-        return "Alive tech"
-
-    async_client._transport.app.dependency_overrides[get_user_team] = get_user_team_test
-
-    r = await async_client.get("/api/teams/Zombie tech")
+    r = await async_client.get("/api/teams/Terror on the high sea")
     assert r.status_code == status.HTTP_404_NOT_FOUND
 
 
@@ -58,11 +53,6 @@ async def test_list_team_members_accepts_all_teams_for_super_admins(async_client
         return "sa"
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
-
-    async def get_user_team_test(session: dict = Depends(web_session)):
-        return "Alive tech"
-
-    async_client._transport.app.dependency_overrides[get_user_team] = get_user_team_test
 
     r = await async_client.get("/api/teams/Zombie tech")
     assert r.status_code == status.HTTP_200_OK

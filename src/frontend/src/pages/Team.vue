@@ -11,7 +11,7 @@ import {
 } from '@/components/teams/composables/teams';
 import { useMe } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
-import JoinTeamModal from '@/components/teams/JoinTeamModal.vue'
+import JoinTeamModal from '@/components/teams/JoinTeamModal.vue';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 
 const dialog = useDialogStore();
@@ -87,19 +87,15 @@ const showJoin = ref(false);
       role="button"
       tabindex="0"
       @keydown.enter="openModal()"
-      :class="[
-        'm-4 flex cursor-pointer items-center justify-center rounded-2xl',
-      ]"
+      :class="['m-4 flex cursor-pointer items-center justify-center rounded-2xl']"
     >
-    <button
-          @click.stop="openModal()"
-          class="cursor-pointer w-fit rounded bg-blue-500 px-4 py-2 text-white"
-          type="button"
-        >
-          Rejoindre une equipe
-        </button>
+      <button
+        @click.stop="openModal()"
+        class="w-fit cursor-pointer rounded bg-blue-500 px-4 py-2 text-white"
+        type="button"
+      >
+        Rejoindre une equipe
+      </button>
     </div>
-
-  
   </div>
 </template>
