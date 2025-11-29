@@ -53,8 +53,10 @@ const solvedQuery = useCheckChallengeSolvedQuery(
 const isSolved = computed(() => !!solvedQuery.data?.value?.is_valid);
 
 const cardClass = computed(() => {
-  if (isSolved.value) return 'bg-green-600 text-white';
-  return challenge.value.visible ? 'bg-[#2E78A7] text-white' : 'bg-gray-300';
+  if (isSolved.value) return 'bg-green-500/50 border border-green-800';
+  return challenge.value.visible
+    ? 'bg-blue-500/50 border border-blue-800 text-gray-950'
+    : 'bg-gray-500/50 border border-gray-800';
 });
 
 const cardStyle = computed(() => {
@@ -63,7 +65,7 @@ const cardStyle = computed(() => {
 });
 
 const textColorClass = computed(() => {
-  return isSolved.value || challenge.value.visible ? 'text-white' : 'text-gray-700';
+  return isSolved.value || challenge.value.visible ? '' : 'text-gray-700';
 });
 
 const tagInlineStyle = computed(() => {
@@ -686,7 +688,7 @@ function formatPoints(points: number) {
     tabindex="0"
     @click="isOpen = true"
     :class="[
-      'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
+      'flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
       cardClass,
     ]"
     :style="cardStyle"
