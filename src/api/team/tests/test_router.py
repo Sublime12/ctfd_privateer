@@ -2,6 +2,7 @@ import pytest
 from fastapi import Depends, status
 from httpx import AsyncClient
 
+from auth.acl import Role
 from auth.dependencies import get_user_role, get_user_username, web_session
 from setting.service import get_settings_service
 from setup.models.enums import CTFMode
@@ -56,7 +57,7 @@ async def test_list_all_teams_rejects_request_when_setting_is_not_teams(async_cl
 @pytest.mark.anyio
 async def test_list_team_members(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "user"
+        return Role.USER
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
@@ -81,7 +82,7 @@ async def test_list_team_members(async_client: AsyncClient):
 @pytest.mark.anyio
 async def test_list_team_members_rejects_not_own_team(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "user"
+        return Role.USER
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
@@ -99,7 +100,7 @@ async def test_list_team_members_rejects_not_own_team(async_client: AsyncClient)
 @pytest.mark.anyio
 async def test_list_team_members_accepts_all_teams_for_super_admins(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "sa"
+        return Role.SUPER_ADMIN
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
@@ -121,7 +122,7 @@ async def test_list_team_members_rejects_request_when_setting_is_not_teams(
     async_client: AsyncClient,
 ):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "sa"
+        return Role.SUPER_ADMIN
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
@@ -139,7 +140,7 @@ async def test_list_team_members_rejects_request_when_setting_is_not_teams(
 @pytest.mark.anyio
 async def test_create_team_success(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "user"
+        return Role.USER
 
     async def get_user_username_test(session: dict = Depends(web_session)):
         return "pwn_master"
@@ -166,7 +167,7 @@ async def test_create_team_success(async_client: AsyncClient):
 @pytest.mark.anyio
 async def test_create_team_conflict(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "user"
+        return Role.USER
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
@@ -186,7 +187,7 @@ async def test_create_team_conflict(async_client: AsyncClient):
 @pytest.mark.anyio
 async def test_create_team_rejects_request_when_setting_is_not_teams(async_client: AsyncClient):
     async def get_user_role_test(session: dict = Depends(web_session)):
-        return "user"
+        return Role.USER
 
     async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
 
