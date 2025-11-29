@@ -17,8 +17,6 @@ import setup
 import submission
 import summary
 import team
-
-
 from auth.session import RedisSessionMiddleware
 from challenge.router import router as challenge_router
 from core.db import Base, engine
