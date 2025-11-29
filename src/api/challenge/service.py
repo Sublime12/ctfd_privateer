@@ -6,14 +6,12 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, HTTPException, UploadFile
-from sqlalchemy import delete, insert, select
+from sqlalchemy import insert, select
 
 from challenge.models import Challenge as ChallengeDB
 from challenge.models import ChallengeFile
 from core.db import get_session
 from notifications.broadcaster import manager as notifications_manager
-from orchestration.models.build import Build
-from orchestration.models.orchestration import Orchestration
 
 from .datamodels import (
     Challenge,
@@ -85,9 +83,9 @@ class ChallengeService:
             self.logger.exception("Failed to broadcast challenge_created: %s", exc)
         return created
 
-    async def get_challenge(self, cid: int, considered_admin: bool = False) -> Challenge | None:
+    async def get_challenge(self, cid: int, with_flag: bool) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
-        return Challenge.model_validate(chal, context={"considered_admin": considered_admin})
+        return Challenge.model_validate(chal, context={"considered_admin": with_flag})
 
     async def update_challenge(
         self, cid: int, payload: ChallengeUpdate, considered_admin: bool = False
