@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Button } from '@/components/ui/button';
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
 import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
@@ -41,9 +42,7 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
   <div class="container mx-auto mb-32 space-y-8 px-8 py-4">
     <div class="flex w-full justify-end pr-8">
       <div v-if="isAdmin">
-        <button @click="openCreate" class="rounded bg-blue-600 px-4 py-2 text-white">
-          Créer un challenge
-        </button>
+        <Button variant="default" @click="openCreate"> Créer un challenge </Button>
       </div>
     </div>
     <div v-if="isLoading">Loading challenges...</div>

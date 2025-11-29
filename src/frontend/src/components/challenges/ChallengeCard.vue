@@ -544,7 +544,9 @@ function formatPoints(points: number) {
               <Label class="mb-2 font-medium" for="flag" v-if="!isValidFlag">Entrer un flag</Label>
               <div class="flex gap-2" v-if="!isValidFlag">
                 <Input type="text" id="flag" v-model="submissionFlag" />
-                <Button variant="secondary">Vérifier</Button>
+                <Button variant="default" class="px-8" :disabled="!challenge.visible"
+                  >Vérifier</Button
+                >
               </div>
               <Alert variant="default" class="border-green-600" v-else>
                 <AlertCircleIcon class="stroke-green-600" />
