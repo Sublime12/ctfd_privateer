@@ -55,7 +55,7 @@ async def team(
     user_service: UserService = Depends(get_user_service),
     username: str = Depends(get_user_username),
 ):
-    current_user = await user_service.with_user_from_username(username)
+    current_user = await user_service.with_user_from_username(username, False)
     if role != Role.SUPER_ADMIN and team_name != current_user.team:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
     return await service.get_members(team_name)
