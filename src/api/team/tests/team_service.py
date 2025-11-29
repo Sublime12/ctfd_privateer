@@ -32,9 +32,9 @@ async def test_get_all(service, mock_db):
 
     result = await service.get_all()
 
-    assert len(result) == 2 # noqa: PLR2004
+    assert len(result) == 2  # noqa: PLR2004
     assert result[0].name == "Red"
-    assert result[0].member_count == 3 # noqa: PLR2004
+    assert result[0].member_count == 3  # noqa: PLR2004
     assert result[1].name == "Blue"
     assert result[1].member_count == 1
 
@@ -54,7 +54,7 @@ async def test_get_members(service, mock_db):
 
     result = await service.get_members("Red")
 
-    assert len(result) == 2 # noqa: PLR2004
+    assert len(result) == 2  # noqa: PLR2004
     assert result[0].username == "Davey jones"
     assert result[0].is_captain is True
     assert result[1].username == "Rioter"
@@ -109,7 +109,7 @@ async def test_create_team_conflict(service, mock_db):
     with pytest.raises(HTTPException) as exc:
         await service.create_team(payload, "Davey jones")
 
-    assert exc.value.status_code == 409 # noqa: PLR2004
+    assert exc.value.status_code == 409  # noqa: PLR2004
     assert "Team already exists" in exc.value.detail
 
     service.user_service.update_user_from_username.assert_not_called()
