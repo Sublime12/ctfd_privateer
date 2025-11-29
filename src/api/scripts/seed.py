@@ -7,12 +7,16 @@ from sqlalchemy import delete, insert
 from auth.models import User
 from challenge.models import Challenge
 from core.db import get_session
+from orchestration.models import Orchestration
+from setup.models.setting import Setting
 
 cur_date_timestamp = datetime.now(UTC)
 
 chal_cookie_admin = {
     "name": "Cookie Wizard",
-    "description": "Deviens admin en manipulant les cookies.\n\nhttp://chal-admin.ctfarena.net/admin",
+    "description": (
+        "Deviens admin en manipulant les cookies.\n\n " + "http://chal-admin.ctfarena.net/admin"
+    ),
     "visible": True,
     "tags": ["Web", "Auth Bypass", "Easy"],
     "flag": "FLAG-cookie-magic-1337",
@@ -22,7 +26,10 @@ chal_cookie_admin = {
 
 chal_overflow = {
     "name": "Stack Smash Lite",
-    "description": "Envoie un input très long pour déclencher un comportement inattendu.\n\nnc overflow.ctf-challs.net 4040",
+    "description": (
+        "Envoie un input très long pour déclencher un comportement inattendu."
+        "\n\nnc overflow.ctf-challs.net 4040"
+    ),
     "visible": True,
     "tags": ["Pwn", "Overflow", "Easy"],
     "flag": "FLAG-smash-stack-beginner",
@@ -32,7 +39,10 @@ chal_overflow = {
 
 chal_base64 = {
     "name": "Base64ception",
-    "description": "On dirait que ce message a été encodé… plusieurs fois. Décodera-tu jusqu’au bout?\n\nhttp://decode-me.ctflab.dev/msg",
+    "description": (
+        "On dirait que ce message a été encodé... plusieurs fois. Décoderas-tu "
+        "jusqu'au bout?\n\nhttp://decode-me.ctflab.dev/msg"
+    ),
     "visible": True,
     "tags": ["Crypto", "Encoding", "Easy"],
     "flag": "FLAG-many-layers-of-encoding",
@@ -42,7 +52,11 @@ chal_base64 = {
 
 chal_sql = {
     "name": "Blind Librarian",
-    "description": "Le moteur de recherche semble renvoyer des résultats étranges… une injection SQL aveugle peut-être?\n\nhttp://library-blind.ctfworld.app/search",
+    "description": (
+        "Le moteur de recherche semble renvoyer des résultats étranges... "
+        "une injection SQL aveugle peut-être?\n\n"
+        "http://library-blind.ctfworld.app/search"
+    ),
     "visible": True,
     "tags": ["Web", "SQLi"],
     "flag": "FLAG-blind-sql-l33t",
@@ -52,7 +66,10 @@ chal_sql = {
 
 chal_rev = {
     "name": "Reverse Box",
-    "description": "On t’a laissé une fonction à analyser. Trouve la chaîne correcte pour qu’elle te révèle son secret.\n\nhttp://reversebox.ctfplanet.net/chal",
+    "description": (
+        "On t'a laissé une fonction à analyser. Trouve la chaîne correcte "
+        "pour qu'elle te révèle son secret.\n\nhttp://reversebox.ctfplanet.net/chal"
+    ),
     "visible": True,
     "tags": ["Reverse", "Logic"],
     "flag": "FLAG-rev-me-if-u-can",
@@ -62,7 +79,10 @@ chal_rev = {
 
 chal_math = {
     "name": "Fast Thinker",
-    "description": "Tu dois répondre à une série d’équations générées aléatoirement… très vite.\n\nnc fastmath.ctf-node.net 5051",
+    "description": (
+        "Tu dois répondre à une série d'équations générées aléatoirement... "
+        "très vite.\n\nnc fastmath.ctf-node.net 5051"
+    ),
     "visible": True,
     "tags": ["Misc", "Automation"],
     "flag": "FLAG-robot-speed",
@@ -72,7 +92,10 @@ chal_math = {
 
 chal_crypto = {
     "name": "RSA Oddity",
-    "description": "Un système RSA a été mal configuré… peut-être un exposant étrange? À toi de jouer.\n\nhttp://rsa-oddity.ctfsec.dev/pubkey",
+    "description": (
+        "Un système RSA a été mal configuré... peut-être un exposant étrange? "
+        "À toi de jouer.\n\nhttp://rsa-oddity.ctfsec.dev/pubkey"
+    ),
     "visible": True,
     "tags": ["Crypto", "RSA"],
     "flag": "FLAG-rsa-oops",
@@ -82,7 +105,10 @@ chal_crypto = {
 
 chal_pwn_format = {
     "name": "Format Me Not",
-    "description": "Le serveur répète tout ce que tu lui envoies, littéralement. Peut-être un format string vulnérable?\n\nnc formatstring.ctf-exploits.net 9007",
+    "description": (
+        "Le serveur répète tout ce que tu lui envoies, littéralement. Peut-être "
+        "un format string vulnérable?\n\nnc formatstring.ctf-exploits.net 9007"
+    ),
     "visible": True,
     "tags": ["Pwn", "Format String"],
     "flag": "FLAG-fmt-win",
@@ -92,7 +118,10 @@ chal_pwn_format = {
 
 chal_xss = {
     "name": "Reflected Chaos",
-    "description": "On dit que cet input n’est pas correctement échappé… À toi de tester.\n\nhttp://reflected-chaos.webctf.zone/search",
+    "description": (
+        "On dit que cet input n'est pas correctement échappé... À toi de tester.\n\n"
+        "http://reflected-chaos.webctf.zone/search"
+    ),
     "visible": True,
     "tags": ["Web", "XSS"],
     "flag": "FLAG-js-chaos",
@@ -102,7 +131,10 @@ chal_xss = {
 
 chal_encoding_meme = {
     "name": "Weird Encoding",
-    "description": "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\nhttp://weird-enc.ctfdecode.io/msg",
+    "description": (
+        "Un texte mystérieux utilisant un encodage peu commun a été trouvé. Déchiffre-le.\n\n"
+        + "http://weird-enc.ctfdecode.io/msg"
+    ),
     "visible": False,
     "tags": ["Crypto", "Encoding"],
     "flag": "FLAG-super-weird-enc",
@@ -123,11 +155,39 @@ all_challenges = [
     chal_encoding_meme,
 ]
 
-user_ultime_flagger = {"username": "ultimate_flagger", "administrator": False}
+user_ultime_flagger = {"username": "ultimate_flagger", "administrator": True}
 user_pwn_master = {"username": "pwn_master", "administrator": False}
 user_just_for_fun = {"username": "just_for_fun", "administrator": False}
+user_pirate_a = {
+    "username": "Dread Pirate Roberts",
+    "administrator": False,
+    "team": "Terror on the high sea",
+    "team_captain": True,
+}
+user_pirate_b = {"username": "grey_beard", "administrator": False, "team": "Terror on the high sea"}
+user_pirate_c = {
+    "username": "davey_jones",
+    "administrator": False,
+    "team": "Terror on the high sea",
+}
+user_dead_tech_a = {
+    "username": "COBOL",
+    "administrator": False,
+    "team": "Zombie tech",
+    "team_captain": True,
+}
+user_dead_tech_b = {"username": "XSLT", "administrator": False, "team": "Zombie tech"}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
-all_users = [user_ultime_flagger, user_pwn_master, user_just_for_fun]
+all_users = [
+    user_ultime_flagger,
+    user_pwn_master,
+    user_just_for_fun,
+    user_pirate_a,
+    user_pirate_b,
+    user_pirate_c,
+    user_dead_tech_a,
+    user_dead_tech_b,
+]
 
 for sa in super_admins:
     all_users.append({"username": sa, "administrator": True})
@@ -144,9 +204,17 @@ async def truncate():
     of dependencies.
     """
     print("Truncating all tables")
+    print("Truncating orchestrations => challenges")
+    async for session in get_session():
+        await session.execute(delete(Orchestration))
+        await session.commit()
     print("Truncating challenges")
     async for session in get_session():
         await session.execute(delete(Challenge))
+        await session.commit()
+    print("Truncating setting")
+    async for session in get_session():
+        await session.execute(delete(Setting))
         await session.commit()
     print("Truncating users")
     async for session in get_session():
@@ -154,8 +222,6 @@ async def truncate():
         await session.commit()
 
 
-# Keep in mind dependency order with foreign keys should be opposite of
-# insert order when deleting everything
 async def seed():
     """
     Seeds a minimal set of data for demo or dev purposes.
