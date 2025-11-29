@@ -88,12 +88,12 @@ const showJoin = ref(false);
       tabindex="0"
       @keydown.enter="openModal()"
       :class="[
-        'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
+        'm-4 flex cursor-pointer items-center justify-center rounded-2xl',
       ]"
     >
     <button
           @click.stop="openModal()"
-          class="cursor-pointer rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
+          class="cursor-pointer w-fit rounded bg-blue-500 px-4 py-2 text-white"
           type="button"
         >
           Rejoindre une equipe

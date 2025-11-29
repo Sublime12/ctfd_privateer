@@ -66,7 +66,7 @@ function close() {
 </style>
 <template>
   <div class="modal-backdrop">
-    <div class="modal">
+    <div class="modal h-[720px]">
       <input v-model="teamQuery" placeholder="Filtrer les équipes..." />
 
       <!-- <button
