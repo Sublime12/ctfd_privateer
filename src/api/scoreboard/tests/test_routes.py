@@ -4,8 +4,8 @@ from fastapi.testclient import TestClient
 from httpx import AsyncClient
 
 from auth.dependencies import web_session
-from scripts.seed import all_challenges
 from main import app
+from scripts.seed import all_challenges
 
 client = TestClient(app)
 
