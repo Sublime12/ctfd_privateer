@@ -71,6 +71,22 @@ export function useJoinTeamMutation() {
   });
 }
 
+export function useLeaveTeamMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (teamName: string) => {
+      await api.put(`/teams/${teamName}/leave`);
+      return null;
+    },
+    onSuccess: () => {
+      // Refresh the logged-in user so the UI updates
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['teams', 'list'] });
+    },
+  });
+}
+
 export function useCreateTeamMutation() {
   const queryClient = useQueryClient();
   return useMutation({
