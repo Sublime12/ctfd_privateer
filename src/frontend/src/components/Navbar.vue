@@ -19,19 +19,30 @@ const guestLinks = [
 ];
 
 const authLinks = reactive([
-  { name: 'Challenges', path: '/challenges' },
-  { name: 'Classement', path: '/scoreboards' },
-  { name: 'Profil', path: '/profile' },
-  { name: 'Équipe', path: '/team' },
-  { name: 'Paramètres', path: '/settings/profile' },
-  { name: 'Déconnexion', path: '/auth/logout' },
+  { name: 'Challenges', path: '/challenges', sortOrder: 1 },
+  { name: 'Classement', path: '/scoreboards', sortOrder: 1 },
+  { name: 'Profil', path: '/profile', sortOrder: 1 },
+  { name: 'Paramètres', path: '/settings/profile', sortOrder: 1 },
+  { name: 'Déconnexion', path: '/auth/logout', sortOrder: 99 },
 ]);
 
-const adminLink = { name: 'Admin', path: '/admin/dashboard' };
+const teamLink = reactive([{ name: 'Équipe', path: '/team', sortOrder: 1 }]);
+
+const adminLink = reactive([{ name: 'Admin', path: '/admin/dashboard', sortOrder: 2 }]);
 
 const links = computed(() => {
   if (!isAuth.value) return guestLinks;
-  return isAdmin.value ? [adminLink, ...authLinks] : authLinks;
+  let results = [...authLinks];
+  if (!isAdmin.value) {
+    results = [...results, ...teamLink];
+  } else {
+    results = [...results, ...adminLink];
+  }
+  //low sortOrder means leftmost in menu
+  results.sort((a, b) => {
+    return a.sortOrder - b.sortOrder;
+  });
+  return results;
 });
 
 const route = useRoute();

@@ -31,7 +31,6 @@ class TeamService:
         results = await self.db.execute(statement)
         res = results.all()
 
-        # TODO => fix member count read properly in next feature for joining team
         return [Team(**{"name": n, "member_count": c}) for n, c in res]
 
     async def get_members(self, team_name: str) -> list[TeamMember]:
