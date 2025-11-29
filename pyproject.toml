@@ -10,7 +10,7 @@ extend-exclude = ["src/frontend", "doc", "venv", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "PL", "RUF"]
-ignore = ["B008"]
+ignore = ["B008", "PLR0913"]
 
 [tool.ruff.format]
 quote-style = "double"

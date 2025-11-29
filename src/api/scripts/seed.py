@@ -7,6 +7,7 @@ from sqlalchemy import delete, insert
 from auth.models import User
 from challenge.models import Challenge
 from core.db import get_session
+from setup.models.setting import Setting
 
 cur_date_timestamp = datetime.now(UTC)
 
@@ -200,6 +201,10 @@ async def truncate():
     print("Truncating challenges")
     async for session in get_session():
         await session.execute(delete(Challenge))
+        await session.commit()
+    print("Truncating setting")
+    async for session in get_session():
+        await session.execute(delete(Setting))
         await session.commit()
     print("Truncating users")
     async for session in get_session():

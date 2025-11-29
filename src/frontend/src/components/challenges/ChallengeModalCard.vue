@@ -266,8 +266,6 @@ async function handleFlagUpdate() {
   }, 2000);
 }
 
-const loadingSubmission = computed(() => isFetching && !showSubmissionResult);
-
 const submissionSuccess = ref(false);
 const showSubmissionResult = ref(false);
 

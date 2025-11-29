@@ -83,9 +83,9 @@ class ChallengeService:
             self.logger.exception("Failed to broadcast challenge_created: %s", exc)
         return created
 
-    async def get_challenge(self, cid: int, considered_admin: bool = False) -> Challenge | None:
+    async def get_challenge(self, cid: int, with_flag: bool) -> Challenge | None:
         chal = await self.with_challenge(id=cid)
-        return Challenge.model_validate(chal, context={"considered_admin": considered_admin})
+        return Challenge.model_validate(chal, context={"considered_admin": with_flag})
 
     async def update_challenge(
         self, cid: int, payload: ChallengeUpdate, considered_admin: bool = False

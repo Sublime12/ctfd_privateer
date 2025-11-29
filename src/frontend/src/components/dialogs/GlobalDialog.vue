@@ -31,7 +31,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
       <!-- Dialog box -->
       <div
-        class="relative z-10 mx-4 w-full max-w-2xl overflow-auto rounded-lg bg-white shadow-xl sm:mx-6"
+        class="relative z-10 mx-4 w-full max-w-sm overflow-auto rounded-lg bg-white shadow-xl sm:mx-6"
       >
         <!-- Close button -->
         <button
