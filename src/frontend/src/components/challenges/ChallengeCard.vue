@@ -705,7 +705,10 @@ function formatPoints(points: number) {
         <span
           v-for="tag in challenge.tags"
           :key="tag"
-          :class="['rounded-md border px-3 py-0.5 text-sm font-medium', 'shadow-sm']"
+          :class="[
+            'rounded-md border px-3 py-0.5 text-sm font-medium',
+            'max-w-20 truncate shadow-sm',
+          ]"
           :style="tagInlineStyle"
           style="min-width: 40px; text-align: center"
         >
