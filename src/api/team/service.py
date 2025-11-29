@@ -6,7 +6,7 @@ from auth.datamodels import UserUpdate
 from auth.models import User
 from auth.service import UserService
 from core.db import get_session
-from team.datamodels import Team, TeamCreate, TeamMember, TeamLeave
+from team.datamodels import Team, TeamCreate, TeamLeave, TeamMember
 
 
 async def get_team_service(session=Depends(get_session)):

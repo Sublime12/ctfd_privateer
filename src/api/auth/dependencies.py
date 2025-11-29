@@ -26,7 +26,7 @@ async def get_user_role(session: dict = Depends(web_session)):
     if user is not None:
         is_admin = session.get("administrator", False)
         if is_admin:
-            return Role.Admin
+            return Role.ADMIN
         elif session.get("team_captain", False):
             return Role.TEAM_CAPTAIN
         else:

@@ -44,7 +44,7 @@ async function tryLeave() {
     if (err?.response?.status === 490) {
       leaveErrorMsg.value = `Vous n'etes plus membre de cette équipe. Il est recommandé de se reconnecter`;
     } else {
-      leaveErrorMsg.value = 'Erreur lors de la tentative de quitter l\'équipe';
+      leaveErrorMsg.value = "Erreur lors de la tentative de quitter l'équipe";
     }
   }
 }
@@ -82,12 +82,10 @@ const showJoin = ref(false);
           </div>
         </div>
         <div>
-          <span v-if="isError" class="error-message text-red-500">{{
-          leaveErrorMsg
-        }}</span>
+          <span v-if="isError" class="error-message text-red-500">{{ leaveErrorMsg }}</span>
           <button @click="tryLeave" class="w-fit rounded bg-red-500 px-4 py-2 text-white">
-          Quitter le navire
-        </button>
+            Quitter le navire
+          </button>
         </div>
       </div>
     </div>

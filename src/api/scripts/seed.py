@@ -6,8 +6,8 @@ from sqlalchemy import delete, insert
 
 from auth.models import User
 from challenge.models import Challenge
-from orchestration.models import Orchestration
 from core.db import get_session
+from orchestration.models import Orchestration
 from setup.models.setting import Setting
 
 cur_date_timestamp = datetime.now(UTC)
