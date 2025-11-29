@@ -34,6 +34,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import api from '@/core/api';
 import { AlertCircleIcon } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
