@@ -11,6 +11,7 @@ import { useCheckChallengeSolvedQuery } from '@/components/challenges/composable
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
 
+const meQuery = useMe();
 const dialog = useDialogStore();
 const { isAdmin } = useMe();
 
