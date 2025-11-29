@@ -8,6 +8,7 @@ from main import app
 from submission.service import SubmissionService
 from summary.router import get_submission_service
 
+
 class MockSessionMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         if not hasattr(request.state, "session"):

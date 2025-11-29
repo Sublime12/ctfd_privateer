@@ -6,6 +6,7 @@ from auth.acl import COARSE_ROLE_MAP, HTTP_ACTION_MAP, Role
 
 SUPER_ADMINS = os.getenv("SUPER_ADMINS", "").split(";")
 
+
 async def web_session(request: Request) -> dict:
     return request.state.session
 

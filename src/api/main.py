@@ -10,7 +10,6 @@ from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
 from sqlalchemy import text
 
-from auth.router import router as auth_router
 import orchestration
 import scoreboard
 import setting
@@ -18,6 +17,7 @@ import setup
 import submission
 import summary
 import team
+from auth.router import router as auth_router
 from auth.session import RedisSessionMiddleware
 from challenge.router import router as challenge_router
 from core.db import Base, engine
