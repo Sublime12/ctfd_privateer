@@ -1,19 +1,21 @@
 import api from '@/core/api';
+import { computed } from 'vue';
 import { useMe } from '@/core/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { z } from 'zod';
 
 const TeamMemberSchema = z.object({
   username: z.string(),
-  team_captain: z.boolean(),
+  is_captain: z.boolean(),
 });
 const ListTeamMembersSchema = z.array(TeamMemberSchema);
 
 export type TeamMember = z.infer<typeof TeamMemberSchema>;
 
-export function useListTeamMembersQuery(teamName: string) {
+
+export function useListTeamMembersQuery(teamName: Ref<string | undefined>) {
   const query = useQuery<TeamMember[], Error>({
-    queryKey: ['teams-members'],
+    queryKey: ['teams-members', teamName],
     queryFn: async () => {
         const { data } = await api.get(`/teams/${teamName.value}`);
         const members = ListTeamMembersSchema.parse(data);
@@ -27,6 +29,7 @@ export function useListTeamMembersQuery(teamName: string) {
         });
         return members;
     },
+    enabled: computed(() => !!teamName.value)
   });
 
   return query;

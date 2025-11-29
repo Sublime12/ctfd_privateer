@@ -18,11 +18,11 @@ import setup
 import submission
 import summary
 import team
-from notifications import router as notifications_router
 from auth.session import RedisSessionMiddleware
 from challenge.router import router as challenge_router
 from core.db import Base, engine
 from core.settings import settings
+from notifications import router as notifications_router
 from scripts.generate_schemas import generate_database_schema
 from scripts.seed import seed, truncate, truncate_and_seed
 

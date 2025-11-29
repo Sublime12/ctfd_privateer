@@ -17,10 +17,9 @@ import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 const dialog = useDialogStore();
 const queryClient = useQueryClient();
 const { data: me } = useMe();
-const teamName = ref(me.value?.team);
-const { data: members, isFetching } = useListTeamMembersQuery(teamName, {
-  enabled: !!me.team,
-});
+const membersQuery = useListTeamMembersQuery(computed(() => me?.value?.team));
+const members = membersQuery.data;
+const isFetching = membersQuery.isFetching;
 const newTeam = ref('');
 const { mutateAsync: teamCreate, isLoading, isError, error } = useCreateTeamMutation();
 async function createTeam() {

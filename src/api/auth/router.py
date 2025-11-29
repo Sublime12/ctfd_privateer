@@ -10,7 +10,6 @@ from auth.acl import Action
 from auth.datamodels import MeOut
 from auth.models.user import User
 from auth.service import UserService, get_user_service
-from auth.decorators import with_acl
 from core.db import get_session
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
@@ -28,6 +27,7 @@ def require_user(request: Request):
 class LoginFormRequest(BaseModel):
     username: str
     password: str
+
 
 async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
@@ -112,16 +112,3 @@ async def logout(request: Request) -> Response:
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@router.get("/team", status_code=status.HTTP_200_OK)
-@with_acl(ACL)
-async def team(request: Request, db: DbSession):
-    user_query = await db.execute(
-        select(User).where(User.username == request.state.session.get("username"))
-    )
-    user = user_query.scalars().one()
-    if user.team is not None:
-        team_query = await db.execute(select(User).where(User.team == user.team))
-        return team_query.scalars().all()
-    return []

@@ -4,10 +4,13 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { useFuse } from '@vueuse/integrations/useFuse';
 import { useTeamListQuery, useJoinTeamMutation } from '@/components/teams/composables/teams';
 import { Table, TableBody, TableCaption, TableHead, TableHeader } from '../ui/table';
+import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import TableRow from '../ui/table/TableRow.vue';
 import TableCell from '../ui/table/TableCell.vue';
 
+const queryClient = useQueryClient();
 const emit = defineEmits(['close']);
+const store = useDialogStore();
 
 const teamQuery = ref('');
 const errorMessage = shallowRef('');
@@ -29,9 +32,10 @@ async function tryJoin(name: string) {
 
   try {
     await joinMutation.mutateAsync(name);
+    store.close();
     queryClient.invalidateQueries(['me']);
-    emit('close');
   } catch (err: any) {
+    console.log(err);
     if (err?.response?.status === 404) {
       errorMessage.value = `Team '${name}' does not exist.`;
     } else if (err?.response?.status === 403) {

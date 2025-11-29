@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, Request, status, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from auth.acl import Action
 from auth.datamodels import MeOut
 from auth.decorators import with_acl
 from auth.dependencies import authorize, get_user_role, get_user_team, get_user_username
+from auth.service import UserService, get_user_service
 from team.datamodels import TeamCreate
 from team.service import TeamService, get_team_service
 
@@ -26,7 +27,6 @@ async def create_team(
     username: str = Depends(get_user_username),
 ):
     user = await service.create_team(payload, username)
-    request.state.session["team"] = team_name
     return MeOut.model_validate(user)
 
 
@@ -38,8 +38,12 @@ async def team(
     user_team: str = Depends(get_user_team),
     role: str = Depends(get_user_role),
     service: TeamService = Depends(get_team_service),
+    user_service: UserService = Depends(get_user_service),
+    username: str = Depends(get_user_username),
 ):
-    if role != "sa" and team_name != user_team:
+    current_user = await user_service.with_user_from_username(username)
+    if role != "sa" and team_name != current_user.team:
+        print(f"team_name received is {team_name} and user_team from dep is {user_team}")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no such team")
     return await service.get_members(team_name)
 
