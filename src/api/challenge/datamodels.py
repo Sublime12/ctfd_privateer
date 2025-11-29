@@ -99,8 +99,4 @@ class ChallengeFileOut(BaseModel):
     original_name: str
     content_type: str | None = None
     size: int | None = None
-<<<<<<< HEAD
     created_at: datetime
-=======
-    created_at: datetime
->>>>>>> 2d35aea (feat(upload): add full challenge file upload support via API)

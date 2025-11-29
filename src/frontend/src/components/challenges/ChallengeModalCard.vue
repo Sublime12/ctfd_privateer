@@ -110,7 +110,6 @@ async function uploadChallengeFile(challengeId: number) {
   }
 }
 
-<<<<<<< HEAD
 async function deleteFile(fileId: number) {
   if (!window.confirm('Voulez-vous vraiment supprimer ce fichier ?')) return;
 
@@ -119,66 +118,6 @@ async function deleteFile(fileId: number) {
     await fetchFiles(); // recharger la liste après suppression
   } catch (err) {
     console.error('Failed to delete challenge file', err);
-=======
-type ChallengeFile = {
-  id: number;
-  original_name: string;
-  size: number | null;
-  content_type: string | null;
-  created_at: string;
-};
-
-const existingFiles = ref<ChallengeFile[]>([]);
-const selectedFile = ref<File | null>(null);
-const uploadingFile = ref(false);
-
-function onFileChange(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0] ?? null;
-  selectedFile.value = file;
-}
-
-function formatSize(size: number | null): string {
-  if (!size || size <= 0) return '';
-  if (size < 1024) return `${size} o`;
-  const kb = size / 1024;
-  if (kb < 1024) return `${kb.toFixed(1)} Ko`;
-  const mb = kb / 1024;
-  return `${mb.toFixed(1)} Mo`;
-}
-
-async function fetchFiles() {
-  if (!challenge.value.id) return;
-  try {
-    const { data } = await api.get(`/challenges/${challenge.value.id}/files`);
-    existingFiles.value = data;
-  } catch (err) {
-    console.error('Failed to fetch challenge files', err);
-  }
-}
-
-async function uploadChallengeFile(challengeId: number) {
-  if (!selectedFile.value) return;
-
-  const formData = new FormData();
-  formData.append('files', selectedFile.value);
-
-  try {
-    uploadingFile.value = true;
-    await api.post(`/challenges/${challengeId}/files`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    // refresh liste des fichiers
-    await fetchFiles();
-
-    selectedFile.value = null;
-  } catch (err) {
-    console.error('Failed to upload challenge file', err);
-  } finally {
-    uploadingFile.value = false;
->>>>>>> 2d35aea (feat(upload): add full challenge file upload support via API)
   }
 }
 
