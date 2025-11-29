@@ -154,7 +154,7 @@ all_challenges = [
     chal_encoding_meme,
 ]
 
-user_ultime_flagger = {"username": "ultimate_flagger", "administrator": False}
+user_ultime_flagger = {"username": "ultimate_flagger", "administrator": True}
 user_pwn_master = {"username": "pwn_master", "administrator": False}
 user_just_for_fun = {"username": "just_for_fun", "administrator": False}
 user_pirate_a = {
