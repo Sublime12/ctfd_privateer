@@ -7,6 +7,7 @@ from sqlalchemy import delete, insert
 from auth.models import User
 from challenge.models import Challenge
 from core.db import get_session
+from orchestration.models import Orchestration
 from setup.models.setting import Setting
 
 cur_date_timestamp = datetime.now(UTC)
@@ -169,7 +170,12 @@ user_pirate_c = {
     "administrator": False,
     "team": "Terror on the high sea",
 }
-user_dead_tech_a = {"username": "COBOL", "administrator": False, "team": "Zombie tech"}
+user_dead_tech_a = {
+    "username": "COBOL",
+    "administrator": False,
+    "team": "Zombie tech",
+    "team_captain": True,
+}
 user_dead_tech_b = {"username": "XSLT", "administrator": False, "team": "Zombie tech"}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
 all_users = [
@@ -198,6 +204,10 @@ async def truncate():
     of dependencies.
     """
     print("Truncating all tables")
+    print("Truncating orchestrations => challenges")
+    async for session in get_session():
+        await session.execute(delete(Orchestration))
+        await session.commit()
     print("Truncating challenges")
     async for session in get_session():
         await session.execute(delete(Challenge))

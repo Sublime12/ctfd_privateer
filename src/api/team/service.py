@@ -6,7 +6,7 @@ from auth.datamodels import UserUpdate
 from auth.models import User
 from auth.service import UserService
 from core.db import get_session
-from team.datamodels import Team, TeamCreate, TeamMember
+from team.datamodels import Team, TeamCreate, TeamLeave, TeamMember
 
 
 async def get_team_service(session=Depends(get_session)):
@@ -62,3 +62,17 @@ class TeamService:
         return await self.user_service.update_user_from_username(
             username, UserUpdate(**{"team": payload.team, "team_captain": True})
         )
+
+    async def leave_team(self, payload: TeamLeave) -> None:
+        existsQuery = select(
+            select(User)
+            .where(User.team == payload.team and User.username == payload.username)
+            .exists()
+        )
+        if await self.db.scalar(existsQuery):
+            await self.user_service.update_user_from_username(
+                payload.username, UserUpdate(**{"team": None, "team_captain": False})
+            )
+            return None
+
+        raise HTTPException(status_code=409, detail="User is not a member of this team")

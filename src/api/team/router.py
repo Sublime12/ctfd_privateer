@@ -8,7 +8,7 @@ from auth.service import UserService, get_user_service
 from setting.decorator import require_setting
 from setting.dependencies import check_required_setting
 from setup.models.enums import CTFMode
-from team.datamodels import TeamCreate
+from team.datamodels import TeamCreate, TeamLeave
 from team.service import TeamService, get_team_service
 
 ACL = {
@@ -46,7 +46,7 @@ async def create_team(
 @router.get("/{team_name}", status_code=status.HTTP_200_OK)
 @with_acl(ACL)
 @require_setting("mode", CTFMode.TEAMS, TEAMS_DISABLED_ERROR)
-async def team(
+async def team_members(
     request: Request,
     team_name: str,
     user_team: str = Depends(get_user_team),
@@ -70,3 +70,16 @@ async def join_team(
     results = await service.join_team(team_name, request.state.session.get("username"))
     request.state.session["team"] = team_name
     return results
+
+
+@router.put("/{team_name}/leave", status_code=status.HTTP_204_NO_CONTENT)
+@with_acl({CoarseRole.USER: [Action.WRITE], CoarseRole.ADMIN: [], "coarse": True})
+@require_setting("mode", CTFMode.TEAMS, TEAMS_DISABLED_ERROR)
+async def leave_team(
+    team_name: str,
+    request: Request,
+    service: TeamService = Depends(get_team_service),
+    username: str = Depends(get_user_username),
+):
+    await service.leave_team(TeamLeave(**{"team": team_name, "username": username}))
+    request.state.session["team"] = None
