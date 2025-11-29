@@ -24,21 +24,16 @@ async def test_list_timeline(async_client: AsyncClient):
     async def web_session_test():
         return {"uid": 999}
 
-    return
     async_client._transport.app.dependency_overrides[web_session] = web_session_test
 
-    # Pick a visible challenge from the seeded data
     chal = next(c for c in all_challenges if c["visible"])
 
-    # Submit the correct flag from the seed so the submission should be valid
     post_r = await async_client.post(f"/api/submissions/{chal['id']}", json={"flag": chal["flag"]})
     assert post_r.status_code in (status.HTTP_200_OK, status.HTTP_201_CREATED)
 
-    # The POST returns a SubmissionStatus — assert the submission was marked valid
     post_json = post_r.json()
     assert post_json.get("is_valid") is True
 
-    # Fetch the timeline and assert the submission shows up (by challenge id or by flag)
     r = await async_client.get("/api/scoreboards/timeline")
     assert r.status_code == status.HTTP_200_OK
     timeline = r.json()
