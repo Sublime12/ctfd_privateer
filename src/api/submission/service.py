@@ -10,7 +10,7 @@ from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
 from notifications.broadcaster import manager as notifications_manager
-from submission.datamodels import SubmissionStatus, UserWithPoints
+from submission.datamodels import SubmissionStatus, UserTimeline, UserWithPoints
 from submission.models.submission import Submission
 
 
@@ -332,6 +332,58 @@ class SubmissionService:
             )
 
         return timeline
+
+    async def get_all_users_score_timelines(self) -> list[UserTimeline]:
+        """
+        Return cumulative score timelines for all users.
+        """
+
+        solved_subq = (
+            select(
+                Submission.user_id,
+                Submission.challenge_id,
+                func.min(Submission.submitted_at).label("solved_at"),
+            )
+            .where(Submission.has_succeeded.is_(True))
+            .group_by(Submission.user_id, Submission.challenge_id)
+            .subquery("solved")
+        )
+
+        stmt = (
+            select(
+                solved_subq.c.user_id,
+                User.username,
+                solved_subq.c.solved_at,
+                Challenge.points,
+            )
+            .join(Challenge, Challenge.id == solved_subq.c.challenge_id)
+            .join(User, User.id == solved_subq.c.user_id)
+            .order_by(solved_subq.c.user_id, solved_subq.c.solved_at)
+        )
+
+        result = await self.db.execute(stmt)
+        rows = result.all()
+
+        timelines: dict[int, dict[str, Any]] = {}
+
+        for user_id, username, solved_at, points in rows:
+            uid = int(user_id)
+            if uid not in timelines:
+                timelines[uid] = {"user_id": uid, "username": username, "timeline": [], "_total": 0}
+            timelines[uid]["_total"] += int(points)
+            timelines[uid]["timeline"].append(
+                {"time": solved_at.isoformat(), "points": timelines[uid]["_total"]}
+            )
+
+        out: list[dict[str, Any]] = []
+        for entry in timelines.values():
+            entry.pop("_total", None)
+            out.append(entry)
+
+        # sort output by user_id for determinism
+        out.sort(key=lambda e: e["user_id"])
+
+        return [UserTimeline.model_validate(o) for o in out]
 
     async def get_users_with_points(self) -> Sequence[UserWithPoints]:
         """
