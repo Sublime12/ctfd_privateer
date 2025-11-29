@@ -14,6 +14,7 @@ import { useMe } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
 import JoinTeamModal from '@/components/teams/JoinTeamModal.vue';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
 
 const dialog = useDialogStore();
 const queryClient = useQueryClient();
@@ -33,20 +34,27 @@ async function createTeam() {
 const teamLeave = useLeaveTeamMutation();
 const leaveErrorMsg = shallowRef('');
 async function tryLeave() {
-  leaveErrorMsg.value = '';
-  console.log('trying to leave ', me.value.team);
+  dialog.show(ConfirmDialog, {
+    message: `Veuillez confirmer votre retrait de l'équipage ${me.value.team}?`,
+    confirmText: 'Quitter',
+    cancelText: 'Annuler',
+    onConfirm: async () => {
+      leaveErrorMsg.value = '';
+      console.log('trying to leave ', me.value.team);
 
-  try {
-    await teamLeave.mutateAsync(me.value.team);
-    queryClient.invalidateQueries(['me']);
-  } catch (err: any) {
-    console.log(err);
-    if (err?.response?.status === 490) {
-      leaveErrorMsg.value = `Vous n'etes plus membre de cette équipe. Il est recommandé de se reconnecter`;
-    } else {
-      leaveErrorMsg.value = "Erreur lors de la tentative de quitter l'équipe";
-    }
-  }
+      try {
+        await teamLeave.mutateAsync(me.value.team);
+        queryClient.invalidateQueries(['me']);
+      } catch (err: any) {
+        console.log(err);
+        if (err?.response?.status === 490) {
+          leaveErrorMsg.value = `Vous n'etes plus membre de cette équipe. Il est recommandé de se reconnecter`;
+        } else {
+          leaveErrorMsg.value = "Erreur lors de la tentative de quitter l'équipe";
+        }
+      }
+    },
+  });
 }
 
 function openModal() {
