@@ -1,10 +1,10 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import HTTPException
+from fastapi import status, HTTPException
 
 from auth.models import User
-from team.datamodels import TeamCreate
+from team.datamodels import TeamCreate, TeamLeave
 from team.service import TeamService
 
 
@@ -23,12 +23,15 @@ def service(mock_db):
     return service
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_get_all(service, mock_db):
-    mock_db.execute.return_value.all.return_value = [
+    execute_result = MagicMock()
+    execute_result.all.return_value = [
         ("Red", 3),
         ("Blue", 1),
     ]
+
+    mock_db.execute = AsyncMock(return_value=execute_result)
 
     result = await service.get_all()
 
@@ -41,7 +44,7 @@ async def test_get_all(service, mock_db):
     mock_db.execute.assert_called_once()
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_get_members(service, mock_db):
     fake_users = [
         User(username="Davey jones", team="Red", team_captain=True),
@@ -63,7 +66,7 @@ async def test_get_members(service, mock_db):
     mock_db.execute.assert_called_once()
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_join_team(service):
     service.user_service.update_user_from_username = AsyncMock(return_value="OK")
 
@@ -79,7 +82,7 @@ async def test_join_team(service):
     assert user_update.team_captain is False
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_create_team_success(service, mock_db):
     mock_db.scalar.return_value = False
 
@@ -100,7 +103,7 @@ async def test_create_team_success(service, mock_db):
     assert update.team_captain is True
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_create_team_conflict(service, mock_db):
     mock_db.scalar.return_value = True
 
@@ -113,3 +116,36 @@ async def test_create_team_conflict(service, mock_db):
     assert "Team already exists" in exc.value.detail
 
     service.user_service.update_user_from_username.assert_not_called()
+
+
+@pytest.mark.anyio
+async def test_leave_team(service, mock_db):
+    fake_user = [
+        User(username="Davey jones", team="Red", team_captain=True),
+    ]
+
+    mock_result = MagicMock()
+    mock_result.scalars.return_value.all.return_value = fake_user
+    mock_db.execute.return_value = mock_result
+
+    result = await service.leave_team(TeamLeave(**{"team": "Red", "username": "Davey jones"}))
+
+    assert result is None
+    service.user_service.update_user_from_username.assert_called_once()
+
+    args, _ = service.user_service.update_user_from_username.call_args
+    assert args[0] == "Davey jones"
+    user_update = args[1]
+    assert user_update.team == None
+    assert user_update.team_captain is False
+
+
+@pytest.mark.anyio
+async def test_leave_team_wrong_team(service, mock_db):
+    mock_db.scalar = AsyncMock(return_value=False)
+
+    with pytest.raises(HTTPException) as exc:
+        await service.leave_team(TeamLeave(**{"team": "Red", "username": "Davey jones"}))
+
+    assert exc.value.status_code == status.HTTP_409_CONFLICT
+    assert exc.value.detail == "User is not a member of this team"

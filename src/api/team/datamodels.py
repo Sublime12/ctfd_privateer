@@ -16,3 +16,9 @@ class TeamMember(BaseModel):
 class TeamCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     team: str | None = None
+
+
+class TeamLeave(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    team: str
+    username: str

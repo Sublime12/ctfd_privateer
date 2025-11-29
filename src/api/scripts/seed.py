@@ -6,6 +6,7 @@ from sqlalchemy import delete, insert
 
 from auth.models import User
 from challenge.models import Challenge
+from orchestration.models import Orchestration
 from core.db import get_session
 from setup.models.setting import Setting
 
@@ -198,6 +199,10 @@ async def truncate():
     of dependencies.
     """
     print("Truncating all tables")
+    print("Truncating orchestrations => challenges")
+    async for session in get_session():
+        await session.execute(delete(Orchestration))
+        await session.commit()
     print("Truncating challenges")
     async for session in get_session():
         await session.execute(delete(Challenge))
