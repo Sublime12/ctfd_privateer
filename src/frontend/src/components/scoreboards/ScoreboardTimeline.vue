@@ -15,14 +15,19 @@ const timelines = computed(() => {
   }
   return usersTimeline.value.map((u) => {
     const lastDate = times.value.at(-1)!;
+    const firstDate = times.value.at(0)!;
 
     const repeatLast: Point = {
       points: u.timeline.at(-1)!.points,
       time: lastDate,
     };
+    const repeatFirst: Point = {
+      points: 0,
+      time: firstDate!,
+    };
     // for every timeline, add the last date with the cumulative
     // score so the graph does not go down
-    const timeline = [...u.timeline, repeatLast];
+    const timeline = [repeatFirst, ...u.timeline, repeatLast];
     const user = {
       user_id: u.user_id,
       username: u.username,
