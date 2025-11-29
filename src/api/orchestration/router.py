@@ -262,7 +262,10 @@ async def create_orchestration_and_build(
     return build, orchestration
 
 
-docker_client = docker.from_env()
+def get_docker_client():
+    return docker.from_env()
+
+
 SUBDOMAIN_SUFFIX = "chals.privateer.localhost"
 
 
@@ -293,6 +296,7 @@ async def start_instance(
     db: AsyncSession = Depends(get_session),
     user_id: int = Depends(require_user),
 ):
+    docker_client = get_docker_client()
     orchestration = await db.scalar(
         select(Orchestration).where(Orchestration.challenge_id == challenge_id)
     )
@@ -379,6 +383,7 @@ async def start_instance(
 
 
 def run_build(build: Build, orchestration: Orchestration, context_dir: str) -> None:
+    docker_client = get_docker_client()
     tag = f"orchestr_{orchestration.id}_build_{build.id}:v1"
     _, logs = docker_client.images.build(
         path=str(Path(context_dir)),
@@ -419,6 +424,8 @@ def start_instance_from_build(build: Build, user_id: int, host: str) -> Instance
         ),
     }
 
+    docker_client = get_docker_client()
+
     container = docker_client.containers.run(
         image=build.image_tag,
         detach=True,
@@ -447,6 +454,7 @@ async def stop_instance(
     db: AsyncSession = Depends(get_session),
     user_id: int = Depends(require_user),
 ):
+    docker_client = get_docker_client()
     instance = await db.get(Instance, instance_id)
     if instance is None or instance.user_id != user_id:
         raise HTTPException(status_code=404, detail="Instance not found")
@@ -606,6 +614,7 @@ async def delete_orchestration(
     db: AsyncSession = Depends(get_session),
     user_id: int = Depends(require_user),
 ):
+    docker_client = get_docker_client()
     orchestration = await db.scalar(
         select(Orchestration).where(Orchestration.challenge_id == challenge_id)
     )
