@@ -81,6 +81,11 @@ async def test_list_team_members(async_client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_list_team_members_rejects_not_own_team(async_client: AsyncClient):
+    async def get_user_username_test(session: dict = Depends(web_session)):
+        return "XSLT"
+
+    async_client._transport.app.dependency_overrides[get_user_username] = get_user_username_test
+
     async def get_user_role_test(session: dict = Depends(web_session)):
         return Role.USER
 
@@ -121,6 +126,11 @@ async def test_list_team_members_accepts_all_teams_for_super_admins(async_client
 async def test_list_team_members_rejects_request_when_setting_is_not_teams(
     async_client: AsyncClient,
 ):
+    async def get_user_username_test(session: dict = Depends(web_session)):
+        return "ultimate_flagger"
+
+    async_client._transport.app.dependency_overrides[get_user_username] = get_user_username_test
+
     async def get_user_role_test(session: dict = Depends(web_session)):
         return Role.SUPER_ADMIN
 
