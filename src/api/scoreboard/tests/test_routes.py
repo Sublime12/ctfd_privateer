@@ -22,7 +22,7 @@ async def test_create_and_list_entries(async_client: AsyncClient):
 async def test_list_timeline(async_client: AsyncClient):
     # Provide a fake session with a uid so submissions are associated with a user
     async def web_session_test():
-        return {"uid": 999}
+        return {"uid": 1}
 
     async_client._transport.app.dependency_overrides[web_session] = web_session_test
 
