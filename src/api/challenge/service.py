@@ -11,9 +11,9 @@ from sqlalchemy import delete, insert, select
 from challenge.models import Challenge as ChallengeDB
 from challenge.models import ChallengeFile
 from core.db import get_session
+from notifications.broadcaster import manager as notifications_manager
 from orchestration.models.build import Build
 from orchestration.models.orchestration import Orchestration
-from notifications.broadcaster import manager as notifications_manager
 
 from .datamodels import (
     Challenge,

@@ -7,7 +7,6 @@ Create Date: 2025-11-28 23:39:17.419622
 
 from collections.abc import Sequence
 
-import sqlalchemy as sa
 from alembic import op
 
 revision: str = "bca4f0b892a2"
@@ -40,9 +39,7 @@ def upgrade() -> None:
     )
 
     # orchestrations.active_build_id → builds.id  (SET NULL when build is deleted)
-    op.drop_constraint(
-        "orchestrations_active_build_id_fkey", "orchestrations", type_="foreignkey"
-    )
+    op.drop_constraint("orchestrations_active_build_id_fkey", "orchestrations", type_="foreignkey")
     op.create_foreign_key(
         "orchestrations_active_build_id_fkey",
         "orchestrations",
@@ -74,9 +71,7 @@ def downgrade() -> None:
         ["id"],
     )
 
-    op.drop_constraint(
-        "orchestrations_active_build_id_fkey", "orchestrations", type_="foreignkey"
-    )
+    op.drop_constraint("orchestrations_active_build_id_fkey", "orchestrations", type_="foreignkey")
     op.create_foreign_key(
         "orchestrations_active_build_id_fkey",
         "orchestrations",

@@ -348,7 +348,8 @@ async def start_instance(
 
     label = f"{base}" if mode == "global" else f"{base}-u{user_id}"
 
-    if len(label) > 63:
+    MAX = 63
+    if len(label) > MAX:
         raise HTTPException(status_code=400, detail="Resulting hostname is too long")
 
     host = f"{label}.{SUBDOMAIN_SUFFIX}"
@@ -359,7 +360,8 @@ async def start_instance(
         if "already in use" in str(e):
             raise HTTPException(
                 status_code=409,
-                detail="An instance container with this name already exists. Try stopping it first.",
+                detail="An instance container with this name already exists."
+                + "Try stopping it first.",
             ) from e
         raise HTTPException(status_code=500, detail="Docker start failed") from e
 
