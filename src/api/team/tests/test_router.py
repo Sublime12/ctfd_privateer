@@ -214,3 +214,53 @@ async def test_create_team_rejects_request_when_setting_is_not_teams(async_clien
     payload = {"team": new_team_name}
     r = await async_client.post("/api/teams/", json=payload)
     assert r.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.anyio
+async def test_leave_team_removes_logged_in_user_from_team(
+    async_client: AsyncClient,
+):
+    async def get_user_username_test(session: dict = Depends(web_session)):
+        return "COBOL"
+
+    async_client._transport.app.dependency_overrides[get_user_username] = get_user_username_test
+
+    async def get_user_role_test(session: dict = Depends(web_session)):
+        return Role.USER
+
+    async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
+
+    def override_settings_service():
+        return MockSettingsService({"mode": CTFMode.TEAMS})
+
+    async_client._transport.app.dependency_overrides[get_settings_service] = (
+        override_settings_service
+    )
+
+    r = await async_client.put("/api/teams/Zombie tech/leave")
+    assert r.status_code == status.HTTP_204_NO_CONTENT
+
+
+@pytest.mark.anyio
+async def test_leave_team_members_rejects_request_when_setting_is_not_teams(
+    async_client: AsyncClient,
+):
+    async def get_user_username_test(session: dict = Depends(web_session)):
+        return "ultimate_flagger"
+
+    async_client._transport.app.dependency_overrides[get_user_username] = get_user_username_test
+
+    async def get_user_role_test(session: dict = Depends(web_session)):
+        return Role.SUPER_ADMIN
+
+    async_client._transport.app.dependency_overrides[get_user_role] = get_user_role_test
+
+    def override_settings_service():
+        return MockSettingsService({"mode": CTFMode.SOLO})
+
+    async_client._transport.app.dependency_overrides[get_settings_service] = (
+        override_settings_service
+    )
+
+    r = await async_client.put("/api/teams/Zombie tech/leave")
+    assert r.status_code == status.HTTP_403_FORBIDDEN

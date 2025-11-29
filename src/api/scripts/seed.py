@@ -170,7 +170,12 @@ user_pirate_c = {
     "administrator": False,
     "team": "Terror on the high sea",
 }
-user_dead_tech_a = {"username": "COBOL", "administrator": False, "team": "Zombie tech"}
+user_dead_tech_a = {
+    "username": "COBOL",
+    "administrator": False,
+    "team": "Zombie tech",
+    "team_captain": True,
+}
 user_dead_tech_b = {"username": "XSLT", "administrator": False, "team": "Zombie tech"}
 super_admins = os.getenv("SUPER_ADMINS", "").split(";")
 all_users = [
