@@ -63,6 +63,8 @@ api-class-diagram:
 	pyreverse -o puml -p main src/api
 test-frontend:
 	docker exec --env-file .env -it frontend npm --prefix /app run test
+frontend-install:
+	docker exec --env-file .env -it frontend npm --prefix /app install
 
 certs-install:
 	script/install-local-certs.sh

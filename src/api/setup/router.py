@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.router import register_user_and_login
 from core.db import get_session
+from setup.models.enums import CTFMode
 from setup.models.setting import Setting
 
 router = APIRouter()
@@ -19,7 +20,7 @@ class SetupRequest(BaseModel):
     slogan: str
     username: str = Field(min_length=3, max_length=50)
     password: str = Field(min_length=8, max_length=255)
-    mode: str
+    mode: CTFMode
 
 
 class SetupOut(BaseModel):
@@ -39,12 +40,6 @@ async def is_setup(db: DbSession):
 
 @router.post("/setup")
 async def setup(request: Request, setup: SetupRequest, db: DbSession):
-    if setup.mode != "user":
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Le mode peut juste être user",
-        )
-
     await register_user_and_login(request, db, setup.username, setup.password, admin=True)
     name = Setting(key="name", value=setup.name)
     desc = Setting(key="description", value=setup.description)

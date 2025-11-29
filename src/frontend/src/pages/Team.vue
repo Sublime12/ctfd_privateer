@@ -11,12 +11,15 @@ import {
 } from '@/components/teams/composables/teams';
 import { useMe } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
+import JoinTeamModal from '@/components/teams/JoinTeamModal.vue';
+import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
+
+const dialog = useDialogStore();
 const queryClient = useQueryClient();
 const { data: me } = useMe();
-const teamName = ref(me.value.team);
-const { data: members, isFetching } = useListTeamMembersQuery(teamName, {
-  enabled: !!me.team,
-});
+const membersQuery = useListTeamMembersQuery(computed(() => me?.value?.team));
+const members = membersQuery.data;
+const isFetching = membersQuery.isFetching;
 const newTeam = ref('');
 const { mutateAsync: teamCreate, isLoading, isError, error } = useCreateTeamMutation();
 async function createTeam() {
@@ -24,6 +27,12 @@ async function createTeam() {
     teamName: newTeam.value,
   });
 }
+
+function openModal() {
+  dialog.show(JoinTeamModal, { team: me.team }, { dialogType: 'join-team' });
+}
+
+const showJoin = ref(false);
 </script>
 
 <template>
@@ -53,7 +62,6 @@ async function createTeam() {
         </div>
       </div>
     </div>
-
     <div v-else class="space-y-3 py-4">
       <div class="flex flex-row space-y-2">
         <span class="font-semibold">Vous n'êtes pas actuellemement membre d'une équipe.</span>
@@ -73,6 +81,21 @@ async function createTeam() {
           Enregistrer
         </button>
       </div>
+    </div>
+    <div
+      @click="openModal()"
+      role="button"
+      tabindex="0"
+      @keydown.enter="openModal()"
+      :class="['m-4 flex cursor-pointer items-center justify-center rounded-2xl']"
+    >
+      <button
+        @click.stop="openModal()"
+        class="w-fit cursor-pointer rounded bg-blue-500 px-4 py-2 text-white"
+        type="button"
+      >
+        Rejoindre une equipe
+      </button>
     </div>
   </div>
 </template>
