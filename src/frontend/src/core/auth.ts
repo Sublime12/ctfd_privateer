@@ -1,7 +1,7 @@
 import cookie from 'js-cookie';
 import api from './api';
 import { computed } from 'vue';
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 
 export type LoginPayload = { username: string; password: string };
 export type RegisterPayload = { username: string; password: string };
@@ -114,6 +114,8 @@ export interface User {
   username: string;
   administrator?: boolean;
   affiliation: string;
+  team: string;
+  team_captain: boolean;
 }
 
 export async function me() {
@@ -139,7 +141,6 @@ export function useMe() {
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
-
   const isAuth = computed(() => !!query.data.value);
 
   return {

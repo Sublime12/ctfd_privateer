@@ -1,4 +1,5 @@
 import Challenge from './pages/Challenge.vue';
+import Profile from './pages/Profile.vue';
 import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from './pages/auth/Login.vue';
@@ -9,11 +10,11 @@ import Scoreboard from './pages/Scoreboard.vue';
 import Setup from './pages/Setup.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
-import Profile from './pages/Profile.vue';
 import Layout from './pages/admin/Layout.vue';
 import Dashboard from './pages/admin/Dashboard.vue';
 import Orchestration from './pages/admin/Orchestration.vue';
 import Upload from './pages/admin/Upload.vue';
+import Team from './pages/Team.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -49,6 +50,8 @@ const routes = [
       },
     ],
   },
+  { path: '/team', component: Team, meta: { auth: true } },
+  { path: '/auth/profile', component: Profile, meta: { auth: true } },
 ];
 
 export const router = createRouter({

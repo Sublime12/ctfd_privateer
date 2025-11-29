@@ -22,6 +22,7 @@ const authLinks = reactive([
   { name: 'Challenges', path: '/challenges' },
   { name: 'Classement', path: '/scoreboards' },
   { name: 'Profil', path: '/profile' },
+  { name: 'Équipe', path: '/team' },
   { name: 'Paramètres', path: '/settings/profile' },
   { name: 'Déconnexion', path: '/auth/logout' },
 ]);

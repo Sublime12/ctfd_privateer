@@ -47,8 +47,7 @@ const isEditing = ref(Boolean(editMode?.value ?? false));
 const notFound = ref(false);
 const loading = ref(false);
 
-const meQuery = useMe();
-const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+const { isAdmin } = useMe();
 
 type ChallengeFile = {
   id: number;
@@ -202,7 +201,8 @@ async function save() {
       challenge.value.id = challengeId as any;
     }
 
-    console.log('Saved challenge (server DB):', resp.data);
+    // Avoid logging potentially sensitive fields (like flags) from the server response.
+    console.log('Saved challenge (id):', resp.data?.id, 'name:', resp.data?.name);
 
     if (selectedFile.value) {
       await uploadChallengeFile(challengeId);
@@ -211,7 +211,11 @@ async function save() {
     try {
       const grouped = await listChallenges();
       queryClient.setQueryData(['challenges'], grouped);
-      console.log('Refetched grouped challenges and updated cache:', grouped);
+      // Log only non-sensitive metadata to avoid leaking data to the browser console.
+      console.log(
+        'Refetched grouped challenges and updated cache: groups=',
+        Object.keys(grouped).length,
+      );
     } catch (err) {
       console.error('Failed to refresh challenges list after save', err);
     }
@@ -231,7 +235,7 @@ const { mutateAsync: submitFlag } = useSubmitFlagMutation();
 
 const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
 const isValidFlag = computed(() => {
-  console.log('sub status: ', submissionStatus.value);
+  // Don't print submissionStatus to console — it may contain sensitive info.
   if (!submissionStatus.value) {
     return false;
   }
