@@ -122,16 +122,6 @@ class ChallengeService:
         return updated
 
     async def delete_challenge(self, cid: int) -> bool:
-        orch_ids_result = await self.db.execute(
-            select(Orchestration.id).where(Orchestration.challenge_id == cid)
-        )
-        orch_ids = [oid for (oid,) in orch_ids_result.all()]
-        if orch_ids:
-            await self.db.execute(delete(Build).where(Build.orchestration_id.in_(orch_ids)))
-
-        # delete orchestrations
-        await self.db.execute(delete(Orchestration).where(Orchestration.challenge_id == cid))
-
         chal = await self.with_challenge(id=cid)
         await self.db.delete(chal)
         await self.db.flush()
