@@ -16,7 +16,11 @@ class Build(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     orchestration_id: Mapped[int] = mapped_column(
-        ForeignKey("orchestrations.id", ondelete="CASCADE")
+        ForeignKey(
+            "orchestrations.id",
+            ondelete="CASCADE",
+            name="fk_builds_orchestration_id",
+        )
     )
 
     status: Mapped[str] = mapped_column(String(32), default="pending")

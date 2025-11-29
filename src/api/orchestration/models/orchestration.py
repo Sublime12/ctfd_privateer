@@ -19,7 +19,13 @@ class Orchestration(Base):
     internal_port: Mapped[int] = mapped_column()
     bundle_path: Mapped[str] = mapped_column(Text)
     spec: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    active_build_id: Mapped[int | None] = mapped_column(ForeignKey("builds.id"), nullable=True)
+    active_build_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "builds.id",
+            name="fk_orchestrations_active_build_id",
+        ),
+        nullable=True,
+    )
     created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=func.now())
     updated_at: Mapped[datetime] = mapped_column(default=func.now())
