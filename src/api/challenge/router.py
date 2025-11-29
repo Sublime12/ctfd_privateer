@@ -107,7 +107,6 @@ async def update_challenge(
     )
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    print(updated.updated_at)
     return updated
 
 
