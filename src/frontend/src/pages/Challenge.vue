@@ -38,7 +38,7 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
     <h1>Challenges</h1>
   </div>
 
-  <div class="mb-32 flex flex-col flex-wrap items-center justify-center space-y-8 space-x-2 py-4">
+  <div class="container mx-auto mb-32 space-y-8 px-8 py-4">
     <div class="flex w-full justify-end pr-8">
       <div v-if="isAdmin">
         <button @click="openCreate" class="rounded bg-blue-600 px-4 py-2 text-white">
@@ -55,7 +55,7 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
         {{ tag }}
       </h4>
 
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <ChallengeCard
           v-for="challenge in challenges?.[tag] || []"
           :key="challenge.id"
