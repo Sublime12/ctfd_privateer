@@ -34,6 +34,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import api from '@/core/api';
 import { AlertCircleIcon } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
@@ -42,7 +43,8 @@ const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
 
 const meQuery = useMe();
-const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+const dialog = useDialogStore();
+const { isAdmin } = useMe();
 
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
 

@@ -22,6 +22,7 @@ from auth.session import RedisSessionMiddleware
 from challenge.router import router as challenge_router
 from core.db import Base, engine
 from core.settings import settings
+from notifications import router as notifications_router
 from scripts.generate_schemas import generate_database_schema
 from scripts.seed import seed, truncate, truncate_and_seed
 
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     app.include_router(submission.router)
     app.include_router(orchestration.router)
     app.include_router(team.router)
+    app.include_router(notifications_router)
 
     return app
 
