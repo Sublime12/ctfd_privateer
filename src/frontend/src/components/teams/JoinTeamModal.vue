@@ -1,39 +1,27 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, shallowRef, computed, watch } from 'vue';
+import { useQueryClient } from '@tanstack/vue-query';
 import { useFuse } from '@vueuse/integrations/useFuse';
 import { useTeamListQuery, useJoinTeamMutation } from '@/components/teams/composables/teams';
 import { Table, TableBody, TableCaption, TableHead, TableHeader } from '../ui/table';
 import TableRow from '../ui/table/TableRow.vue';
 import TableCell from '../ui/table/TableCell.vue';
 
-const props = defineProps<{ open: boolean }>();
 const emit = defineEmits(['close']);
 
 const teamQuery = ref('');
-const errorMessage = ref('');
+const errorMessage = shallowRef('');
 
 const { data: teams, isLoading } = useTeamListQuery();
 const joinMutation = useJoinTeamMutation();
 const joining = joinMutation.isPending;
 const reactiveTeams = computed(() => teams.value ?? []);
-const { results } = useFuse(reactiveTeams, {
-  fuseOptions: {
-    keys: ['name'],
-    threshold: 0.4,
-  },
-  query: teamQuery, // 🔥 bind input text to Fuse
-  matchAllWhenSearchEmpty: true,
-});
 const filteredTeams = computed(() => {
   if (!teamQuery.value) return reactiveTeams.value;
-  const r = results?.value ?? [];
-  r.forEach((res) => console.log(res));
-  return r.map((res) => res.item);
+  const searchPattern = new RegExp(teamQuery.value, 'gi');
+  return reactiveTeams.value.filter((res) => { return res.name.match(searchPattern) })
 });
-watch([reactiveTeams, filteredTeams], ([teamsVal, filteredVal]) => {
-  console.log('teamsSource:', teamsVal);
-  console.log('filteredTeams:', filteredVal);
-});
+
 
 async function tryJoin(name: string) {
   errorMessage.value = '';
@@ -41,6 +29,7 @@ async function tryJoin(name: string) {
 
   try {
     await joinMutation.mutateAsync(name);
+    queryClient.invalidateQueries(['me']);
     emit('close');
   } catch (err: any) {
     if (err?.response?.status === 404) {
@@ -61,12 +50,6 @@ function close() {
 </script>
 
 <style scoped>
-.modal-backdrop {
-  /* styling omitted for brevity */
-}
-.modal {
-  /* styling omitted for brevity */
-}
 .team-row {
   display: flex;
   justify-content: space-between;
@@ -78,19 +61,17 @@ function close() {
 }
 </style>
 <template>
-  <div v-if="open" class="modal-backdrop">
+  <div class="modal-backdrop">
     <div class="modal">
-      <h2>À bord!</h2>
+      <input v-model="teamQuery" placeholder="Filtrer les équipes..." />
 
-      <input v-model="teamQuery" placeholder="Type team name…" />
-
-      <button
+      <!-- <button
         :disabled="joining"
         class="mr-2 rounded bg-blue-500 px-3 py-1 text-white"
         @click="tryJoin(teamQuery)"
       >
         Rejoindre {{ teamQuery }}
-      </button>
+      </button> -->
 
       <p v-if="errorMessage" class="error">
         {{ errorMessage }}
@@ -99,6 +80,9 @@ function close() {
       <hr />
 
       <div v-if="isLoading">Loading teams…</div>
+      <div v-else-if="!!!teams">
+        Aucune équipe n'a été trouvée pour le CTF?
+      </div>
       <Table v-else>
         <TableCaption>Équipages disponibles</TableCaption>
         <TableHeader>
@@ -128,8 +112,6 @@ function close() {
           </TableRow>
         </TableBody>
       </Table>
-
-      <button @click="close" class="mr-2 rounded bg-red-500 px-3 py-1 text-white">Annuler</button>
     </div>
   </div>
 </template>

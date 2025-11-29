@@ -15,17 +15,17 @@ export function useListTeamMembersQuery(teamName: string) {
   const query = useQuery<TeamMember[], Error>({
     queryKey: ['teams-members'],
     queryFn: async () => {
-      const { data } = await api.get(`/teams/${teamName.value}`);
-      const members = ListTeamMembersSchema.parse(data);
-      members.sort((a, b) => {
-        if (a.is_captain) {
-          return -1;
-        } else if (b.is_captain) {
-          return 1;
-        }
-        return a.username.localeCompare(b.username);
-      });
-      return members;
+        const { data } = await api.get(`/teams/${teamName.value}`);
+        const members = ListTeamMembersSchema.parse(data);
+        members.sort((a, b) => {
+          if (a.is_captain) {
+            return -1;
+          } else if (b.is_captain) {
+            return 1;
+          }
+          return a.username.localeCompare(b.username);
+        });
+        return members;
     },
   });
 

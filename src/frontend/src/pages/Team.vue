@@ -11,9 +11,13 @@ import {
 } from '@/components/teams/composables/teams';
 import { useMe } from '@/core/auth';
 import { useQueryClient } from '@tanstack/vue-query';
+import JoinTeamModal from '@/components/teams/JoinTeamModal.vue'
+import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
+
+const dialog = useDialogStore();
 const queryClient = useQueryClient();
 const { data: me } = useMe();
-const teamName = ref(me.value.team);
+const teamName = ref(me.value?.team);
 const { data: members, isFetching } = useListTeamMembersQuery(teamName, {
   enabled: !!me.team,
 });
@@ -25,8 +29,9 @@ async function createTeam() {
   });
 }
 
-// joinTeam Modal
-import { ref } from 'vue';
+function openModal() {
+  dialog.show(JoinTeamModal, { team: me.team }, { dialogType: 'join-team' });
+}
 
 const showJoin = ref(false);
 </script>
@@ -58,7 +63,6 @@ const showJoin = ref(false);
         </div>
       </div>
     </div>
-
     <div v-else class="space-y-3 py-4">
       <div class="flex flex-row space-y-2">
         <span class="font-semibold">Vous n'êtes pas actuellemement membre d'une équipe.</span>
@@ -79,12 +83,24 @@ const showJoin = ref(false);
         </button>
       </div>
     </div>
-    <button @click="showJoin = true" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
-      Rejoindre un équipage
-    </button>
-    <JoinTeamModal :open="showJoin" @close="showJoin = false" />
-  </div>
-  <div v-else>
-    <span>You are not currently part of a team.</span>
+    <div
+      @click="openModal()"
+      role="button"
+      tabindex="0"
+      @keydown.enter="openModal()"
+      :class="[
+        'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
+      ]"
+    >
+    <button
+          @click.stop="openModal()"
+          class="cursor-pointer rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
+          type="button"
+        >
+          Rejoindre une equipe
+        </button>
+    </div>
+
+  
   </div>
 </template>

@@ -24,15 +24,15 @@ class TeamService:
         Returns the names of all teams, with the count of their members
         """
         statement = (
-            select(User.team, func.count(User.username))
+            select(User.team, func.count(User.username).label('count'))
             .where(User.team.isnot(None))
             .group_by(User.team)
         )
         results = await self.db.execute(statement)
-        res = results.scalars().all()
+        res = results.all()
 
         # TODO => fix member count read properly in next feature for joining team
-        return [Team(**{"name": n, "member_count": 1}) for n in res]
+        return [Team(**{"name": n, "member_count": c}) for n, c in res]
 
     async def get_members(self, team_name: str) -> list[TeamMember]:
         """
@@ -47,10 +47,10 @@ class TeamService:
 
     async def join_team(self, team_name: str, username: str):
         """
-        Allows a member to join a team
+        Allows a member to join a team. Different from create team, member is never a captain
         """
         return await self.user_service.update_user_from_username(
-            username, UserUpdate(**{"team": team_name})
+            username, UserUpdate(**{"team": team_name, "team_captain": False })
         )
 
     async def create_team(self, payload: TeamCreate, username: str):

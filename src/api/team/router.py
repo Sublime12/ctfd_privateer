@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, status, HTTPException
 
 from auth.acl import Action
 from auth.datamodels import MeOut
@@ -26,6 +26,7 @@ async def create_team(
     username: str = Depends(get_user_username),
 ):
     user = await service.create_team(payload, username)
+    request.state.session["team"] = team_name
     return MeOut.model_validate(user)
 
 
@@ -48,4 +49,6 @@ async def team(
 async def join_team(
     team_name: str, request: Request, service: TeamService = Depends(get_team_service)
 ):
-    return await service.join_team(team_name, request.state.session.get("username"))
+    results = await service.join_team(team_name, request.state.session.get("username"))
+    request.state.session["team"] = team_name
+    return results

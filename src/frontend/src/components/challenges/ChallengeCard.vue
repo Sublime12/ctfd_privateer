@@ -43,6 +43,7 @@ const { challenge } = toRefs(props);
 
 const meQuery = useMe();
 const isAdmin = computed(() => !!meQuery.data.value?.administrator);
+const dialog = useDialogStore();
 
 const hiddenGray = 'rgb(131 131 131 / 0.9)';
 

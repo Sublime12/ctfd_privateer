@@ -10,6 +10,7 @@ from auth.acl import Action
 from auth.datamodels import MeOut
 from auth.models.user import User
 from auth.service import UserService, get_user_service
+from auth.decorators import with_acl
 from core.db import get_session
 
 ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
@@ -27,15 +28,6 @@ def require_user(request: Request):
 class LoginFormRequest(BaseModel):
     username: str
     password: str
-
-
-class MeOut(BaseModel):
-    username: str
-    administrator: bool | None = None
-    affiliation: str
-    team: str | None
-    team_captain: bool
-
 
 async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
@@ -70,7 +62,7 @@ async def login(
 async def me(request: Request, db: DbSession, service: UserService = Depends(get_user_service)):
     username = request.state.session.get("username")
     if username:
-        user = await service.with_user_from_username(username)
+        user = await service.with_user_from_username(username, True)
         return MeOut.model_validate(user)
     raise HTTPException(status_code=401, detail="Not authenticated")
 

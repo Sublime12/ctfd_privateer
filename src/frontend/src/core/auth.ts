@@ -149,23 +149,6 @@ export function useMe() {
   };
 }
 
-export function useManager() {
-  const queryClient = useQueryClient();
-
-  function updateMe(patch: Partial<User>) {
-    queryClient.setQueryData(['me'], (old: User | undefined) => {
-      if (!old) return patch as User;
-      return { ...old, ...patch };
-    });
-  }
-
-  function refetchMe() {
-    return queryClient.invalidateQueries({ queryKey: ['me'] });
-  }
-
-  return { updateMe, refetchMe };
-}
-
 export interface ProfilePayload {
   username: string;
   affiliation?: string;

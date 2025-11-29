@@ -38,7 +38,6 @@ const ordinal = (n?: number | null) => {
   </div>
   <div class="mx-auto max-w-3xl">
     <h2 class="mt-8 text-xl font-bold">Solves</h2>
-    <div class="">
       <div class="mx-auto mt-8 flex items-center justify-center">
         <div>
           <h2 class="text-center font-medium">Pourcentage de solve</h2>
@@ -76,3 +75,5 @@ const ordinal = (n?: number | null) => {
           </TableRow>
         </TableBody>
       </Table>
+    </div>
+  </template>
