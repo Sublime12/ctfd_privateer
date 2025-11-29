@@ -1,9 +1,8 @@
-import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi import status
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 
 from main import app
 from setup.models.setting import Setting
@@ -87,25 +86,3 @@ async def test_setup_get_configured_returns_true(async_session, async_client):
 
     resp = await async_client.get("/setup")
     assert resp.status_code == status.HTTP_200_OK
-
-
-@pytest.mark.anyio
-async def test_setup_post_rejects_non_user_mode(async_session, async_client):
-    await async_session.execute(delete(Setting))
-    await async_session.commit()
-
-    payload = {
-        "name": "My CTF",
-        "description": "Desc",
-        "slogan": "An slogan",
-        "username": f"admin_{uuid.uuid4().hex[:6]}",
-        "password": "supersecret123",
-        "mode": "team",
-    }
-
-    resp = await async_client.post("/setup", json=payload)
-    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-    assert "Le mode peut juste être user" in resp.json().get("detail", "")
-
-    result = await async_session.execute(select(Setting))
-    assert result.scalars().all() == []

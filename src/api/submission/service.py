@@ -28,7 +28,7 @@ class SubmissionService:
         has_succeeded: bool | None,
         username: str | None = None,
     ) -> Submission:
-        challenge = await self.chal_service.get_challenge(cid=challenge_id)
+        challenge = await self.chal_service.get_challenge(cid=challenge_id, with_flag=True)
         assert challenge
 
         max_subs = challenge.max_submissions or 0
@@ -38,6 +38,9 @@ class SubmissionService:
                 raise HTTPException(status_code=403, detail="Max submissions reached")
 
         if not has_succeeded:
+            print("challenge flag: ", challenge.flag)
+            print("challenge flag: ", challenge.flag)
+            print("challenge flag: ", challenge.flag)
             has_succeeded = flag == challenge.flag
 
         submission: Submission = Submission()
@@ -111,7 +114,7 @@ class SubmissionService:
             return None
 
         tries = await self.get_attempts_count(challenge_id=challenge_id, user_id=user_id)
-        challenge = await self.chal_service.get_challenge(cid=challenge_id)
+        challenge = await self.chal_service.get_challenge(cid=challenge_id, with_flag=True)
         max_subs = challenge.max_submissions if challenge else None
 
         return SubmissionStatus.from_submission(latest, tries_used=tries, max_submissions=max_subs)

@@ -28,8 +28,8 @@ class UserService:
 
     async def update_user_from_username(self, username: str, payload: UserUpdate) -> User | None:
         user = await self.with_user_from_username(username)
-        for var, value in vars(payload).items():
-            setattr(user, var, value) if value is not None else None
+        for var, value in payload.model_dump(exclude_unset=True).items():
+            setattr(user, var, value)
 
         user.updated_at = datetime.now().replace(tzinfo=None)
         # force update emit via autoflush

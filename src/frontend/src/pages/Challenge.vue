@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Button } from '@/components/ui/button';
 import ChallengeCard from '@/components/challenges/ChallengeCard.vue';
 import { useListChallengesQuery } from '@/components/challenges/composables/challenges';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
@@ -25,7 +26,7 @@ function openCreate() {
     { dialogType: 'challenge' },
   );
 }
-const { data: challenges, isFetching, isError } = useListChallengesQuery();
+const { data: challenges, isLoading, isError } = useListChallengesQuery();
 
 const groupedChallenges = computed(() => challenges?.value ?? {});
 const hasChallenges = computed(() => Object.keys(groupedChallenges.value).length > 0);
@@ -38,28 +39,27 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
     <h1>Challenges</h1>
   </div>
 
-  <div class="flex flex-col flex-wrap items-center justify-center space-y-2 space-x-2 py-4">
+  <div class="container mx-auto mb-32 space-y-8 px-8 py-4">
     <div class="flex w-full justify-end pr-8">
       <div v-if="isAdmin">
-        <button @click="openCreate" class="rounded bg-blue-600 px-4 py-2 text-white">
-          Créer un challenge
-        </button>
+        <Button variant="default" @click="openCreate"> Créer un challenge </Button>
       </div>
     </div>
-    <div v-if="isFetching">Loading challenges...</div>
+    <div v-if="isLoading">Loading challenges...</div>
 
     <div v-else-if="isError">Erreur lors du chargement des challenges.</div>
 
     <div v-else-if="hasChallenges" v-for="tag in Object.keys(challenges || {})" class="">
-      <h4
-        class="my-4 flex justify-center text-2xl font-extrabold tracking-wider uppercase md:text-3xl"
-      >
+      <h4 class="my-4 text-2xl font-bold md:text-3xl">
         {{ tag }}
       </h4>
-      <div class="flex flex-row p-4">
-        <div v-for="challenge in challenges?.[tag] || []">
-          <ChallengeCard :challenge="challenge" />
-        </div>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ChallengeCard
+          v-for="challenge in challenges?.[tag] || []"
+          :key="challenge.id"
+          :challenge="challenge"
+        />
       </div>
     </div>
     <div v-else>Aucun challenge pour le moment.</div>

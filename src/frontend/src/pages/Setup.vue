@@ -271,7 +271,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
                       <SelectContent>
                         <SelectGroup>
                           <SelectItem value="user"> Utilisateur </SelectItem>
-                          <SelectItem value="team" disabled> Équipe </SelectItem>
+                          <SelectItem value="team"> Équipe </SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>

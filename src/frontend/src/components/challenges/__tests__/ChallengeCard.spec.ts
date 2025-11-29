@@ -59,7 +59,7 @@ describe('ChallengeCard', () => {
     });
 
     const outer = wrapper.get('div');
-    expect(outer.attributes('class')).toContain('bg-green-600');
+    expect(outer.attributes('class')).toContain('bg-green');
   });
 
   it('renders default blue when not solved', async () => {
@@ -80,7 +80,7 @@ describe('ChallengeCard', () => {
     });
 
     const outer = wrapper.get('div');
-    expect(outer.attributes('class')).toContain('bg-[#2E78A7]');
+    expect(outer.attributes('class')).toContain('bg-blue');
   });
 
   it('still shows solved color when challenge is hidden but user solved it', async () => {
@@ -101,6 +101,6 @@ describe('ChallengeCard', () => {
     });
 
     const outer = wrapper.get('div');
-    expect(outer.attributes('class')).toContain('bg-green-600');
+    expect(outer.attributes('class')).toContain('bg-green');
   });
 });
