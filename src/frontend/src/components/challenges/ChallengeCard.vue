@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -10,7 +9,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   useDeleteChallengeMutation,
   useSubmitFlagMutation,
@@ -20,7 +19,6 @@ import type { Challenge } from '@/components/challenges/composables/challenges';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import { toRefs, computed, ref, onMounted } from 'vue';
 import { useMe } from '@/core/auth';
 import { useCheckChallengeSolvedQuery } from '@/components/challenges/composables/challenges';
@@ -43,7 +41,6 @@ import { toast } from 'vue-sonner';
 const props = defineProps<{ challenge: Challenge }>();
 const { challenge } = toRefs(props);
 
-const dialog = useDialogStore();
 const meQuery = useMe();
 const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 
@@ -93,21 +90,6 @@ async function confirmDelete() {
   } catch (err) {
     console.error('Failed to delete challenge', err);
   }
-}
-
-function openDelete() {
-  dialog.show(ConfirmDialog, {
-    message: `Êtes-vous sûrs que vous voulez supprimer le challenge ${challenge.value.name}?`,
-    confirmText: 'Supprimer',
-    cancelText: 'Annuler',
-    onConfirm: async () => {
-      try {
-        await deleteMutation.mutateAsync(challenge.value.id);
-      } catch (err) {
-        console.error('Failed to delete challenge', err);
-      }
-    },
-  });
 }
 
 const orchestrationSummaryQuery = useQuery({
@@ -392,22 +374,58 @@ const isOpen = ref(false);
 function cancel() {
   isOpen.value = false;
 }
+
+function formatPoints(points: number) {
+  if (points > 0) {
+    return `${points} points`;
+  }
+  return `${points} point`;
+}
 </script>
 
 <template>
   <Dialog v-model:open="isOpen">
-    <DialogTrigger>Open</DialogTrigger>
     <DialogContent>
       <DialogHeader>
         <Tabs default-value="challenge">
           <TabsList>
             <TabsTrigger value="challenge">Challenge</TabsTrigger>
             <TabsTrigger v-if="isAdmin" value="edit">Modifier</TabsTrigger>
+            <TabsTrigger v-if="isAdmin" value="delete">Supprimer</TabsTrigger>
           </TabsList>
 
-          <!-- VIEW / FLAG TAB -->
+          <TabsContent value="delete">
+            <div class="mt-4">
+              <Alert variant="destructive">
+                <AlertCircleIcon />
+                <AlertTitle>Supprimer {{ challenge.name }} ?</AlertTitle>
+                <AlertDescription>
+                  <p>
+                    Cette action est définitive. Une fois supprimé, ce challenge ne pourra plus être
+                    récupéré.
+                  </p>
+                  <ul class="mt-2 list-inside list-disc space-y-1">
+                    <li>Le challenge ne sera plus visible ni jouable</li>
+                    <li>
+                      Toutes les instances liées et l'orchestration vont être arrêtées et supprimées
+                    </li>
+                  </ul>
+                </AlertDescription>
+              </Alert>
+              <Button
+                @click="isDeleteDialogOpen = true"
+                variant="destructive"
+                type="button"
+                class="mt-4 w-full"
+              >
+                Supprimer
+              </Button>
+            </div>
+          </TabsContent>
+
           <TabsContent value="challenge">
             <DialogTitle class="mt-2 text-2xl font-bold">{{ challenge.name }}</DialogTitle>
+            <div>{{ formatPoints(challenge.points) }}</div>
             <div class="mt-2 mb-4">
               <span
                 v-for="tag in challenge.tags ?? []"
@@ -549,32 +567,34 @@ function cancel() {
 
             <form class="mt-4 space-y-4" @submit.prevent="save">
               <div class="space-y-1">
-                <Label for="name">Nom</Label>
+                <Label class="mb-2" for="name">Nom</Label>
                 <Input id="name" v-model="name" />
               </div>
 
               <div class="space-y-1">
-                <Label for="description">Description</Label>
+                <Label class="mb-2" for="description">Description</Label>
                 <Textarea id="description" v-model="description" rows="4" />
               </div>
 
               <div class="space-y-1">
-                <Label for="tags">Tags (séparés par des virgules)</Label>
+                <Label class="mb-2" for="tags">Tags (séparés par des virgules)</Label>
                 <Input id="tags" v-model="tags" />
               </div>
 
               <div class="space-y-1">
-                <Label for="points">Points</Label>
+                <Label class="mb-2" for="points">Points</Label>
                 <Input id="points" type="number" v-model.number="points" class="w-32" />
               </div>
 
               <div class="space-y-1">
-                <Label for="flag-edit">Flag</Label>
+                <Label class="mb-2" for="flag-edit">Flag</Label>
                 <Input id="flag-edit" v-model="flag" />
               </div>
 
               <div class="space-y-1">
-                <Label for="max-sub">Nombre maximal de soumissions (0 pour illimité)</Label>
+                <Label class="mb-2" for="max-sub"
+                  >Nombre maximal de soumissions (0 pour illimité)</Label
+                >
                 <Input
                   id="max-sub"
                   type="number"
@@ -586,11 +606,11 @@ function cancel() {
 
               <div class="flex items-center space-x-2">
                 <Checkbox id="visible" v-model:checked="visible" />
-                <Label for="visible">Visible</Label>
+                <Label class="mb-1" for="visible">Visible</Label>
               </div>
 
               <div class="space-y-2 pt-2">
-                <Label for="file-input">Fichier du challenge</Label>
+                <Label class="mb-1" for="file-input">Fichier du challenge</Label>
                 <Input id="file-input" type="file" @change="onFileChange" />
                 <div v-if="selectedFile" class="mt-1 text-sm text-gray-600">
                   Fichier sélectionné : {{ selectedFile.name }}
@@ -629,14 +649,6 @@ function cancel() {
               </div>
 
               <div class="flex justify-between pt-4">
-                <Button
-                  type="button"
-                  variant="destructive"
-                  v-if="isAdmin"
-                  @click="isDeleteDialogOpen = true"
-                >
-                  Supprimer le challenge
-                </Button>
                 <div class="ml-auto flex gap-2">
                   <Button type="button" variant="outline" @click="cancel">Annuler</Button>
                   <Button type="submit">Enregistrer</Button>
@@ -649,17 +661,20 @@ function cancel() {
     </DialogContent>
   </Dialog>
 
-  <AlertDialog v-model:open="isDeleteDialogOpen">
+  <AlertDialog v-model:open="isDeleteDialogOpen" class="max-w-2xl">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>Supprimer ce challenge ?</AlertDialogTitle>
+        <AlertDialogTitle>Supprimer {{ challenge.name }}</AlertDialogTitle>
         <AlertDialogDescription>
-          Cette action est irréversible. Voulez-vous vraiment supprimer {{ challenge.name }} ?
+          Cette action est irréversible. Voulez-vous supprimer {{ challenge.name }} ?
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel>Annuler</AlertDialogCancel>
-        <AlertDialogAction @click="confirmDelete" variant="destructive" class="">
+        <AlertDialogAction
+          @click="confirmDelete"
+          class="bg-destructive hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60 text-white shadow-xs"
+        >
           Supprimer
         </AlertDialogAction>
       </AlertDialogFooter>
@@ -669,6 +684,7 @@ function cancel() {
   <div
     role="button"
     tabindex="0"
+    @click="isOpen = true"
     :class="[
       'm-4 flex h-60 w-[400px] cursor-pointer items-center justify-center rounded-2xl',
       cardClass,
@@ -691,30 +707,6 @@ function cancel() {
         >
           {{ tag }}
         </span>
-      </div>
-      <div v-if="isAdmin" class="mt-4 mb-4 w-full">
-        <div
-          class="w-full border-t"
-          :class="challenge.visible ? 'border-white/30' : 'border-gray-300'"
-        />
-      </div>
-      <div class="flex items-center gap-3">
-        <button
-          v-if="isAdmin"
-          class="cursor-pointer rounded-md bg-white/90 px-3 py-1 text-sm font-medium text-black hover:bg-white"
-          type="button"
-          @click="dialog.show($options, { challenge })"
-        >
-          Modifier
-        </button>
-        <button
-          v-if="isAdmin"
-          @click.stop="openDelete()"
-          class="cursor-pointer rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500"
-          type="button"
-        >
-          Supprimer
-        </button>
       </div>
     </div>
   </div>
