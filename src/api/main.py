@@ -11,6 +11,7 @@ from redis import asyncio as aioredis
 from sqlalchemy import text
 
 import auth
+import orchestration
 import scoreboard
 import setting
 import setup
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     app.include_router(challenge_router)
     app.include_router(scoreboard.router)
     app.include_router(submission.router)
+    app.include_router(orchestration.router)
     app.include_router(team.router)
 
     return app

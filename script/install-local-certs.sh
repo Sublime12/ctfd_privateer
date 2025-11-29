@@ -1,5 +1,13 @@
 #!/bin/bash
+set -e
+
+mkdir -p certs
+
 mkcert -install
-mkcert privateer.localhost privateer.pgadmin.localhost
-mv privateer.localhost+1.pem certs/
-mv privateer.localhost+1-key.pem certs/
+
+mkcert \
+  -cert-file certs/privateer.localhost.pem \
+  -key-file certs/privateer.localhost-key.pem \
+  "privateer.localhost" \
+  "*.chals.privateer.localhost" \
+  "privateer.pgadmin.localhost"
