@@ -91,7 +91,7 @@ watchEffect(() => {
 <template>
   <div v-if="isFetching">Chargement des évolutions...</div>
   <div v-else-if="isError">Erreur lors du chargement des évolutions</div>
-  <VisXYContainer :data="data" class="chart" v-else>
+  <VisXYContainer :data="data" class="chart mb-16" v-else>
     <VisLine
       :data="data"
       :x="xs"
