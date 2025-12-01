@@ -121,12 +121,16 @@ function cancel() {
 
 const submissionFlag = ref('');
 const {
-  data: mutationStatus,
-  isPending: isMutationPending,
+  data: mutationStatus, // eslint-disable-line @typescript-eslint/no-unused-vars
+  isPending: isMutationPending, // eslint-disable-line @typescript-eslint/no-unused-vars
   mutateAsync: submitFlag,
 } = useSubmitFlagMutation();
 
 const { data: submissionStatus, refetch, isFetching } = useCheckChallengeSolvedQuery(challenge);
+
+const submissionSuccess = ref(false);
+const showSubmissionResult = ref(false);
+
 const isValidFlag = computed(() => {
   console.log('sub status: ', submissionStatus.value);
   if (!submissionStatus.value) {
@@ -136,13 +140,13 @@ const isValidFlag = computed(() => {
 });
 
 async function handleFlagUpdate() {
-  const submissionStatus = await submitFlag({
+  const status = await submitFlag({
     flag: submissionFlag.value,
     challengeId: challenge.value.id,
   });
   await refetch();
 
-  submissionSuccess.value = submissionStatus.is_valid;
+  submissionSuccess.value = status.is_valid;
   showSubmissionResult.value = true;
 
   setTimeout(() => {
@@ -152,9 +156,6 @@ async function handleFlagUpdate() {
 
 const l = computed(() => isFetching && !showSubmissionResult);
 
-const submissionSuccess = ref(false);
-const showSubmissionResult = ref(false);
-
 const submissionMsg = computed(() => {
   if (submissionSuccess.value) {
     return 'The flag is correct';
@@ -163,126 +164,142 @@ const submissionMsg = computed(() => {
   }
 });
 </script>
+
 <template>
-  <div>
-    <div class="flex items-center justify-between pr-5">
-      <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
-      <div>
-        <button
-          v-if="!isEditing && isAdmin"
-          @click="isEditing = true"
-          class="rounded bg-gray-200 px-3 py-1"
-        >
-          Modifier
-        </button>
+  <transition name="popup">
+    <div class="rounded-2xl bg-white p-6 shadow-lg">
+      <div class="flex items-center justify-between pr-5">
+        <h2 class="font-barlow text-3xl font-bold">{{ name }}</h2>
+        <div>
+          <button
+            v-if="!isEditing && isAdmin"
+            @click="isEditing = true"
+            class="rounded bg-gray-200 px-3 py-1 transition hover:bg-gray-300"
+          >
+            Modifier
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3">
+        <template v-if="l">
+          <div>Loading challenge...</div>
+        </template>
+
+        <template v-else-if="notFound">
+          <div class="text-red-600">Ce challenge n'est plus disponible.</div>
+          <div class="pt-3">
+            <button
+              @click="cancel"
+              class="rounded bg-gray-200 px-3 py-1 transition hover:bg-gray-300"
+            >
+              Fermer
+            </button>
+          </div>
+        </template>
+
+        <template v-else-if="isEditing">
+          <div class="flex flex-col space-y-2">
+            <label class="font-medium">Nom</label>
+            <input v-model="name" class="rounded border p-2" />
+
+            <label class="font-medium">Description</label>
+            <textarea v-model="description" class="rounded border p-2" rows="4"></textarea>
+
+            <label class="font-medium">Tags (séparés par des virgules)</label>
+            <input v-model="tags" class="rounded border p-2" />
+
+            <label class="font-medium">Points</label>
+            <input type="number" v-model.number="points" class="w-32 rounded border p-2" />
+
+            <label class="font-medium">Flag</label>
+            <input v-model="flag" class="rounded border p-2" />
+
+            <label class="inline-flex items-center">
+              <input type="checkbox" v-model="visible" class="mr-2" /> Visible
+            </label>
+
+            <div class="pt-3">
+              <button
+                @click="save"
+                class="mr-2 rounded bg-blue-500 px-3 py-1 text-white transition hover:bg-blue-600"
+              >
+                Enregistrer
+              </button>
+              <button
+                @click="cancel"
+                class="rounded bg-gray-200 px-3 py-1 transition hover:bg-gray-300"
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="mt-2 flex flex-row items-center gap-2">
+            <span
+              v-for="tag in challenge.tags"
+              :key="tag"
+              :class="['rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm']"
+              :style="
+                challenge.visible
+                  ? {
+                      borderColor: 'rgb(59 130 246 / 1)',
+                      color: 'rgb(29 78 216 / 1)',
+                      backgroundColor: 'rgb(239 246 255 / 1)',
+                    }
+                  : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
+              "
+              style="min-width: 40px; text-align: center"
+            >
+              {{ tag }}
+            </span>
+          </div>
+          <div class="text-md pt-3" v-html="linkedDescription"></div>
+
+          <form method="post" class="pt-3">
+            <div v-if="loading">loading last flag submission</div>
+            <div
+              :class="[
+                submissionSuccess
+                  ? 'font-seminbold rounded bg-green-500 text-white'
+                  : 'font-seminbold rounded bg-red-700 text-white',
+              ]"
+              v-else-if="showSubmissionResult"
+              class="px-3 py-2"
+            >
+              {{ submissionMsg }}
+            </div>
+            <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
+              <div class="flex w-1/2 flex-col">
+                <label for="submission">Entrez le flag</label>
+                <input
+                  class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
+                  placeholder=""
+                  type="text"
+                  name="submission"
+                  id="submission"
+                  v-model="submissionFlag"
+                />
+              </div>
+              <button
+                class="h-10 w-1/2 cursor-pointer rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
+                type="button"
+                @click="handleFlagUpdate"
+              >
+                Verifier
+              </button>
+            </div>
+            <div
+              v-else
+              class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
+            >
+              The challenge has been validated
+            </div>
+          </form>
+        </template>
       </div>
     </div>
-
-    <div class="pt-3">
-      <template v-if="l">
-        <div>Loading challenge...</div>
-      </template>
-
-      <template v-else-if="notFound">
-        <div class="text-red-600">Ce challenge n'est plus disponible.</div>
-        <div class="pt-3">
-          <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Fermer</button>
-        </div>
-      </template>
-
-      <template v-else-if="isEditing">
-        <div class="flex flex-col space-y-2">
-          <label class="font-medium">Nom</label>
-          <input v-model="name" class="rounded border p-2" />
-
-          <label class="font-medium">Description</label>
-          <textarea v-model="description" class="rounded border p-2" rows="4"></textarea>
-
-          <label class="font-medium">Tags (séparés par des virgules)</label>
-          <input v-model="tags" class="rounded border p-2" />
-
-          <label class="font-medium">Points</label>
-          <input type="number" v-model.number="points" class="w-32 rounded border p-2" />
-
-          <label class="font-medium">Flag</label>
-          <input v-model="flag" class="rounded border p-2" />
-
-          <label class="inline-flex items-center">
-            <input type="checkbox" v-model="visible" class="mr-2" /> Visible
-          </label>
-
-          <div class="pt-3">
-            <button @click="save" class="mr-2 rounded bg-blue-500 px-3 py-1 text-white">
-              Enregistrer
-            </button>
-            <button @click="cancel" class="rounded bg-gray-200 px-3 py-1">Annuler</button>
-          </div>
-        </div>
-      </template>
-
-      <template v-else>
-        <div class="mt-2 flex flex-row items-center gap-2">
-          <span
-            v-for="tag in challenge.tags"
-            :key="tag"
-            :class="['rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm']"
-            :style="
-              challenge.visible
-                ? {
-                    borderColor: 'rgb(59 130 246 / 1)',
-                    color: 'rgb(29 78 216 / 1)',
-                    backgroundColor: 'rgb(239 246 255 / 1)',
-                  }
-                : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
-            "
-            style="min-width: 40px; text-align: center"
-          >
-            {{ tag }}
-          </span>
-        </div>
-        <div class="text-md pt-3" v-html="linkedDescription"></div>
-
-        <!-- Submission form left as-is -->
-        <form method="post" class="pt-3">
-          <div v-if="loading">loading last flag submission</div>
-          <div
-            :class="[
-              submissionSuccess
-                ? 'font-seminbold rounded bg-green-500 text-white'
-                : 'font-seminbold rounded bg-red-700 text-white',
-            ]"
-            v-else-if="showSubmissionResult"
-          >
-            {{ submissionMsg }}
-          </div>
-          <div class="flex items-end justify-between space-x-3" v-else-if="!isValidFlag">
-            <div class="flex w-1/2 flex-col">
-              <label for="submission">Entrez le flag</label>
-              <input
-                class="h-10 w-full rounded-md border-2 border-gray-200 focus:outline-blue-400"
-                placeholder=""
-                type=""
-                name="submission"
-                id="submission"
-                v-model="submissionFlag"
-              />
-            </div>
-            <button
-              class="h-10 w-1/2 cursor-pointer rounded-md border-2 bg-blue-400 font-medium text-white transition ease-in-out hover:border-blue-400 hover:bg-gray-100 hover:text-blue-400"
-              type="button"
-              @click="handleFlagUpdate"
-            >
-              Verifier
-            </button>
-          </div>
-          <div
-            v-else
-            class="font-barlow rounded bg-green-700 py-2 text-center font-semibold text-white"
-          >
-            The challenge has been validated
-          </div>
-        </form>
-      </template>
-    </div>
-  </div>
+  </transition>
 </template>

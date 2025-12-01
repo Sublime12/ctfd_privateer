@@ -36,7 +36,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         <!-- Close button -->
         <button
           @click="store.close()"
-          class="absolute top-3 right-3 rounded-md p-1 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+          class="absolute top-4 right-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-200 hover:text-gray-900"
           aria-label="Close"
         >
           <span class="text-lg">✕</span>

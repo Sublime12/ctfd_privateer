@@ -62,58 +62,51 @@
   .link-underline {
     @apply font-barlow relative inline-block text-[1.25rem] leading-none tracking-[0.025em] after:absolute after:bottom-[-4px] after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:bg-white after:transition-all after:duration-300 hover:after:w-full;
   }
-  /* --- Popup: fondu de l’overlay + zoom leger de la carte --- */
-
-  /* Overlay fade */
-  .popup-enter-from,
-  .popup-leave-to {
-    opacity: 0;
+  /* --- Popup: animation "in your face" (scale 0.8 → 1.02 → 1) --- */
+  @keyframes popup-bounce-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.8) translateY(30px);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.02) translateY(0);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
   }
 
-  .popup-enter-active,
+  @keyframes popup-bounce-out {
+    0% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1.02) translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.9) translateY(10px);
+    }
+  }
+
+  .popup-enter-active {
+    animation: popup-bounce-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+
   .popup-leave-active {
-    transition: opacity 0.22s ease-out;
+    animation: popup-bounce-out 0.24s ease-in;
+    will-change: opacity, transform;
   }
 
-  .popup-enter-to,
-  .popup-leave-from {
-    opacity: 1;
-  }
-
-  /* Card zoom */
-  .popup-enter-from .card {
-    transform: scale(0.97) translateY(6px);
-    opacity: 0;
-  }
-  .popup-enter-active .card,
-  .popup-leave-active .card {
-    transition:
-      transform 0.22s ease,
-      opacity 0.22s ease;
-    will-change: transform, opacity;
-  }
-  .popup-enter-to .card {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-  .popup-leave-from .card {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-  .popup-leave-to .card {
-    transform: scale(0.98) translateY(2px);
-    opacity: 0;
-  }
-
-  /* Respect des preferences d’animation */
   @media (prefers-reduced-motion: reduce) {
     .popup-enter-active,
     .popup-leave-active {
-      transition: none;
-    }
-    .popup-enter-active .card,
-    .popup-leave-active .card {
-      transition: none;
+      animation: none;
     }
   }
 
