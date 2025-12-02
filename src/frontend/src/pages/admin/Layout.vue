@@ -52,7 +52,7 @@ const currentSectionTitle = computed(
               <div
                 class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
               >
-                <GalleryVerticalEnd class="size-4" />
+                <img class="rounded" :src="`https://ui-avatars.com/api/?name=${me?.username}`" :alt="me?.username">
               </div>
               <div class="ml-2 flex flex-col">
                 <span class="truncate font-semibold">
