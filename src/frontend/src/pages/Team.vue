@@ -65,7 +65,7 @@ const showJoin = ref(false);
 </script>
 
 <template>
-  <div class="mb-16 bg-zinc-100 py-24 text-center text-4xl font-bold">
+  <div class="mb-16 bg-muted py-24 text-center text-4xl font-bold">
     <h1>Équipe</h1>
   </div>
 

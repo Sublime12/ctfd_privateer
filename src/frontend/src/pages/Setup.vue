@@ -113,7 +113,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
 </script>
 
 <template>
-  <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
+  <div class="bg-muted py-24 text-center text-4xl font-bold">
     <h1>Setup</h1>
   </div>
   <div class="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">

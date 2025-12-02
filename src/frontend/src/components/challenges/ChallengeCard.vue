@@ -57,7 +57,7 @@ const isSolved = computed(() => !!solvedQuery.data?.value?.is_valid);
 const cardClass = computed(() => {
   if (isSolved.value) return 'bg-green-500/50 border border-green-800';
   return challenge.value.visible
-    ? 'bg-blue-500/50 border border-blue-800 text-gray-950'
+    ? 'bg-challenge/50 border border-challenge text-gray-950'
     : 'bg-gray-500/50 border border-gray-800';
 });
 
@@ -72,13 +72,9 @@ const textColorClass = computed(() => {
 
 const tagInlineStyle = computed(() => {
   if (isSolved.value || challenge.value.visible) {
-    return {
-      borderColor: 'rgb(59 130 246 / 1)',
-      color: 'rgb(29 78 216 / 1)',
-      backgroundColor: 'rgb(239 246 255 / 1)',
-    };
+    return 'bg-background border-challenge text-challenge'
   }
-  return { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' };
+  return 'bg-transparent color-gray-500 border-gray-500'
 });
 
 const deleteMutation = useDeleteChallengeMutation();
@@ -434,16 +430,7 @@ function formatPoints(points: number) {
               <span
                 v-for="tag in challenge.tags ?? []"
                 :key="tag"
-                :class="['my-4 mr-2 rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm']"
-                :style="
-                  challenge.visible
-                    ? {
-                        borderColor: 'rgb(59 130 246 / 1)',
-                        color: 'rgb(29 78 216 / 1)',
-                        backgroundColor: 'rgb(239 246 255 / 1)',
-                      }
-                    : { borderColor: hiddenGray, color: hiddenGray, backgroundColor: 'transparent' }
-                "
+                :class="['my-4 mr-2 rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm', tagInlineStyle]"
                 style="min-width: 40px; text-align: center"
               >
                 {{ tag }}
@@ -716,8 +703,9 @@ function formatPoints(points: number) {
           :class="[
             'rounded-md border px-3 py-0.5 text-sm font-medium',
             'max-w-20 truncate shadow-sm',
+            tagInlineStyle,
+            'bg-background',
           ]"
-          :style="tagInlineStyle"
           style="min-width: 40px; text-align: center"
         >
           {{ tag }}

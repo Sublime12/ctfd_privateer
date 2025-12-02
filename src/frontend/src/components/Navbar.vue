@@ -83,7 +83,7 @@ watch(
       :aria-pressed="open"
       :aria-label="label"
       @click="toggle"
-      class="ml-4 inline-flex h-14 w-14 cursor-pointer flex-col justify-center rounded-full border bg-zinc-50 p-2 transition-colors hover:bg-zinc-100"
+      class="ml-4 inline-flex h-14 w-14 cursor-pointer flex-col justify-center rounded-full border bg-muted p-2 transition-colors hover:bg-muted"
     >
       <svg
         viewBox="0 0 29 29"
@@ -100,7 +100,7 @@ watch(
     </button>
 
     <ul
-      class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] border bg-zinc-50 px-6 py-3 text-xl opacity-0 transition-all duration-300 ease-in-out"
+      class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] border bg-muted px-6 py-3 text-xl opacity-0 transition-all duration-300 ease-in-out"
       :class="open ? 'visible opacity-100' : 'invisible opacity-0'"
     >
       <li v-for="link in links" :key="link.path" class="elementNavbar" role="none">
