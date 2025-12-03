@@ -10,7 +10,7 @@ async def test_websocket_connect_and_disconnect():
             return None
 
     ws = FakeWS()
-    manager._connections.discard(ws)
+    manager._connections.pop(ws, None)
     assert len(manager._connections) == 0
     await manager.connect(ws)
     assert len(manager._connections) == 1
@@ -28,13 +28,13 @@ async def test_broadcast_delivers_to_registered_objects():
             self.messages.append(data)
 
     fake = FakeWS()
-    manager._connections.add(fake)
+    manager._connections[fake] = {}
 
     try:
         await manager.broadcast({"type": "test", "payload": 1})
         assert fake.messages, "fake websocket should have received a message"
     finally:
-        manager._connections.discard(fake)
+        manager._connections.pop(fake, None)
 
 
 @pytest.mark.anyio
@@ -44,10 +44,10 @@ async def test_broadcast_removes_broken_connections():
             raise RuntimeError("broken")
 
     broken = BrokenWS()
-    manager._connections.add(broken)
+    manager._connections[broken] = {}
 
     try:
         await manager.broadcast({"type": "test"})
         assert broken not in manager._connections
     finally:
-        manager._connections.discard(broken)
+        manager._connections.pop(broken, None)
