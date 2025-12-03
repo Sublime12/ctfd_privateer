@@ -2,6 +2,7 @@ import { onMounted, onBeforeUnmount, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
+import { useMe } from '@/core/auth';
 
 let socket: WebSocket | null = null;
 let reconnectTimer = 0;
@@ -44,6 +45,20 @@ function handleMessage(
           dialog.setPendingRefresh(true);
         } else {
           queryClient.invalidateQueries(['challenges']);
+        }
+      },
+      attempt: (d) => {
+        if (d.username && d.challenge_name && d.flag_attempt) {
+          toast(`${d.username} a essayé '${d.flag_attempt}' pour le challenge '${d.challenge_name}'`, {
+            duration: 6000,
+          });
+        } else if (d.username && d.flag_attempt) {
+          toast(`${d.username} a essayé '${d.flag_attempt}'`, { duration: 5000 });
+        }
+      },
+      team_member_joined: (d) => {
+        if (d.username && d.team) {
+          toast(`${d.username} a rejoint l'équipe '${d.team}'`, { duration: 6000 });
         }
       },
     };
@@ -93,7 +108,23 @@ export function useNotifications() {
   const queryClient = useQueryClient();
   const dialog = useDialogStore();
 
-  const wrapped = (ev: MessageEvent) => handleMessage(ev, queryClient, dialog);
+  const { data: me } = useMe();
+
+  const wrapped = (ev: MessageEvent) => {
+    let parsed: any | null = null;
+    try {
+      parsed = JSON.parse((ev as MessageEvent).data);
+    } catch (_e) {
+      parsed = null;
+    }
+
+    if (parsed && (parsed.type === 'attempt' || parsed.type === 'team_member_joined')) {
+      const myTeam = me.value?.team;
+      if (!myTeam || parsed.team !== myTeam) return;
+    }
+
+    handleMessage(ev, queryClient, dialog);
+  };
 
   onMounted(() => {
     connect();
