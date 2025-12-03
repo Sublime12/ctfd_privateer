@@ -52,58 +52,65 @@ class SubmissionService:
         self.db.add(submission)
         await self.db.commit()
         assert submission
+
+        username_to_use, team_name = await self._gather_user_info(submission, username)
+        challenge_name = self._get_challenge_name(challenge)
+        payload = self._build_payload(submission, username_to_use, team_name, challenge_name)
+
         try:
-            username_to_use = username
-            team_name = None
-            try:
-                user_obj = await self.db.get(User, submission.user_id)
-                if user_obj is not None:
-                    if username_to_use is None:
-                        username_to_use = getattr(user_obj, "username", None)
-                    team_name = getattr(user_obj, "team", None)
-            except Exception as exc:
-                self.logger.debug(
-                    "Failed to lookup user for notification: %s", exc, exc_info=True
-                )
-                username_to_use = username_to_use or None
-
-            challenge_name = None
-            try:
-                challenge_name = getattr(challenge, "name", None)
-            except Exception as exc:
-                self.logger.debug(
-                    "Failed to resolve challenge name for notification: %s", exc, exc_info=True
-                )
-                challenge_name = None
-
-            payload = {
-                "challenge_id": submission.challenge_id,
-                "user_id": submission.user_id,
-            }
-
-            if submission.has_succeeded:
-                payload["type"] = "solve"
-                if username_to_use:
-                    payload["username"] = username_to_use
-                if challenge_name:
-                    payload["challenge_name"] = challenge_name
-                if team_name:
-                    payload["team"] = team_name
-            else:
-                # invalid attempt
-                payload["type"] = "attempt"
-                payload["flag_attempt"] = submission.flag
-                if username_to_use:
-                    payload["username"] = username_to_use
-                if challenge_name:
-                    payload["challenge_name"] = challenge_name
-                if team_name:
-                    payload["team"] = team_name
-
             await notifications_manager.broadcast(payload)
         except Exception as exc:
             self.logger.exception("Failed to broadcast submission notification: %s", exc)
+
         return submission
+
+    async def _gather_user_info(
+        self, submission: Submission, username: str | None
+    ) -> tuple[str | None, str | None]:
+        """Return (username_to_use, team_name). Exceptions are logged and swallowed."""
+        username_to_use = username
+        team_name = None
+        try:
+            user_obj = await self.db.get(User, submission.user_id)
+            if user_obj is not None:
+                if username_to_use is None:
+                    username_to_use = getattr(user_obj, "username", None)
+                team_name = getattr(user_obj, "team", None)
+        except Exception as exc:
+            self.logger.debug("Failed to lookup user for notification: %s", exc, exc_info=True)
+
+        return username_to_use, team_name
+
+    def _get_challenge_name(self, challenge: Challenge) -> str | None:
+        return getattr(challenge, "name", None)
+
+    def _build_payload(
+        self,
+        submission: Submission,
+        username_to_use: str | None,
+        team_name: str | None,
+        challenge_name: str | None,
+    ) -> dict:
+        payload = {"challenge_id": submission.challenge_id, "user_id": submission.user_id}
+        if submission.has_succeeded:
+            payload["type"] = "solve"
+            if username_to_use:
+                payload["username"] = username_to_use
+            if challenge_name:
+                payload["challenge_name"] = challenge_name
+            if team_name:
+                payload["team"] = team_name
+        else:
+            payload["type"] = "attempt"
+            payload["flag_attempt"] = submission.flag
+            if username_to_use:
+                payload["username"] = username_to_use
+            if challenge_name:
+                payload["challenge_name"] = challenge_name
+            if team_name:
+                payload["team"] = team_name
+
+        return payload
 
     async def get_latest(self, challenge_id: int, user_id: int) -> Submission | None:
         result = await self.db.execute(

@@ -49,9 +49,12 @@ function handleMessage(
       },
       attempt: (d) => {
         if (d.username && d.challenge_name && d.flag_attempt) {
-          toast(`${d.username} a essayé '${d.flag_attempt}' pour le challenge '${d.challenge_name}'`, {
-            duration: 6000,
-          });
+          toast(
+            `${d.username} a essayé '${d.flag_attempt}' pour le challenge '${d.challenge_name}'`,
+            {
+              duration: 6000,
+            },
+          );
         } else if (d.username && d.flag_attempt) {
           toast(`${d.username} a essayé '${d.flag_attempt}'`, { duration: 5000 });
         }
