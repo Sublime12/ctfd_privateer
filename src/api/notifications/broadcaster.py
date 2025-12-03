@@ -6,7 +6,6 @@ from starlette.websockets import WebSocket
 
 
 class NotificationManager:
-
     def __init__(self):
         self._connections: dict[WebSocket, dict[str, Any]] = {}
         self._lock = asyncio.Lock()

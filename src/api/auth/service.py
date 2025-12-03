@@ -1,3 +1,4 @@
+from contextlib import suppress
 from datetime import datetime
 
 from fastapi import Depends, HTTPException
@@ -34,23 +35,15 @@ class UserService:
             setattr(user, var, value) if value is not None else None
 
         user.updated_at = datetime.now().replace(tzinfo=None)
-        # force update emit via autoflush
         await self.db.flush()
         await self.db.commit()
         await self.db.refresh(user)
-        # Broadcast if user joined a team (team changed to non-empty)
-        try:
+        with suppress(Exception):
             new_user = await self.with_user_from_username(username)
             new_team = getattr(new_user, "team", None)
             if new_team and new_team != old_team:
                 payload = {"type": "team_member_joined", "team": new_team, "username": username}
-                try:
+                with suppress(Exception):
                     await notifications_manager.broadcast(payload)
-                except Exception:
-                    # Don't fail the update if broadcasting fails
-                    pass
-        except Exception:
-            # ignore broadcast errors
-            pass
 
         return await self.with_user_from_username(username)
