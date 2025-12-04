@@ -72,9 +72,9 @@ const textColorClass = computed(() => {
 
 const tagInlineStyle = computed(() => {
   if (isSolved.value || challenge.value.visible) {
-    return 'bg-background border-challenge text-challenge'
+    return 'bg-background border-challenge text-challenge';
   }
-  return 'bg-transparent color-gray-500 border-gray-500'
+  return 'bg-transparent color-gray-500 border-gray-500';
 });
 
 const deleteMutation = useDeleteChallengeMutation();
@@ -430,7 +430,10 @@ function formatPoints(points: number) {
               <span
                 v-for="tag in challenge.tags ?? []"
                 :key="tag"
-                :class="['my-4 mr-2 rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm', tagInlineStyle]"
+                :class="[
+                  'my-4 mr-2 rounded-md border px-3 py-0.5 text-sm font-medium shadow-sm',
+                  tagInlineStyle,
+                ]"
                 style="min-width: 40px; text-align: center"
               >
                 {{ tag }}
