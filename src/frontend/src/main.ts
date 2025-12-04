@@ -8,9 +8,8 @@ import { createPinia } from 'pinia';
 
 const app = createApp(App);
 
-document.body.style.setProperty("--color-challenge", "oklch(0.64 0.21 25)");
-document.body.style.setProperty("--primary", "oklch(0.64 0.21 25)");
-document.body.classList.add('dark')
+document.body.style.setProperty('--color-challenge', 'oklch(0.64 0.21 25)');
+document.body.style.setProperty('--primary', 'oklch(0.64 0.21 25)');
 
 app.use(createPinia());
 app.use(router);

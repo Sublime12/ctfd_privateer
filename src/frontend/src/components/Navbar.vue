@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { Button } from './ui/button';
 import { getSetup, logoutOnClient, removeSetupOnClient, useMe } from '@/core/auth';
 import { useQuery } from '@tanstack/vue-query';
-import { ref, computed, watch, reactive } from 'vue';
+import { ref, computed, watch, reactive, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
 const open = ref(false);
 const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
@@ -38,7 +40,6 @@ const links = computed(() => {
   } else {
     results = [...results, ...adminLink];
   }
-  //low sortOrder means leftmost in menu
   results.sort((a, b) => {
     return a.sortOrder - b.sortOrder;
   });
@@ -71,11 +72,50 @@ watch(
   },
   { immediate: true },
 );
+
+const dark = ref(false);
+
+onMounted(() => {
+  if (typeof window === 'undefined') return;
+  const storedTheme = localStorage.getItem('theme');
+  if (storedTheme === 'dark') {
+    dark.value = true;
+    document.body.classList.add('dark');
+  } else if (storedTheme === 'light') {
+    dark.value = false;
+    document.body.classList.remove('dark');
+  }
+});
+
+watch(dark, (newVal) => {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem('theme', newVal ? 'dark' : 'light');
+});
+
+function onThemeChange() {
+  dark.value = !dark.value;
+  if (dark.value) {
+    document.body.classList.add('dark');
+  } else {
+    document.body.classList.remove('dark');
+  }
+}
 </script>
 
 <template>
+  <div>
+    <Button
+      v-if="!open"
+      variant="ghost"
+      class="absolute top-5 right-32 z-30 cursor-pointer"
+      @click="onThemeChange"
+    >
+      <span v-if="dark"> ☪ </span>
+      <span v-else> 🔆 </span>
+    </Button>
+  </div>
   <nav
-    class="font-barlow fixed top-0 right-0 z-50 flex w-max flex-row-reverse pt-3 pr-12 text-xl uppercase"
+    class="font-barlow fixed top-0 right-0 z-20 flex w-max flex-row-reverse pt-3 pr-12 text-xl uppercase"
     v-if="!isSetup"
   >
     <button
@@ -83,7 +123,7 @@ watch(
       :aria-pressed="open"
       :aria-label="label"
       @click="toggle"
-      class="ml-4 inline-flex h-14 w-14 cursor-pointer flex-col justify-center rounded-full border bg-muted p-2 transition-colors hover:bg-muted"
+      class="bg-muted hover:bg-muted ml-4 inline-flex h-14 w-14 cursor-pointer flex-col justify-center rounded-full border p-2 transition-colors"
     >
       <svg
         viewBox="0 0 29 29"
@@ -100,7 +140,7 @@ watch(
     </button>
 
     <ul
-      class="navbar font-barlow inline-flex items-center gap-4 rounded-[3.125rem] border bg-muted px-6 py-3 text-xl opacity-0 transition-all duration-300 ease-in-out"
+      class="navbar font-barlow bg-muted inline-flex items-center gap-4 rounded-[3.125rem] border px-6 py-3 text-xl opacity-0 transition-all duration-300 ease-in-out"
       :class="open ? 'visible opacity-100' : 'invisible opacity-0'"
     >
       <li v-for="link in links" :key="link.path" class="elementNavbar" role="none">
@@ -125,5 +165,3 @@ watch(
     </ul>
   </nav>
 </template>
-
-<style></style>
