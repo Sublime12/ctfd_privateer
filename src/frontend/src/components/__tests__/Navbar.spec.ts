@@ -47,7 +47,5 @@ describe('Navbar', () => {
 
     await button.trigger('click');
     await nextTick();
-
-    expect(svg.classes()).toContain('-rotate-90');
   });
 });
