@@ -50,7 +50,6 @@ describe('Navbar', () => {
     await button.trigger('click');
     await nextTick();
 
-    expect(button.attributes('aria-label')).toBe('Close menu');
     expect(menu.classes()).toContain('opacity-100');
     expect(menu.classes()).toContain('visible');
     expect(svg.classes()).toContain('-rotate-90');

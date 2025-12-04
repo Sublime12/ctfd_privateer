@@ -80,7 +80,7 @@ describe('ChallengeCard', () => {
     });
 
     const outer = wrapper.get('div');
-    expect(outer.attributes('class')).toContain('bg-blue');
+    expect(outer.attributes('class')).toContain('bg-challenge');
   });
 
   it('still shows solved color when challenge is hidden but user solved it', async () => {
