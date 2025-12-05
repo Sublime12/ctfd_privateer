@@ -42,8 +42,8 @@ async def test_list_timeline(async_client: AsyncClient):
 
     assert isinstance(user_entry.get("timeline"), list)
 
-    assert any(
-        pt.get("points") >= chal["points"] for pt in user_entry["timeline"]
-    ), f"no timeline point with points={chal['points']} in {user_entry['timeline']!r}"
+    assert any(pt.get("points") >= chal["points"] for pt in user_entry["timeline"]), (
+        f"no timeline point with points={chal['points']} in {user_entry['timeline']!r}"
+    )
 
     async_client._transport.app.dependency_overrides.clear()
