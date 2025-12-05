@@ -18,8 +18,8 @@ Ces classes sont définies dans `main.css` pour assurer la cohérence visuelle d
 >
 > ```css
 > .titre-h1::before {
->   content: "";
->   @apply block w-10 h-1 bg-black;
+>   content: '';
+>   @apply block h-1 w-10 bg-black;
 > }
 > ```
 
