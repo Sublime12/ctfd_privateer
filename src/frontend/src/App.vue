@@ -56,7 +56,6 @@ function initTheme() {
 onMounted(() => {
   initTheme();
 });
-
 </script>
 
 <template>

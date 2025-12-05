@@ -5,7 +5,7 @@ sqlalchemy-data-model-visualizer
 psycopg2-binary
 pytest
 pytest-cov
-ruff==0.6.9
+ruff==0.14.8
 alembic
 redis
 asyncpg
