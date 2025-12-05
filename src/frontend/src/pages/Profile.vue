@@ -27,7 +27,7 @@ const ordinal = (n?: number | null) => {
 </script>
 
 <template>
-  <div class="bg-zinc-100 py-24 text-center">
+  <div class="bg-muted py-24 text-center">
     <h1 class="text-4xl font-bold">{{ me?.username }}</h1>
     <div class="mt-2 text-2xl text-zinc-800">
       <span class="text-3xl">{{ ordinal(data?.rank) }}</span> place

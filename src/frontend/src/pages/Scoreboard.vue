@@ -9,7 +9,7 @@ import { watchEffect } from 'vue';
 </script>
 
 <template>
-  <div class="mb-16 bg-zinc-100 py-24 text-center text-4xl font-bold">
+  <div class="bg-muted mb-16 py-24 text-center text-4xl font-bold">
     <h1>Classement</h1>
   </div>
 

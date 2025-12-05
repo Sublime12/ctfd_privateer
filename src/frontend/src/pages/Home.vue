@@ -35,7 +35,7 @@ const { data } = useQuery({
     </h2>
   </div>
 
-  <div class="w-full bg-white py-20">
+  <div class="bg-background w-full py-20">
     <div class="mx-auto max-w-7xl px-6">
       <InfoImage
         title="Informations"

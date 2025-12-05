@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
-import { Flag, GitBranch, Hammer, Home, ServerCog } from 'lucide-vue-next';
+import { Flag, GitBranch, Hammer, Home, LayoutTemplateIcon, ServerCog } from 'lucide-vue-next';
 import { cn } from '@/lib/utils';
 import {
   Sidebar,
@@ -34,6 +34,11 @@ const items = [
     title: 'Orchestration',
     url: '/admin/orchestration',
     icon: GitBranch,
+  },
+  {
+    title: 'Thème',
+    url: '/admin/theme',
+    icon: LayoutTemplateIcon,
   },
 ];
 

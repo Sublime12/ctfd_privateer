@@ -15,6 +15,7 @@ import Dashboard from './pages/admin/Dashboard.vue';
 import Orchestration from './pages/admin/Orchestration.vue';
 import Upload from './pages/admin/Upload.vue';
 import Team from './pages/Team.vue';
+import Theme from './pages/admin/Theme.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -47,6 +48,10 @@ const routes = [
       {
         path: 'orchestration/upload',
         component: Upload,
+      },
+      {
+        path: 'theme',
+        component: Theme,
       },
     ],
   },

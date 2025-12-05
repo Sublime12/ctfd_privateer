@@ -4,7 +4,7 @@ import ProfileForm from '@/components/ProfileForm.vue';
 </script>
 
 <template>
-  <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
+  <div class="bg-muted py-24 text-center text-4xl font-bold">
     <h1>Paramètre</h1>
   </div>
   <FormLayout>

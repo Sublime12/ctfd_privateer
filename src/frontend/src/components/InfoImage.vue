@@ -17,7 +17,7 @@ withDefaults(
 
 <template>
   <!-- Wrapper responsive -->
-  <div class="w-full bg-white">
+  <div class="bg-background w-full">
     <div
       class="mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 py-12 md:flex-row md:items-start md:gap-20 md:px-8 md:py-12"
     >

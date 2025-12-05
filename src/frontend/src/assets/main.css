@@ -10,6 +10,8 @@
     sans-serif;
   --font-poppins: 'Poppins', sans-serif;
 
+  --color-challenge: oklch(0.62 0.19 260);
+
   --color-gray-50: rgb(131 131 131 / 5%);
   --color-gray-100: rgb(131 131 131 / 10%);
   --color-gray-200: rgb(131 131 131 / 20%);
@@ -262,17 +264,16 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.21 0.01 286);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.27 0.01 286);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);

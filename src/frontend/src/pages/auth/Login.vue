@@ -5,6 +5,8 @@ import type { AxiosError } from 'axios';
 import { login, type LoginPayload, type ErrorBody, loginOnClient } from '@/core/auth';
 import { router } from '@/router';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 const username = ref('');
 const password = ref('');
@@ -34,7 +36,7 @@ async function onSubmit(e: Event) {
 
 <template>
   <div class="home flex min-h-screen flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-    <div class="w-full max-w-sm space-y-10 rounded-2xl bg-white px-10 py-10">
+    <div class="bg-background w-full max-w-sm space-y-10 rounded-2xl px-10 py-10">
       <div>
         <h2 class="text-center text-2xl font-bold tracking-tight">Connexion</h2>
         <p class="text-center text-sm/6">
@@ -55,35 +57,29 @@ async function onSubmit(e: Event) {
       </div>
       <form class="space-y-5" @submit="onSubmit" novalidate>
         <div>
-          <label for="username" class="block text-sm/6 font-medium text-zinc-800"
-            >Nom d'utilisateur</label
-          >
+          <Label for="username">Nom d'utilisateur</Label>
           <div class="mt-2">
-            <input
+            <Input
               v-model="username"
               type="text"
               id="username"
               autocomplete="username"
               required
               :disabled="isPending"
-              class="focus:outline-primary block w-full rounded-md bg-zinc-50 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>
 
         <div>
-          <label for="password" class="block text-sm/6 font-medium text-zinc-800"
-            >Mot de passe</label
-          >
+          <Label for="password">Mot de passe</Label>
           <div class="mt-2">
-            <input
+            <Input
               v-model="password"
               type="password"
               id="password"
               autocomplete="current-password"
               required
               :disabled="isPending"
-              class="focus:outline-primary block w-full rounded-md bg-zinc-50 px-3 py-1.5 text-base outline-1 -outline-offset-1 outline-zinc-300 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-2 disabled:opacity-60 sm:text-sm/6"
             />
           </div>
         </div>

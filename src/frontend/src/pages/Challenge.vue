@@ -35,7 +35,7 @@ const isAdmin = computed(() => !!meQuery.data.value?.administrator);
 </script>
 
 <template>
-  <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
+  <div class="bg-muted py-24 text-center text-4xl font-bold">
     <h1>Challenges</h1>
   </div>
 
