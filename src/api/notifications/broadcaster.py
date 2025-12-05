@@ -19,6 +19,19 @@ class NotificationManager:
         async with self._lock:
             self._connections.pop(websocket, None)
 
+    async def update_meta_for_username(self, username: str, new_meta: dict[str, Any]) -> int:
+        updated = 0
+        async with self._lock:
+            for meta in self._connections.values():
+                try:
+                    if meta.get("username") == username:
+                        meta.update(new_meta)
+                        updated += 1
+                except Exception:
+                    continue
+
+        return updated
+
     async def broadcast(self, event: dict):
         message = json.dumps(event)
         to_remove: list[WebSocket] = []
