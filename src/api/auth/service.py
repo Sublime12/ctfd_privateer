@@ -43,7 +43,9 @@ class UserService:
             new_team = getattr(new_user, "team", None)
             if new_team and new_team != old_team:
                 with suppress(Exception):
-                    await notifications_manager.update_meta_for_username(username, {"team": new_team})
+                    await notifications_manager.update_meta_for_username(
+                        username, {"team": new_team}
+                    )
 
                 payload = {"type": "team_member_joined", "team": new_team, "username": username}
                 with suppress(Exception):
