@@ -6,11 +6,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from auth.models import User
-from challenge.models import Challenge
+from challenge.models import Challenge, ChallengeFile
 from core.db import Base
 from core.settings import settings
 from setup.models import Setting
 from submission.models import submission
+from orchestration.models import Build, Orchestration, Instance
 
 # must import all models so that they are acknowledged by alembic
 
