@@ -74,8 +74,6 @@ async def test_user_allowed_action():
     assert result is True
 
 
-
-
 @pytest.mark.anyio
 async def test_user_forbidden_action():
     request = make_request(method="POST", acl=sample_acl)
