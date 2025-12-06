@@ -99,6 +99,7 @@ async def leave_team(
 @with_acl(
     {
         Role.TEAM_CAPTAIN: [Action.WRITE],
+        Role.USER: [Action.WRITE],
         Role.ADMIN: [Action.WRITE],
     }
 )
@@ -112,9 +113,9 @@ async def kick_from_team(
     username: str = Depends(get_user_username),
     user_team: str = Depends(get_user_team),
 ):
+    # PROBLEM FOR FUTURE ME => Kicking a user from the team needs to clean their session
     await service.remove_from_team(
         TeamLeave(**{"team": team_name, "target": kicked_user, "username": username}),
         role,
         user_team,
     )
-    request.state.session["team"] = None

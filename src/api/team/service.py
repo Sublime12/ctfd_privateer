@@ -77,7 +77,7 @@ class TeamService:
         """
         if (
             payload.target != payload.username
-            and user_role not in set(Role.SUPER_ADMIN, Role.TEAM_CAPTAIN)
+            and user_role not in {Role.SUPER_ADMIN, Role.TEAM_CAPTAIN}
             and payload.team != caller_team
         ):
             raise HTTPException(
@@ -93,7 +93,7 @@ class TeamService:
 
         if await self.db.scalar(exists_query):
             await self.user_service.update_user_from_username(
-                payload.username, UserUpdate(**{"team": None, "team_captain": False})
+                payload.target, UserUpdate(**{"team": None, "team_captain": False})
             )
 
             need_captain_query = select(User).where(User.team == payload.team)

@@ -20,6 +20,15 @@ class UserService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    def update_from_pyd(self, user_sql, pyd_model):
+        """
+        Small utility method that will find all fields that were set in the router
+        on the given pydantic model and update the fields on the SQL user object
+        accordingly.
+        """
+        for field in pyd_model.model_fields_set:
+            setattr(user_sql, field, getattr(pyd_model, field))
+
     async def with_user_from_username(self, username: str, raise_if_none: bool = True):
         query = select(User).where(User.username == username)
         results = await self.db.execute(query)
@@ -31,9 +40,7 @@ class UserService:
     async def update_user_from_username(self, username: str, payload: UserUpdate) -> User | None:
         user = await self.with_user_from_username(username)
         old_team = getattr(user, "team", None)
-        for var, value in vars(payload).items():
-            setattr(user, var, value) if value is not None else None
-
+        self.update_from_pyd(user, payload)
         user.updated_at = datetime.now().replace(tzinfo=None)
         await self.db.flush()
         await self.db.commit()
