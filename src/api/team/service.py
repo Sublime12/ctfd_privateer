@@ -1,5 +1,5 @@
 from fastapi import Depends, HTTPException, status
-from sqlalchemy import and_, func, select, update
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.acl import Role
@@ -100,15 +100,12 @@ class TeamService:
             query_results = await self.db.execute(need_captain_query)
             left_over_members = query_results.scalars().all()
             if len(left_over_members) > 0:
+                print(left_over_members)
                 captain = next((cap for cap in left_over_members if cap.team_captain), None)
                 if captain is None:
-                    new_cap_statement = (
-                        update(User)
-                        .where(User.id == left_over_members[0].id)
-                        .values(team_captain=True)
+                    await self.user_service.update_user_from_username(
+                        left_over_members[0].username, UserUpdate(**{"team_captain": False})
                     )
-                    await self.db.execute(new_cap_statement)
-                    await self.db.commit()
             return None
 
         raise HTTPException(

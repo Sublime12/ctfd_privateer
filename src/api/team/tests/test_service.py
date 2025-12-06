@@ -4,6 +4,7 @@ import pytest
 from fastapi import HTTPException, status
 
 from auth.acl import Role
+from auth.datamodels import UserUpdate
 from auth.models import User
 from team.datamodels import TeamCreate, TeamLeave
 from team.service import TeamService
@@ -185,6 +186,33 @@ async def test_kick_team_as_team_captain(service, mock_db):
     user_update = args[1]
     assert user_update.team is None
     assert user_update.team_captain is False
+
+
+@pytest.mark.anyio
+async def test_captain_leaves_team_promotes_first_user(service, mock_db):
+    fake_users_after_captain_left = [
+        User(username="AAAAA first", team="Red", team_captain=False),
+        User(username="AAAAA Second", team="Red", team_captain=False),
+    ]
+
+    mock_result = MagicMock()
+    mock_result.scalars.return_value.all.return_value = fake_users_after_captain_left
+    mock_db.execute.return_value = mock_result
+
+    result = await service.remove_from_team(
+        TeamLeave(**{"team": "Red", "target": "Davey jones", "username": "Davey jones"}),
+        Role.TEAM_CAPTAIN,
+        "Red",
+    )
+
+    assert result is None
+    assert service.user_service.update_user_from_username.call_count == 2
+    service.user_service.update_user_from_username.assert_any_call(
+        "Davey jones", UserUpdate(**{"team": None, "team_captain": False})
+    )
+    service.user_service.update_user_from_username.assert_any_call(
+        "AAAAA first", UserUpdate(**{"team_captain": False})
+    )
 
 
 @pytest.mark.anyio
