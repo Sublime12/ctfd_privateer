@@ -158,3 +158,79 @@ async def test_leave_team_but_wrong_team(service, mock_db):
 
     assert exc.value.status_code == status.HTTP_409_CONFLICT
     assert exc.value.detail == "User is not a member of this team"
+
+
+@pytest.mark.anyio
+async def test_kick_team_as_team_captain(service, mock_db):
+    fake_users = [
+        User(username="Davey jones", team="Red", team_captain=True),
+        User(username="Rioter", team="Red", team_captain=False),
+    ]
+
+    mock_result = MagicMock()
+    mock_result.scalars.return_value.all.return_value = fake_users
+    mock_db.execute.return_value = mock_result
+
+    result = await service.remove_from_team(
+        TeamLeave(**{"team": "Red", "target": "Rioter", "username": "Davey jones"}),
+        Role.TEAM_CAPTAIN,
+        "Red",
+    )
+
+    assert result is None
+    service.user_service.update_user_from_username.assert_called_once()
+
+    args, _ = service.user_service.update_user_from_username.call_args
+    assert args[0] == "Rioter"
+    user_update = args[1]
+    assert user_update.team is None
+    assert user_update.team_captain is False
+
+
+@pytest.mark.anyio
+async def test_kick_team_as_super_admin(service, mock_db):
+    fake_users = [
+        User(username="Davey jones", team="", team_captain=True),
+        User(username="Rioter", team="Red", team_captain=False),
+    ]
+
+    mock_result = MagicMock()
+    mock_result.scalars.return_value.all.return_value = fake_users
+    mock_db.execute.return_value = mock_result
+
+    result = await service.remove_from_team(
+        TeamLeave(**{"team": "Red", "target": "Rioter", "username": "Davey jones"}),
+        Role.SUPER_ADMIN,
+        "",
+    )
+
+    assert result is None
+    service.user_service.update_user_from_username.assert_called_once()
+
+    args, _ = service.user_service.update_user_from_username.call_args
+    assert args[0] == "Rioter"
+    user_update = args[1]
+    assert user_update.team is None
+    assert user_update.team_captain is False
+
+
+@pytest.mark.anyio
+async def test_kick_team_as_captain_of_wrong_team(service, mock_db):
+    fake_users = [
+        User(username="Davey jones", team="Blue", team_captain=True),
+        User(username="Rioter", team="Red", team_captain=False),
+    ]
+
+    mock_result = MagicMock()
+    mock_result.scalars.return_value.all.return_value = fake_users
+    mock_db.execute.return_value = mock_result
+
+    with pytest.raises(HTTPException) as exc:
+        await service.remove_from_team(
+            TeamLeave(**{"team": "Red", "target": "Rioter", "username": "Davey jones"}),
+            Role.TEAM_CAPTAIN,
+            "Blue",
+        )
+
+    assert exc.value.status_code == status.HTTP_403_FORBIDDEN
+    assert exc.value.detail == "You cannot remove this member from its team"

@@ -77,7 +77,7 @@ class TeamService:
         """
         if (
             payload.target != payload.username
-            and user_role not in {Role.SUPER_ADMIN, Role.TEAM_CAPTAIN}
+            and user_role not in {Role.SUPER_ADMIN}
             and payload.team != caller_team
         ):
             raise HTTPException(
