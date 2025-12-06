@@ -21,4 +21,5 @@ class TeamCreate(BaseModel):
 class TeamLeave(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     team: str
+    target: str
     username: str

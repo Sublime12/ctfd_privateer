@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi import HTTPException, status
 
+from auth.acl import Role
 from auth.models import User
 from team.datamodels import TeamCreate, TeamLeave
 from team.service import TeamService
@@ -119,7 +120,7 @@ async def test_create_team_conflict(service, mock_db):
 
 
 @pytest.mark.anyio
-async def test_leave_team(service, mock_db):
+async def test_leave_own_team(service, mock_db):
     fake_user = [
         User(username="Davey jones", team="Red", team_captain=True),
     ]
@@ -128,7 +129,11 @@ async def test_leave_team(service, mock_db):
     mock_result.scalars.return_value.all.return_value = fake_user
     mock_db.execute.return_value = mock_result
 
-    result = await service.leave_team(TeamLeave(**{"team": "Red", "username": "Davey jones"}))
+    result = await service.remove_from_team(
+        TeamLeave(**{"team": "Red", "target": "Davey jones", "username": "Davey jones"}),
+        Role.SUPER_ADMIN,
+        "",
+    )
 
     assert result is None
     service.user_service.update_user_from_username.assert_called_once()
@@ -141,11 +146,15 @@ async def test_leave_team(service, mock_db):
 
 
 @pytest.mark.anyio
-async def test_leave_team_wrong_team(service, mock_db):
+async def test_leave_team_but_wrong_team(service, mock_db):
     mock_db.scalar = AsyncMock(return_value=False)
 
     with pytest.raises(HTTPException) as exc:
-        await service.leave_team(TeamLeave(**{"team": "Red", "username": "Davey jones"}))
+        await service.remove_from_team(
+            TeamLeave(**{"team": "Red", "target": "Davey jones", "username": "Davey jones"}),
+            Role.SUPER_ADMIN,
+            "",
+        )
 
     assert exc.value.status_code == status.HTTP_409_CONFLICT
     assert exc.value.detail == "User is not a member of this team"

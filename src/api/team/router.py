@@ -3,7 +3,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from auth.acl import Action, CoarseRole, Role
 from auth.datamodels import MeOut
 from auth.decorators import with_acl
-from auth.dependencies import authorize, get_user_role, get_user_team, get_user_username
+from auth.dependencies import (
+    authorize,
+    get_user_role,
+    get_user_team,
+    get_user_username,
+)
 from auth.service import UserService, get_user_service
 from setting.decorator import require_setting
 from setting.dependencies import check_required_setting
@@ -38,7 +43,6 @@ async def create_team(
     service: TeamService = Depends(get_team_service),
     username: str = Depends(get_user_username),
 ):
-    print(f"!!!!!!!!!! FOOBAR BAZ --------- {username}")
     user = await service.create_team(payload, username)
     return MeOut.model_validate(user)
 
@@ -79,7 +83,38 @@ async def leave_team(
     team_name: str,
     request: Request,
     service: TeamService = Depends(get_team_service),
+    role: str = Depends(get_user_role),
     username: str = Depends(get_user_username),
+    user_team: str = Depends(get_user_team),
 ):
-    await service.leave_team(TeamLeave(**{"team": team_name, "username": username}))
+    await service.remove_from_team(
+        TeamLeave(**{"team": team_name, "target": username, "username": username}),
+        role,
+        user_team,
+    )
+    request.state.session["team"] = None
+
+
+@router.put("/{team_name}/kick/{kicked_user}", status_code=status.HTTP_204_NO_CONTENT)
+@with_acl(
+    {
+        Role.TEAM_CAPTAIN: [Action.WRITE],
+        Role.ADMIN: [Action.WRITE],
+    }
+)
+@require_setting("mode", CTFMode.TEAMS, TEAMS_DISABLED_ERROR)
+async def kick_from_team(
+    kicked_user: str,
+    team_name: str,
+    request: Request,
+    service: TeamService = Depends(get_team_service),
+    role: str = Depends(get_user_role),
+    username: str = Depends(get_user_username),
+    user_team: str = Depends(get_user_team),
+):
+    await service.remove_from_team(
+        TeamLeave(**{"team": team_name, "target": kicked_user, "username": username}),
+        role,
+        user_team,
+    )
     request.state.session["team"] = None
