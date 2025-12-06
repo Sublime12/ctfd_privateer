@@ -38,9 +38,6 @@ class UserWithPoints(BaseModel):
     affiliation: str
     total_points: int
 
-    class Config:
-        from_attributes = True
-
 
 class TimelinePoint(BaseModel):
     time: datetime
