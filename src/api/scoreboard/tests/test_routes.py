@@ -38,8 +38,9 @@ async def test_list_timeline(async_client: AsyncClient):
     user_entry = next((u for u in timeline if u.get("user_id") == 1), None)
     assert user_entry is not None, f"no timeline entry for user 1; timeline={timeline!r}"
     assert isinstance(user_entry.get("timeline"), list)
-    assert any(
-        pt.get("points") >= chal["points"] for pt in user_entry["timeline"]
-    ), f"no timeline point with points={chal['points']} in {user_entry['timeline']!r}"
+
+    assert any(pt.get("points") >= chal["points"] for pt in user_entry["timeline"]), (
+        f"no timeline point with points={chal['points']} in {user_entry['timeline']!r}"
+    )
 
     async_client._transport.app.dependency_overrides.clear()
