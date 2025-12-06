@@ -26,10 +26,8 @@ async def test_list_timeline(async_client: AsyncClient):
     async_client._transport.app.dependency_overrides[web_session] = web_session_test
 
     chal = next(c for c in all_challenges if c["visible"])
-
     post_r = await async_client.post(f"/api/submissions/{chal['id']}", json={"flag": chal["flag"]})
     assert post_r.status_code in (status.HTTP_200_OK, status.HTTP_201_CREATED)
-
     post_json = post_r.json()
     assert post_json.get("is_valid") is True
 
@@ -39,7 +37,6 @@ async def test_list_timeline(async_client: AsyncClient):
 
     user_entry = next((u for u in timeline if u.get("user_id") == 1), None)
     assert user_entry is not None, f"no timeline entry for user 1; timeline={timeline!r}"
-
     assert isinstance(user_entry.get("timeline"), list)
 
     assert any(pt.get("points") >= chal["points"] for pt in user_entry["timeline"]), (
