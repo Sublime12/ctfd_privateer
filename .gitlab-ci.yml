@@ -35,8 +35,6 @@ frontend-job:
   stage: test
   image: node:22
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - when: never
   before_script:
     - apt-get update && apt-get install -y make
     - npm ci --prefix src/frontend
@@ -52,9 +50,6 @@ api-job:
       alias: db-test
     - name: redis:8.2.2
       alias: redis
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - when: never
   variables:
     POSTGRES_DB: privateer
     POSTGRES_USER: foo
