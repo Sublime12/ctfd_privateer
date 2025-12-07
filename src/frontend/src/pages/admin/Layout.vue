@@ -1,6 +1,15 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
-import { CatIcon, ChartLineIcon, Flag, GitBranch, Hammer, Home, LayoutTemplateIcon, ServerCog } from 'lucide-vue-next';
+import {
+  CatIcon,
+  ChartLineIcon,
+  Flag,
+  GitBranch,
+  Hammer,
+  Home,
+  LayoutTemplateIcon,
+  ServerCog,
+} from 'lucide-vue-next';
 import { cn } from '@/lib/utils';
 import {
   Sidebar,
