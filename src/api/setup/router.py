@@ -2,6 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.router import register_user_and_login
@@ -51,3 +53,34 @@ async def setup(request: Request, setup: SetupRequest, db: DbSession):
     await db.refresh(slogan)
 
     return Response(status_code=status.HTTP_201_CREATED)
+
+
+class DiscordUrlRequest(BaseModel):
+    url: str
+
+
+class DiscordUrlResponse(BaseModel):
+    url: str | None = None
+
+
+@router.get("/discord", response_model=DiscordUrlResponse)
+async def get_discord_integration(db: DbSession):
+    result = await db.execute(select(Setting).where(Setting.key == "discord"))
+    setting = result.scalar_one_or_none()
+    return DiscordUrlResponse(url=setting.value if setting else None)
+
+
+@router.post("/discord")
+async def discord_integration(
+    db: DbSession,
+    discord: DiscordUrlRequest,
+):
+    stmt = (
+        insert(Setting)
+        .values(key="discord", value=discord.url)
+        .on_conflict_do_update(index_elements=[Setting.key], set_={"value": discord.url})
+    )
+
+    await db.execute(stmt)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

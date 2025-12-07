@@ -112,6 +112,14 @@ class SubmissionService:
 
         return payload
 
+    async def get_solve_count(self, challenge_id: int) -> int:
+        stmt = select(func.count(func.distinct(Submission.user_id))).where(
+            Submission.challenge_id == challenge_id,
+            Submission.has_succeeded.is_(True),
+        )
+        result = await self.db.execute(stmt)
+        return int(result.scalar_one())
+
     async def get_latest(self, challenge_id: int, user_id: int) -> Submission | None:
         result = await self.db.execute(
             select(Submission)

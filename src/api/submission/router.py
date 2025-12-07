@@ -1,9 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.dependencies import web_session
+from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService, get_challenge_service
 from core.db import get_session
+from core.discord import send_discord_message
 from submission.datamodels import SubmissionRequest, SubmissionStatus
 from submission.service import SubmissionService
 
@@ -45,16 +48,42 @@ async def check_flag_submission(
     if not user_id:
         deny()
 
+    username = session.get("username") or "anonyme"
+
+    existing = await service.get_latest_with_limits(challenge_id=challenge_id, user_id=user_id)
+    if existing is not None and existing.is_valid:
+        return existing
+
     await service.create(
         challenge_id=challenge_id,
         user_id=user_id,
         flag=submission_request.flag,
         has_succeeded=None,
-        username=session.get("username"),
+        username=username,
     )
 
     status = await service.get_latest_with_limits(challenge_id=challenge_id, user_id=user_id)
     assert status is not None
+
+    if status.is_valid:
+        solve_number = await service.get_solve_count(challenge_id)
+
+        assert status.challenge_id is not None
+        result = await service.db.execute(
+            select(Challenge.name).where(Challenge.id == challenge_id)
+        )
+        challenge_name = result.scalar_one()
+
+        if solve_number == 1:
+            content = (
+                f":drop_of_blood: Bravo à {username} pour le first blood "
+                f"de {challenge_name} :drop_of_blood:"
+            )
+        else:
+            content = f"Bravo à {username} pour le {solve_number}e solve de {challenge_name}"
+
+        await send_discord_message(service.db, content)
+
     return status
 
 
