@@ -3,8 +3,9 @@ import { toRefs, ref, shallowRef, watch, computed } from 'vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { faTags, faAnchor } from '@fortawesome/free-solid-svg-icons';
-library.add(faTags, faAnchor);
-import api from '@/core/api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   useListTeamMembersQuery,
   useCreateTeamMutation,
@@ -16,6 +17,7 @@ import JoinTeamModal from '@/components/teams/JoinTeamModal.vue';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
 import ConfirmDialog from '@/components/dialogs/ConfirmDialog.vue';
 
+library.add(faTags, faAnchor);
 const dialog = useDialogStore();
 const queryClient = useQueryClient();
 const { data: me } = useMe();
@@ -87,9 +89,7 @@ const showJoin = ref(false);
         </div>
         <div>
           <span v-if="isError" class="error-message text-red-500">{{ leaveErrorMsg }}</span>
-          <button @click="tryLeave" class="w-fit rounded bg-red-500 px-4 py-2 text-white">
-            Quitter le navire
-          </button>
+          <Button @click="tryLeave" variant="destructive" class="mt-4"> Quitter le navire </Button>
         </div>
       </div>
     </div>
@@ -99,19 +99,13 @@ const showJoin = ref(false);
       </div>
 
       <div class="flex flex-col space-y-2">
-        <label class="font-medium">Devenez capitaine!</label>
-        <input
-          v-model="newTeam"
-          class="w-full rounded border p-2 placeholder-gray-500"
-          placeholder="Nom d'équipe"
-        />
+        <Label for="name">Devenez capitaine!</Label>
+        <Input id="name" v-model="newTeam" placeholder="Nom d'équipe" />
         <span v-if="isError" class="error-message text-red-500">{{
           error.response.data.detail
         }}</span>
-        <button @click="createTeam" class="w-fit rounded bg-blue-500 px-4 py-2 text-white">
-          Enregistrer
-        </button>
       </div>
+      <Button @click="createTeam"> Enregistrer </Button>
     </div>
     <div
       @click="openModal()"
@@ -120,13 +114,7 @@ const showJoin = ref(false);
       @keydown.enter="openModal()"
       :class="['m-4 flex cursor-pointer items-center justify-center rounded-2xl']"
     >
-      <button
-        @click.stop="openModal()"
-        class="w-fit cursor-pointer rounded bg-blue-500 px-4 py-2 text-white"
-        type="button"
-      >
-        Rejoindre une equipe
-      </button>
+      <Button @click.stop="openModal()" type="button"> Rejoindre une equipe </Button>
     </div>
   </div>
 </template>
