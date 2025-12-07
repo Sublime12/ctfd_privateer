@@ -83,7 +83,7 @@ const showJoin = ref(false);
           <div v-for="teamMember in members" :key="teamMember.username" class="flex">
             <span>{{ teamMember.username }}</span>
             <span v-if="teamMember.is_captain">
-              <font-awesome-icon :icon="['fa', 'anchor']" class="text-lg ml-2" />
+              <font-awesome-icon :icon="['fa', 'anchor']" class="ml-2 text-lg" />
             </span>
           </div>
         </div>
