@@ -65,10 +65,6 @@ const showJoin = ref(false);
 </script>
 
 <template>
-  <div class="bg-muted mb-16 py-24 text-center text-4xl font-bold">
-    <h1>Équipe</h1>
-  </div>
-
   <div class="mx-auto w-full max-w-2xl text-left">
     <div v-if="me?.team" class="items-center space-y-4 py-4 text-center">
       <div v-if="isFetching">A la recherche de l'équipage...</div>
