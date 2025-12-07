@@ -72,10 +72,10 @@ const showJoin = ref(false);
       <div v-if="isFetching">A la recherche de l'équipage...</div>
 
       <div v-else>
-        <div class="font-barlow text-center text-3xl text-lg font-bold">
+        <div class="font-barlow text-center text-lg font-bold">
           {{ me.team }}
           <span v-if="me.team_captain">
-            <font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl" />
+            <font-awesome-icon :icon="['fa', 'anchor']" class="text-lg" />
           </span>
         </div>
 
@@ -83,7 +83,7 @@ const showJoin = ref(false);
           <div v-for="teamMember in members" :key="teamMember.username" class="flex">
             <span>{{ teamMember.username }}</span>
             <span v-if="teamMember.is_captain">
-              <font-awesome-icon :icon="['fa', 'anchor']" class="text-2xl" />
+              <font-awesome-icon :icon="['fa', 'anchor']" class="text-lg ml-2" />
             </span>
           </div>
         </div>

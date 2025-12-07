@@ -1,5 +1,5 @@
 from fastapi import Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.datamodels import UserUpdate
@@ -66,7 +66,7 @@ class TeamService:
     async def leave_team(self, payload: TeamLeave) -> None:
         existsQuery = select(
             select(User)
-            .where(User.team == payload.team and User.username == payload.username)
+            .where(and_(User.team == payload.team, User.username == payload.username))
             .exists()
         )
         if await self.db.scalar(existsQuery):
