@@ -37,8 +37,8 @@ class Role(str, Enum):
 
 
 COARSE_ROLE_MAP = {
-    Role.SUPER_ADMIN: CoarseRole.ADMIN,
-    Role.ADMIN: CoarseRole.ADMIN,
-    Role.TEAM_CAPTAIN: CoarseRole.USER,
-    Role.USER: CoarseRole.USER,
+    Role.SUPER_ADMIN: CoarseRole.ADMIN.value,
+    Role.ADMIN: CoarseRole.ADMIN.value,
+    Role.TEAM_CAPTAIN: CoarseRole.USER.value,
+    Role.USER: CoarseRole.USER.value,
 }
