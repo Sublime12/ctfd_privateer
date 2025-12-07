@@ -1,7 +1,8 @@
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import AnyHttpUrl, BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,8 +56,21 @@ async def setup(request: Request, setup: SetupRequest, db: DbSession):
     return Response(status_code=status.HTTP_201_CREATED)
 
 
+DISCORD_WEBHOOK_RE = re.compile(
+    r"^https://(ptb\.|canary\.)?discord(app)?\.com/api/webhooks/\d+/[\w\-]+$"
+)
+
+
 class DiscordUrlRequest(BaseModel):
-    url: str
+    url: AnyHttpUrl
+
+    @field_validator("url")
+    @classmethod
+    def validate_discord_webhook(cls, v: AnyHttpUrl) -> AnyHttpUrl:
+        s = str(v)
+        if not DISCORD_WEBHOOK_RE.match(s):
+            raise ValueError("Url doit être du format Discord webhook")
+        return v
 
 
 class DiscordUrlResponse(BaseModel):
