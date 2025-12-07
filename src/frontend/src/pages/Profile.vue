@@ -20,7 +20,7 @@ const { data, isSuccess } = useQuery({
   queryFn: summary,
 });
 
-const { teamData, isSuccessTeam } = useQuery({
+const { data: teamData, isSuccess: isSuccessTeam } = useQuery({
   queryKey: ['summary-team'],
   queryFn: teamSummary,
 });

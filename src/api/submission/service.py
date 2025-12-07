@@ -418,71 +418,69 @@ class SubmissionService:
         """
         Count total submissions that were solves vs fails for this team.
         """
-        result = await self.db.execute(
-            select(Submission.has_succeeded, func.count().label("total"))
+        solved_distinct_subq = (
+            select(func.count(func.distinct(Submission.challenge_id)).label("solves"))
+            .select_from(Submission)
             .join(User, Submission.user_id == User.id)
-            .where(User.team == team_name)
-            .group_by(Submission.has_succeeded)
+            .where(
+                User.team == team_name,
+                Submission.has_succeeded.is_(True),
+            )
+        ).scalar_subquery()
+
+        # Subquery: total failed attempts for the team (count all)
+        fails_subq = (
+            select(func.count().label("fails"))
+            .select_from(Submission)
+            .join(User, Submission.user_id == User.id)
+            .where(
+                User.team == team_name,
+                Submission.has_succeeded.is_(False),
+            )
+        ).scalar_subquery()
+
+        # Final SELECT
+        result = await self.db.execute(
+            select(solved_distinct_subq.label("solves"), fails_subq.label("fails"))
         )
-        rows = result.all()
 
-        totals = {"solve": 0, "fail": 0}
-        for has_succeeded, total in rows:
-            if has_succeeded:
-                totals["solve"] = total
-            else:
-                totals["fail"] = total
+        solves, fails = result.one()
 
-        return totals
+        return {"solve": solves, "fail": fails}
 
     async def get_team_rank(self, team_name: str) -> int | None:
         """
         Return the (1-based) rank of the team in the global leaderboard.
         Ordering:
         - More points is better
-        - If points are equal, the user who reached that score earlier
+        - If points are equal, the team who reached that score earlier
           (earlier last-solve time) is ranked higher.
         """
-        solved_subq = (
+        rank_query = (
             select(
-                User.team,
-                Submission.challenge_id,
-                func.min(Submission.submitted_at).label("solved_at"),
-            )
-            .join(User, Submission.user_id == User.id)
-            .where(Submission.has_succeeded.is_(True))
-            .group_by(User.team, Submission.challenge_id)
-            .subquery("solved")
-        )
-
-        user_scores_subq = (
-            select(
-                solved_subq.c.team,
-                func.sum(Challenge.points).label("points"),
-                func.max(solved_subq.c.solved_at).label("completed_at"),
-            )
-            .join(Challenge, Challenge.id == solved_subq.c.challenge_id)
-            .group_by(solved_subq.c.team)
-            .subquery("team_scores")
-        )
-
-        ranked_subq = select(
-            user_scores_subq.c.team,
-            user_scores_subq.c.points,
-            user_scores_subq.c.completed_at,
-            func.dense_rank()
-            .over(
-                order_by=(
-                    desc(user_scores_subq.c.points),
-                    asc(user_scores_subq.c.completed_at),
+                func.dense_rank()
+                .over(
+                    order_by=(
+                        desc(func.sum(Challenge.points)),
+                        asc(func.max(Submission.submitted_at)),
+                    )
                 )
+                .label("rank")
             )
-            .label("rank"),
-        ).subquery("ranked_teams")
-
-        result = await self.db.execute(
-            select(ranked_subq.c.rank).where(ranked_subq.c.team == team_name)
+            .select_from(User)
+            .join(Submission, Submission.user_id == User.id)
+            .join(Challenge, Challenge.id == Submission.challenge_id)
+            .where(
+                Submission.has_succeeded.is_(True),
+                User.team.is_not(None),
+            )
+            .group_by(User.team)
+            .having(User.team == team_name)
         )
+
+        print(f"fetching rank for team {team_name}")
+
+        result = await self.db.execute(rank_query)
         rank = result.scalar_one_or_none()
         return rank
 
