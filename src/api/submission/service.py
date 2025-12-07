@@ -79,6 +79,7 @@ class SubmissionService:
     async def _gather_user_info(
         self, submission: Submission, username: str | None
     ) -> tuple[str | None, str | None]:
+        """Return (username_to_use, team_name). Exceptions are logged and swallowed."""
         username_to_use = username
         team_name = None
         try:
