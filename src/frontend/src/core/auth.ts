@@ -73,6 +73,7 @@ interface Setup {
     description: string;
   };
   is_setup: boolean;
+  mode: string;
 }
 
 export async function getSetup(payload: any) {
@@ -185,5 +186,10 @@ export interface Summary {
 
 export async function summary(payload: any) {
   const res = await api.get<Summary>('/profile', payload);
+  return res.data;
+}
+
+export async function teamSummary(payload: any) {
+  const res = await api.get<Summary>('/team_profile', payload);
   return res.data;
 }

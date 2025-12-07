@@ -10,7 +10,6 @@ from fastapi import FastAPI, Request
 from redis import asyncio as aioredis
 from sqlalchemy import text
 
-import auth
 import orchestration
 import scoreboard
 import setting
@@ -18,6 +17,7 @@ import setup
 import submission
 import summary
 import team
+from auth.router import router as auth_router
 from auth.session import RedisSessionMiddleware
 from challenge.router import router as challenge_router
 from core.db import engine
@@ -53,7 +53,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Privateer", lifespan=lifespan, docs_url="/swagger", root_path="/api")
 
     app.add_middleware(RedisSessionMiddleware)
-    app.include_router(auth.router)
+    app.include_router(auth_router)
     app.include_router(summary.router)
     app.include_router(setting.router)
     app.include_router(setup.router)

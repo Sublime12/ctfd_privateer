@@ -10,11 +10,11 @@ import Scoreboard from './pages/Scoreboard.vue';
 import Setup from './pages/Setup.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
+import Team from './pages/settings/Team.vue';
 import Layout from './pages/admin/Layout.vue';
 import Dashboard from './pages/admin/Dashboard.vue';
 import Orchestration from './pages/admin/Orchestration.vue';
 import Upload from './pages/admin/Upload.vue';
-import Team from './pages/Team.vue';
 import Theme from './pages/admin/Theme.vue';
 import Discord from './pages/admin/Discord.vue';
 
@@ -28,6 +28,7 @@ const routes = [
   { path: '/auth/logout', component: Logout, meta: { auth: true } },
   { path: '/settings/profile', component: SettingProfile, meta: { auth: true } },
   { path: '/settings/password', component: Password, meta: { auth: true } },
+  { path: '/settings/team', component: Team, meta: { auth: true } },
   { path: '/profile', component: Profile, meta: { auth: true } },
   {
     path: '/admin',
@@ -60,7 +61,6 @@ const routes = [
       },
     ],
   },
-  { path: '/team', component: Team, meta: { auth: true } },
   { path: '/auth/profile', component: Profile, meta: { auth: true } },
 ];
 

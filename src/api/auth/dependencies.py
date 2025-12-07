@@ -1,18 +1,10 @@
 import os
 
 from fastapi import Depends, HTTPException, Request, status
-from starlette.middleware.base import BaseHTTPMiddleware
 
 from auth.acl import COARSE_ROLE_MAP, HTTP_ACTION_MAP, Role
 
 SUPER_ADMINS = os.getenv("SUPER_ADMINS", "").split(";")
-
-
-class TestSessionMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
-        if not hasattr(request.state, "session"):
-            request.state.session = {"uid": 1}
-        return await call_next(request)
 
 
 async def web_session(request: Request) -> dict:
@@ -70,7 +62,7 @@ async def authorize(
     if not acl:
         return True
 
-    action = HTTP_ACTION_MAP[request.method]
+    action = HTTP_ACTION_MAP.get(request.method)
     if not action:
         return True
 

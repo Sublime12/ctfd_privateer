@@ -149,7 +149,7 @@ async def test_profile_rejects_taken_username(async_client):
         json={"username": username2, "affiliation": "X"},
         cookies={cookie_name: sid1},
     )
-    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert resp.json().get("detail") == "The username is taken."
 
 
