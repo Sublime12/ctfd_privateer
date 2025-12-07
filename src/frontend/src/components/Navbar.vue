@@ -28,16 +28,12 @@ const authLinks = reactive([
   { name: 'Déconnexion', path: '/auth/logout', sortOrder: 99 },
 ]);
 
-const teamLink = reactive([{ name: 'Équipe', path: '/team', sortOrder: 1 }]);
-
 const adminLink = reactive([{ name: 'Admin', path: '/admin/dashboard', sortOrder: 2 }]);
 
 const links = computed(() => {
   if (!isAuth.value) return guestLinks;
   let results = [...authLinks];
-  if (!isAdmin.value) {
-    results = [...results, ...teamLink];
-  } else {
+  if (isAdmin.value) {
     results = [...results, ...adminLink];
   }
   results.sort((a, b) => {

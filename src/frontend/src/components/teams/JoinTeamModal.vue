@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef, computed, watch } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
-import { useFuse } from '@vueuse/integrations/useFuse';
+import { Button } from '../ui/button';
 import { useTeamListQuery, useJoinTeamMutation } from '@/components/teams/composables/teams';
 import { Table, TableBody, TableCaption, TableHead, TableHeader } from '../ui/table';
 import { useDialogStore } from '@/components/dialogs/stores/useDialogStore';
@@ -98,13 +98,7 @@ function close() {
         <TableBody class="text-lg">
           <TableRow v-for="t in filteredTeams" :key="t.name">
             <TableCell class="font-medium">
-              <button
-                :disabled="joining"
-                class="mr-2 rounded bg-blue-500 px-3 py-1 text-white"
-                @click="tryJoin(t.name)"
-              >
-                Join
-              </button>
+              <Button :disabled="joining" @click="tryJoin(t.name)"> Join </Button>
             </TableCell>
             <TableCell class="font-medium">
               {{ t.name }}
