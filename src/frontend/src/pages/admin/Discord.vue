@@ -43,7 +43,21 @@ const mutation = useMutation<DiscordSettingResponse, Error, string>({
   },
   onError: (err: any) => {
     formSuccess.value = false;
-    formError.value = err?.response?.data?.detail ?? err?.message ?? 'Une erreur est survenue';
+
+    const detail = err?.response?.data?.detail;
+
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0];
+      formError.value = first?.msg ?? 'Une erreur est survenue';
+      return;
+    }
+
+    if (typeof detail === 'string') {
+      formError.value = detail;
+      return;
+    }
+
+    formError.value = err?.message ?? 'Une erreur est survenue';
   },
 });
 

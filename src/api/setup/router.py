@@ -84,17 +84,19 @@ async def get_discord_integration(db: DbSession):
     return DiscordUrlResponse(url=setting.value if setting else None)
 
 
-@router.post("/discord")
-async def discord_integration(
-    db: DbSession,
-    discord: DiscordUrlRequest,
-):
+@router.post("/discord", response_model=DiscordUrlResponse)
+async def discord_integration(payload: DiscordUrlRequest, db: DbSession):
+    url_str = str(payload.url)
+
     stmt = (
         insert(Setting)
-        .values(key="discord", value=discord.url)
-        .on_conflict_do_update(index_elements=[Setting.key], set_={"value": discord.url})
+        .values(key="discord", value=url_str)
+        .on_conflict_do_update(
+            index_elements=[Setting.key],
+            set_={"value": url_str},
+        )
+        .returning(Setting.id)
     )
-
     await db.execute(stmt)
     await db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return DiscordUrlResponse(url=url_str)
