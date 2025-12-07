@@ -159,13 +159,7 @@ const showJoin = ref(false);
       <span v-if="isError" class="error-message" :style="{ color: 'var(--color-destructive)' }">{{
         leaveErrorMsg
       }}</span>
-      <button
-        @click="tryLeave"
-        class="w-fit cursor-pointer rounded px-4 py-2"
-        :style="{ color: 'var(--color-accent)', backgroundColor: 'var(--color-destructive)' }"
-      >
-        Quitter le navire
-      </button>
+      <Button @click="tryLeave" variant="destructive">Quitter le navire</Button>
     </div>
     <div
       @click="openModal()"
