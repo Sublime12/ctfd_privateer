@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.dependencies import web_session
+from auth.models.user import User
 from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService, get_challenge_service
 from core.db import get_session
@@ -74,13 +75,18 @@ async def check_flag_submission(
         )
         challenge_name = result.scalar_one()
 
+        user_result = await service.db.execute(select(User.team).where(User.id == user_id))
+        team_name = user_result.scalar_one_or_none()
+
+        display_name = f"{username} ({team_name})" if team_name else username
+
         if solve_number == 1:
             content = (
-                f":drop_of_blood: Bravo à {username} pour le first blood "
+                f":drop_of_blood: Bravo à {display_name} pour le first blood "
                 f"de {challenge_name} :drop_of_blood:"
             )
         else:
-            content = f"Bravo à {username} pour le {solve_number}e solve de {challenge_name}"
+            content = f"Bravo à {display_name} pour le {solve_number}e solve de {challenge_name}"
 
         await send_discord_message(service.db, content)
 

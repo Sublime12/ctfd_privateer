@@ -478,13 +478,14 @@ class SubmissionService:
             select(
                 User.username,
                 User.affiliation,
+                User.team,
                 User.id,
                 func.coalesce(func.sum(Challenge.points), 0).label("total_points"),
             )
             .select_from(User)
             .outerjoin(solved_challenges_subq, User.id == solved_challenges_subq.c.user_id)
             .outerjoin(Challenge, Challenge.id == solved_challenges_subq.c.challenge_id)
-            .group_by(User.id, User.username, User.affiliation)
+            .group_by(User.id, User.username, User.affiliation, User.team)
             .order_by(desc(func.coalesce(func.sum(Challenge.points), 0)))
         )
 
