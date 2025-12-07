@@ -87,6 +87,26 @@ export function useLeaveTeamMutation() {
   });
 }
 
+interface kickTeam {
+  teamName: string;
+  memberName: string;
+}
+
+export function useKickFromTeamMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: kickTeam) => {
+      await api.put(`/teams/${payload.teamName}/kick/${payload.memberName}`);
+      return null;
+    },
+    onSuccess: () => {
+      // Refresh the logged-in user so the UI updates
+      queryClient.invalidateQueries({ queryKey: ['teams', 'list'] });
+    },
+  });
+}
+
 export function useCreateTeamMutation() {
   const queryClient = useQueryClient();
   return useMutation({

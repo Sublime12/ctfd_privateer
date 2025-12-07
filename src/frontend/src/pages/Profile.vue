@@ -36,7 +36,7 @@ const ordinal = (n?: number | null) => {
   <Tabs class="" default-value="user">
     <TabsList class="absolute top-4 left-4">
       <TabsTrigger value="user">Moi</TabsTrigger>
-      <TabsTrigger v-if="!!me?.team" value="team">Mon Equipe</TabsTrigger>
+      <TabsTrigger v-if="!!me?.team" value="team">Mon Équipe</TabsTrigger>
     </TabsList>
     <TabsContent value="user">
       <div class="bg-muted py-24 text-center">
@@ -118,7 +118,7 @@ const ordinal = (n?: number | null) => {
         </div>
         <div class="mt-8 mb-4">Challenge</div>
         <Table class="mb-8">
-          <TableCaption>Les challenges réussis par l'equipe</TableCaption>
+          <TableCaption>Les challenges réussis par l'équipe</TableCaption>
           <TableHeader>
             <TableRow>
               <TableHead> Challenge </TableHead>

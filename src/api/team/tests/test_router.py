@@ -1,9 +1,9 @@
 import pytest
-from fastapi import Depends, status
+from fastapi import Depends, Request, status
 from httpx import AsyncClient
 
 from auth.acl import Role
-from auth.dependencies import get_user_role, get_user_username, web_session
+from auth.dependencies import get_user_role, get_user_team, get_user_username, web_session
 from setting.service import get_settings_service
 from setup.models.enums import CTFMode
 
@@ -236,6 +236,11 @@ async def test_leave_team_removes_logged_in_user_from_team(
     async_client._transport.app.dependency_overrides[get_settings_service] = (
         override_settings_service
     )
+
+    async def override_get_user_team(request: Request):
+        return "Zombie tech"
+
+    async_client._transport.app.dependency_overrides[get_user_team] = override_get_user_team
 
     r = await async_client.put("/api/teams/Zombie tech/leave")
     assert r.status_code == status.HTTP_204_NO_CONTENT
