@@ -33,8 +33,8 @@ const ordinal = (n?: number | null) => {
 </script>
 
 <template>
-  <Tabs default-value="user">
-    <TabsList>
+  <Tabs class="" default-value="user">
+    <TabsList class="absolute top-4 left-4">
       <TabsTrigger value="user">Moi</TabsTrigger>
       <TabsTrigger v-if="!!me?.team" value="team">Mon Equipe</TabsTrigger>
     </TabsList>
