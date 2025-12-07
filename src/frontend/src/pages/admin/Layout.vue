@@ -1,6 +1,15 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
-import { Flag, GitBranch, Hammer, Home, LayoutTemplateIcon, ServerCog } from 'lucide-vue-next';
+import {
+  CatIcon,
+  ChartLineIcon,
+  Flag,
+  GitBranch,
+  Hammer,
+  Home,
+  LayoutTemplateIcon,
+  ServerCog,
+} from 'lucide-vue-next';
 import { cn } from '@/lib/utils';
 import {
   Sidebar,
@@ -20,6 +29,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useMe } from '@/core/auth';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
+import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 
 const { data: me } = useMe();
 const route = useRoute();
@@ -39,6 +49,11 @@ const items = [
     title: 'Thème',
     url: '/admin/theme',
     icon: LayoutTemplateIcon,
+  },
+  {
+    title: 'Discord',
+    url: '/admin/discord',
+    icon: CatIcon,
   },
 ];
 

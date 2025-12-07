@@ -16,6 +16,7 @@ import Dashboard from './pages/admin/Dashboard.vue';
 import Orchestration from './pages/admin/Orchestration.vue';
 import Upload from './pages/admin/Upload.vue';
 import Theme from './pages/admin/Theme.vue';
+import Discord from './pages/admin/Discord.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -53,6 +54,10 @@ const routes = [
       {
         path: 'theme',
         component: Theme,
+      },
+      {
+        path: 'discord',
+        component: Discord,
       },
     ],
   },

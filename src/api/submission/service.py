@@ -24,16 +24,14 @@ class SubmissionService:
         team_name = query_args.get("team_name")
         user_id = query_args.get("user_id")
 
-        stmt = select(*select_columns)
-        if team_name is not None:
-            stmt = stmt.join(User, Submission.user_id == User.id)
-
+        stmt = select(*select_columns).select_from(Submission)
         stmt = stmt.where(Submission.has_succeeded.is_(True))
 
         if team_name is not None:
+            stmt = stmt.join(User, Submission.user_id == User.id)
             stmt = stmt.where(User.team == team_name)
         elif user_id is not None:
-            stmt = stmt.where(User.id == user_id)
+            stmt = stmt.where(Submission.user_id == user_id)
 
         return stmt.group_by(Submission.challenge_id).subquery()
 
@@ -126,6 +124,14 @@ class SubmissionService:
 
         return payload
 
+    async def get_solve_count(self, challenge_id: int) -> int:
+        stmt = select(func.count(func.distinct(Submission.user_id))).where(
+            Submission.challenge_id == challenge_id,
+            Submission.has_succeeded.is_(True),
+        )
+        result = await self.db.execute(stmt)
+        return int(result.scalar_one())
+
     async def get_latest(self, challenge_id: int, user_id: int) -> Submission | None:
         result = await self.db.execute(
             select(Submission)
@@ -138,12 +144,14 @@ class SubmissionService:
     async def get_latest_with_limits(
         self, challenge_id: int, user_id: int
     ) -> SubmissionStatus | None:
-        """Return the latest submission together with tries_used and max_submissions.
+        """
+        Return the latest submission together with tries_used and max_submissions.
 
         This centralizes the logic of fetching the latest submission, counting
         attempts and resolving the challenge's `max_submissions` so callers
         can rely on one method instead of repeating the steps.
         """
+
         latest = await self.get_latest(challenge_id=challenge_id, user_id=user_id)
         if latest is None:
             return None
@@ -168,6 +176,7 @@ class SubmissionService:
         Sum the points of all challenges that the user has successfully solved.
         Each challenge is counted at most once.
         """
+
         solved_challenges_subq = self.solved_subquery(Submission.challenge_id, user_id=user_id)
 
         result = await self.db.execute(
@@ -192,6 +201,7 @@ class SubmissionService:
         """
         Return all challenges the user has solved, with the first solve time.
         """
+
         subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -210,6 +220,7 @@ class SubmissionService:
         Sum the points of all challenges the user has solved.
         Each challenge is counted at most once.
         """
+
         solved_challenges_subq = self.solved_subquery(Submission.challenge_id, user_id=user_id)
 
         result = await self.db.execute(
@@ -228,6 +239,7 @@ class SubmissionService:
         """
         Count total submissions that were solves vs fails for this user.
         """
+
         result = await self.db.execute(
             select(Submission.has_succeeded, func.count().label("total"))
             .where(Submission.user_id == user_id)
@@ -252,6 +264,7 @@ class SubmissionService:
         - If points are equal, the user who reached that score earlier
           (earlier last-solve time) is ranked higher.
         """
+
         solved_subq = (
             select(
                 Submission.user_id,
@@ -299,6 +312,7 @@ class SubmissionService:
         Return the cumulative score over time for this user.
         One point update per *first successful solve* of a challenge.
         """
+
         solved_subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -377,7 +391,6 @@ class SubmissionService:
             entry.pop("_total", None)
             out.append(entry)
 
-        # sort output by user_id for determinism
         out.sort(key=lambda e: e["user_id"])
 
         return [UserTimeline.model_validate(o) for o in out]
@@ -387,6 +400,7 @@ class SubmissionService:
         Sum the points of all challenges for all users of a team.
         Each challenge is counted at most once.
         """
+
         solved_challenges_subq = self.solved_subquery(Submission.challenge_id, team_name=team_name)
 
         result = await self.db.execute(
@@ -401,6 +415,7 @@ class SubmissionService:
         """
         Return all challenges the team has solved, with the first solve time.
         """
+
         subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -418,6 +433,7 @@ class SubmissionService:
         """
         Count total submissions that were solves vs fails for this team.
         """
+
         solved_distinct_subq = (
             select(func.count(func.distinct(Submission.challenge_id)).label("solves"))
             .select_from(Submission)
@@ -428,7 +444,6 @@ class SubmissionService:
             )
         ).scalar_subquery()
 
-        # Subquery: total failed attempts for the team (count all)
         fails_subq = (
             select(func.count().label("fails"))
             .select_from(Submission)
@@ -439,7 +454,6 @@ class SubmissionService:
             )
         ).scalar_subquery()
 
-        # Final SELECT
         result = await self.db.execute(
             select(solved_distinct_subq.label("solves"), fails_subq.label("fails"))
         )
@@ -456,6 +470,7 @@ class SubmissionService:
         - If points are equal, the team who reached that score earlier
           (earlier last-solve time) is ranked higher.
         """
+
         rank_query = (
             select(
                 func.dense_rank()
@@ -489,6 +504,7 @@ class SubmissionService:
         Return the cumulative score over time for this user.
         One point update per *first successful solve* of a challenge.
         """
+
         solved_subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -525,6 +541,7 @@ class SubmissionService:
         Return all users with their total points summed from solved challenges.
         Users with zero points are included.
         """
+
         solved_challenges_subq = (
             select(Submission.user_id, Submission.challenge_id)
             .where(Submission.has_succeeded.is_(True))
@@ -536,13 +553,14 @@ class SubmissionService:
             select(
                 User.username,
                 User.affiliation,
+                User.team,
                 User.id,
                 func.coalesce(func.sum(Challenge.points), 0).label("total_points"),
             )
             .select_from(User)
             .outerjoin(solved_challenges_subq, User.id == solved_challenges_subq.c.user_id)
             .outerjoin(Challenge, Challenge.id == solved_challenges_subq.c.challenge_id)
-            .group_by(User.id, User.username, User.affiliation)
+            .group_by(User.id, User.username, User.affiliation, User.team)
             .order_by(desc(func.coalesce(func.sum(Challenge.points), 0)))
         )
 

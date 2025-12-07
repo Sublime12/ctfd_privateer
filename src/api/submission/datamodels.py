@@ -37,6 +37,7 @@ class UserWithPoints(BaseModel):
     username: str
     affiliation: str
     total_points: int
+    team: str | None = None
 
 
 class TimelinePoint(BaseModel):

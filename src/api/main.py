@@ -20,7 +20,7 @@ import team
 from auth.router import router as auth_router
 from auth.session import RedisSessionMiddleware
 from challenge.router import router as challenge_router
-from core.db import Base, engine
+from core.db import engine
 from core.settings import settings
 from notifications import router as notifications_router
 from scripts.generate_schemas import generate_database_schema
@@ -38,10 +38,6 @@ async def lifespan(app: FastAPI):
     default_upload_dir = Path(__file__).resolve().parent / "uploads" / "challenges"
     upload_dir = Path(os.getenv("CHALLENGE_UPLOAD_PATH", str(default_upload_dir)))
     upload_dir.mkdir(parents=True, exist_ok=True)
-
-    if os.getenv("ENVIRONMENT") != "testing":
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
 
     async with engine.connect() as conn:
         await conn.execute(text("select 1"))
