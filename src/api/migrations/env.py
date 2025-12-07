@@ -9,9 +9,9 @@ from auth.models import User
 from challenge.models import Challenge, ChallengeFile
 from core.db import Base
 from core.settings import settings
+from orchestration.models import Build, Instance, Orchestration
 from setup.models import Setting
 from submission.models import submission
-from orchestration.models import Build, Orchestration, Instance
 
 # must import all models so that they are acknowledged by alembic
 
