@@ -143,6 +143,14 @@ class SubmissionService:
     async def get_latest_with_limits(
         self, challenge_id: int, user_id: int
     ) -> SubmissionStatus | None:
+        """
+        Return the latest submission together with tries_used and max_submissions.
+
+        This centralizes the logic of fetching the latest submission, counting
+        attempts and resolving the challenge's `max_submissions` so callers
+        can rely on one method instead of repeating the steps.
+        """
+
         latest = await self.get_latest(challenge_id=challenge_id, user_id=user_id)
         if latest is None:
             return None
@@ -163,6 +171,11 @@ class SubmissionService:
         return int(count)
 
     async def get_user_points(self, user_id: int) -> int:
+        """
+        Sum the points of all challenges that the user has successfully solved.
+        Each challenge is counted at most once.
+        """
+
         solved_challenges_subq = self.solved_subquery(Submission.challenge_id, user_id=user_id)
 
         result = await self.db.execute(
@@ -184,6 +197,10 @@ class SubmissionService:
         return result.scalars().all()
 
     async def get_user_solves(self, user_id: int):
+        """
+        Return all challenges the user has solved, with the first solve time.
+        """
+
         subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -198,6 +215,11 @@ class SubmissionService:
         return rows
 
     async def get_user_total_points(self, user_id: int) -> int:
+        """
+        Sum the points of all challenges the user has solved.
+        Each challenge is counted at most once.
+        """
+
         solved_challenges_subq = self.solved_subquery(Submission.challenge_id, user_id=user_id)
 
         result = await self.db.execute(
@@ -213,6 +235,10 @@ class SubmissionService:
         return total_points
 
     async def get_user_attempt_totals(self, user_id: int) -> dict[str, int]:
+        """
+        Count total submissions that were solves vs fails for this user.
+        """
+
         result = await self.db.execute(
             select(Submission.has_succeeded, func.count().label("total"))
             .where(Submission.user_id == user_id)
@@ -230,6 +256,14 @@ class SubmissionService:
         return totals
 
     async def get_user_rank(self, user_id: int) -> int | None:
+        """
+        Return the (1-based) rank of the user in the global leaderboard.
+        Ordering:
+        - More points is better
+        - If points are equal, the user who reached that score earlier
+          (earlier last-solve time) is ranked higher.
+        """
+
         solved_subq = (
             select(
                 Submission.user_id,
@@ -273,6 +307,11 @@ class SubmissionService:
         return rank
 
     async def get_user_score_timeline(self, user_id: int) -> list[dict[str, Any]]:
+        """
+        Return the cumulative score over time for this user.
+        One point update per *first successful solve* of a challenge.
+        """
+
         solved_subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -305,6 +344,10 @@ class SubmissionService:
         return timeline
 
     async def get_all_users_score_timelines(self) -> list[UserTimeline]:
+        """
+        Return cumulative score timelines for all users.
+        """
+
         solved_subq = (
             select(
                 Submission.user_id,
@@ -352,6 +395,11 @@ class SubmissionService:
         return [UserTimeline.model_validate(o) for o in out]
 
     async def get_team_total_points(self, team_name: str) -> int:
+        """
+        Sum the points of all challenges for all users of a team.
+        Each challenge is counted at most once.
+        """
+
         solved_challenges_subq = self.solved_subquery(Submission.challenge_id, team_name=team_name)
 
         result = await self.db.execute(
@@ -363,6 +411,10 @@ class SubmissionService:
         return total_points
 
     async def get_team_solves(self, team_name: str):
+        """
+        Return all challenges the team has solved, with the first solve time.
+        """
+
         subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -377,6 +429,10 @@ class SubmissionService:
         return rows
 
     async def get_team_attempt_totals(self, team_name: str) -> dict[str, int]:
+        """
+        Count total submissions that were solves vs fails for this team.
+        """
+
         solved_distinct_subq = (
             select(func.count(func.distinct(Submission.challenge_id)).label("solves"))
             .select_from(Submission)
@@ -406,6 +462,14 @@ class SubmissionService:
         return {"solve": solves, "fail": fails}
 
     async def get_team_rank(self, team_name: str) -> int | None:
+        """
+        Return the (1-based) rank of the team in the global leaderboard.
+        Ordering:
+        - More points is better
+        - If points are equal, the team who reached that score earlier
+          (earlier last-solve time) is ranked higher.
+        """
+
         rank_query = (
             select(
                 func.dense_rank()
@@ -435,6 +499,11 @@ class SubmissionService:
         return rank
 
     async def get_team_score_timeline(self, team_name: str) -> list[dict[str, Any]]:
+        """
+        Return the cumulative score over time for this user.
+        One point update per *first successful solve* of a challenge.
+        """
+
         solved_subq = self.solved_subquery(
             Submission.challenge_id,
             func.min(Submission.submitted_at).label("solved_at"),
@@ -467,6 +536,11 @@ class SubmissionService:
         return timeline
 
     async def get_users_with_points(self) -> Sequence[UserWithPoints]:
+        """
+        Return all users with their total points summed from solved challenges.
+        Users with zero points are included.
+        """
+
         solved_challenges_subq = (
             select(Submission.user_id, Submission.challenge_id)
             .where(Submission.has_succeeded.is_(True))
