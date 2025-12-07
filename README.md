@@ -1,5 +1,5 @@
 [![pipeline status](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/badges/develop/pipeline.svg)](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/-/commits/develop)`
-
+[![coverage report](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/badges/develop/coverage.svg)](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/-/commits/develop)
 
 # Privateer
 
