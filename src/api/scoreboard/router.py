@@ -1,14 +1,15 @@
 import json
+
 from fastapi import APIRouter, Depends
+from ollama import Client as OllamaClient
 from pydantic import BaseModel
+from redis.asyncio.client import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.dependencies import redis_session
 from core.db import get_session
 from submission.datamodels import UserTimeline, UserWithPoints
 from submission.service import SubmissionService
-from redis.asyncio.client import Redis
-from ollama import Client as OllamaClient
 
 router = APIRouter(prefix="/scoreboards")
 
@@ -16,8 +17,10 @@ router = APIRouter(prefix="/scoreboards")
 async def get_submission_service(session: AsyncSession = Depends(get_session)):
     return SubmissionService(session)
 
+
 class ScoreboardSummary(BaseModel):
     summary: str
+
 
 @router.get("/", response_model=list[UserWithPoints])
 async def list_scoreboard(
@@ -33,18 +36,19 @@ async def get_all_users_timeline(
 ):
     return await submission_service.get_all_users_score_timelines()
 
+
 @router.post("/summary")
 async def get_or_generate_summary(
     redis: Redis = Depends(redis_session),
     submission_service: SubmissionService = Depends(get_submission_service),
 ) -> ScoreboardSummary:
-    result :str = await redis.get("scoreboard-summary")
+    result: str = await redis.get("scoreboard-summary")
     if result:
         summary = ScoreboardSummary(summary=result)
         return summary
 
     ollama = OllamaClient(
-        host='http://ollama:11434',
+        host="http://ollama:11434",
     )
 
     users_with_points = await submission_service.get_all_users_score_timelines()
@@ -68,26 +72,24 @@ SYSTEM_PROMPT = (
     "Output only plain text."
 )
 
+
 async def generate_summary(
-    redis: Redis,
-    ollama: OllamaClient,
-    users_with_points: list[UserTimeline]
+    redis: Redis, ollama: OllamaClient, users_with_points: list[UserTimeline]
 ):
     users = [u.model_dump(mode="json") for u in users_with_points]
     users_json = json.dumps(users)
 
-    response = ollama.chat(model='gemma3:1b', messages=[
-        {
-            "role": "system",
-            "content": SYSTEM_PROMPT,
-        },
-        {
-            "role": "user",
-            "content": f"Here is the timeline data:\n{users_json}"
-        },
-    ])
+    response = ollama.chat(
+        model="gemma3:1b",
+        messages=[
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT,
+            },
+            {"role": "user", "content": f"Here is the timeline data:\n{users_json}"},
+        ],
+    )
 
     content = response.message.content
-    assert(content)
-    await redis.set("scoreboard-summary", content, ex=2*60)
-
+    assert content
+    await redis.set("scoreboard-summary", content, ex=2 * 60)
