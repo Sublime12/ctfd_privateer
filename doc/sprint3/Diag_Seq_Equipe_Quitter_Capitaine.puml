@@ -1,0 +1,23 @@
+@startuml
+actor User
+participant Client
+participant ServeurAPI
+database DB
+
+User -> Client: Requête pour quitter l'équipe
+Client -> ServeurAPI: PUT /teams/{teamName}/leave
+ServeurAPI -> DB: Validation utilisateur toujours dans l'équipe
+DB --> ServeurAPI: confirme utilisateur toujours dans {teamName}
+
+ServeurAPI -> DB: Update user team = None, captain = false
+DB --> ServeurAPI: Success
+
+ServeurAPI -> DB: Exists User team = {teamName}, captain = true
+DB --> ServeurAPI: False
+
+ServeurAPI -> DB: Update 1er User tel que team = {teamName}, set captain = true
+DB --> ServeurAPI: Success
+
+ServeurAPI --> Client: 200 OK
+Client --> User: Afficher interface création/recherche d'équipe
+@enduml
