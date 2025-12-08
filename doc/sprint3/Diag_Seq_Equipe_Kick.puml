@@ -1,0 +1,18 @@
+@startuml
+actor Capitaine as User
+participant Client
+participant ServeurAPI
+database DB
+
+User -> Client: Kick User (username)
+Client -> ServeurAPI: POST /teams/{teamName}/kick/{target}
+
+ServeurAPI -> ServeurAPI: Validation utilisateur capitaine de l'équipe
+ServeurAPI -> ServeurAPI: Validation target membre de l'équipe
+
+ServeurAPI -> DB: Update target team = None, captain = false
+DB --> ServeurAPI: Success
+
+ServeurAPI --> Client: 200 OK
+Client --> User: Afficher interface m-a-j membres d'équipe
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+actor User
+participant Client
+participant ServeurAPI
+database DB
+
+User -> Client: Requête de création d'équipe
+Client -> ServeurAPI: POST /teams (nom_equipe)
+ServeurAPI -> DB: Vérification si l'équipe existe déjà
+DB --> ServeurAPI: pas d'équipe trouvé
+
+ServeurAPI -> DB: Flag l'utilisateur comme capitaine et assigne l'équipe
+DB --> ServeurAPI: Mise-a-jour de l'utilisateur
+
+ServeurAPI --> Client: 201 Created (Profil utilisateur modifié)
+Client --> User: Affichage de l'équipe avec l'indicateur capitaine
+@enduml

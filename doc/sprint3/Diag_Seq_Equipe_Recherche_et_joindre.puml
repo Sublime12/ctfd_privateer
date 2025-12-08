@@ -1,0 +1,20 @@
+@startuml
+actor User
+participant Client
+participant ServeurAPI
+database DB
+
+User -> Client: Recherche équipe
+Client -> ServeurAPI: GET /teams
+ServeurAPI -> DB: Selectionner la liste d'équipe
+DB --> ServeurAPI: Retourner la liste d'équipe (DISTINCT)
+ServeurAPI --> Client: Afficher un tableau de résultats
+
+User -> Client: Rejoindre l'équipe
+Client -> ServeurAPI: PUT /teams/{teamName}
+ServeurAPI -> DB: Update champ team, flag captain false
+DB --> ServeurAPI: Success
+
+ServeurAPI --> Client: 200 OK (rejoins l'équipe, pas capitaine)
+Client --> User: Afficher la liste des membres de l'équipes
+@enduml
