@@ -5,6 +5,7 @@ import {
 } from '@/components/scoreboards/composables/scoreboards';
 import ScoreboardTable from '@/components/scoreboards/ScoreboardTable.vue';
 import ScoreboardTimeline from '@/components/scoreboards/ScoreboardTimeline.vue';
+import ScoreboardSummary from '@/components/scoreboards/ScoreboardSummary.vue';
 import { watchEffect } from 'vue';
 </script>
 
@@ -16,6 +17,7 @@ import { watchEffect } from 'vue';
   <div class="flex justify-center">
     <div class="mb-8 w-full max-w-6xl">
       <ScoreboardTimeline />
+      <ScoreboardSummary />
       <ScoreboardTable />
     </div>
   </div>
