@@ -418,7 +418,7 @@ else:
     print("ACCESS_TOKEN doit etre dans .env dans le dossier a partir du quel on execute ce script")
     sys.exit(1)
 transport = HTTPXTransport(
-    url=GITLAB_URL, headers={"Authorization": os.getenv("GITLAB_ACCESS_TOKEN")}
+    url=GITLAB_URL, headers={"Authorization": os.getenv("GITLAB_ACCESS_TOKEN")}, timeout=1000
 )
 client = Client(transport=transport)
 
