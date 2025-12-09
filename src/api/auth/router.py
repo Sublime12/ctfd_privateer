@@ -2,13 +2,17 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from passlib.context import CryptContext
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.acl import Action
+from auth.datamodels import MeOut
 from auth.models.user import User
+from auth.service import UserService, get_user_service
 from core.db import get_session
 
+ACL = {"user": [Action.READ], "admin": [Action.READ, Action.WRITE, Action.DELETE]}
 router = APIRouter(prefix="/auth")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -25,17 +29,13 @@ class LoginFormRequest(BaseModel):
     password: str
 
 
-class MeOut(BaseModel):
-    username: str
-    administrator: bool | None = None
-    affiliation: str
-
-
 async def make_session(request: Request, user: User):
     request.state.session["uid"] = user.id
     request.state.session["username"] = user.username
     request.state.session["affiliation"] = user.affiliation
     request.state.session["administrator"] = user.administrator
+    request.state.session["team"] = user.team
+    request.state.session["team_captain"] = user.team_captain
     request.state.mark_session_dirty()
     await request.state.rotate_sid()
 
@@ -44,33 +44,33 @@ DbSession = Annotated[AsyncSession, Depends(get_session)]
 
 
 @router.post("/login", response_model=MeOut)
-async def login(request: Request, body: LoginFormRequest, db: DbSession):
-    user = await User.get_user_by_username(db, body.username)
+async def login(
+    request: Request,
+    body: LoginFormRequest,
+    db: DbSession,
+    service: UserService = Depends(get_user_service),
+):
+    user = await service.with_user_from_username(body.username, False)
     if not user or not pwd_context.verify(body.password, user.password_hash):
+        print("no user or wrong password")
         raise HTTPException(status_code=401, detail="Invalid authentication")
     await make_session(request, user)
-    return user
+    return MeOut.model_validate(user)
 
 
 @router.get("/me", response_model=MeOut)
-async def me(request: Request):
+async def me(request: Request, db: DbSession, service: UserService = Depends(get_user_service)):
     username = request.state.session.get("username")
-    affiliation = request.state.session.get("affiliation")
     if username:
-        return {
-            "username": username,
-            "administrator": request.state.session.get("administrator", False),
-            "affiliation": affiliation,
-        }
+        user = await service.with_user_from_username(username, True)
+        return MeOut.model_validate(user)
     raise HTTPException(status_code=401, detail="Not authenticated")
 
 
 class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     username: str
-
-    class Config:
-        from_attributes = True
 
 
 class RegisterRequest(BaseModel):

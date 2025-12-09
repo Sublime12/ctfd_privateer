@@ -47,7 +47,8 @@ import { toast } from 'vue-sonner';
 const formSchema = [
   z.object({
     name: z.string(),
-    description: z.string().optional(),
+    slogan: z.string(),
+    description: z.string(),
   }),
   z.object({
     username: z.string(),
@@ -112,7 +113,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
 </script>
 
 <template>
-  <div class="bg-zinc-100 py-24 text-center text-4xl font-bold">
+  <div class="bg-muted py-24 text-center text-4xl font-bold">
     <h1>Setup</h1>
   </div>
   <div class="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -129,6 +130,25 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
           class="block w-full"
         >
           <form
+            @keydown.enter.prevent="
+              async (e) => {
+                const target = e.target as HTMLElement;
+                if (target.tagName === 'TEXTAREA' && e.shiftKey) {
+                  return;
+                }
+                if (target.closest('[data-no-enter-submit]')) {
+                  return;
+                }
+
+                await validate();
+
+                if (stepIndex !== steps.length) {
+                  if (meta.valid && !isNextDisabled) nextStep();
+                } else if (meta.valid && !isPending) {
+                  onSubmit(values);
+                }
+              }
+            "
             @submit="
               (e) => {
                 e.preventDefault();
@@ -194,6 +214,16 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
                   </FormItem>
                 </FormField>
 
+                <FormField v-slot="{ componentField }" name="slogan">
+                  <FormItem>
+                    <FormLabel>Slogan du CTF</FormLabel>
+                    <FormControl>
+                      <Input type="text" v-bind="componentField" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                </FormField>
+
                 <FormField v-slot="{ componentField }" name="description">
                   <FormItem>
                     <FormLabel>Description du CTF</FormLabel>
@@ -229,7 +259,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
 
               <template v-if="stepIndex === 3">
                 <FormField v-slot="{ componentField }" name="mode">
-                  <FormItem>
+                  <FormItem data-no-enter-submit>
                     <FormLabel>Mode du CTF</FormLabel>
 
                     <Select v-bind="componentField">
@@ -241,7 +271,7 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
                       <SelectContent>
                         <SelectGroup>
                           <SelectItem value="user"> Utilisateur </SelectItem>
-                          <SelectItem value="team" disabled> Équipe </SelectItem>
+                          <SelectItem value="team"> Équipe </SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>
@@ -252,13 +282,19 @@ const { mutateAsync, isPending } = useMutation<void, AxiosError<ErrorBody>, Setu
             </div>
 
             <div class="mt-8 flex items-center justify-between">
-              <Button :disabled="isPrevDisabled" variant="outline" size="sm" @click="prevStep()">
+              <Button
+                type="button"
+                :disabled="isPrevDisabled"
+                variant="outline"
+                size="sm"
+                @click="prevStep()"
+              >
                 Back
               </Button>
               <div class="flex items-center gap-3">
                 <Button
                   v-if="stepIndex !== 3"
-                  :type="meta.valid ? 'button' : 'submit'"
+                  type="button"
                   :disabled="isNextDisabled"
                   size="sm"
                   @click="meta.valid && nextStep()"

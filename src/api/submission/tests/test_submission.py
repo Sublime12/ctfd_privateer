@@ -75,7 +75,7 @@ class FakeChallengeService:
         self.challenge = challenge
         self.called_with = []
 
-    async def get_challenge(self, cid: int):
+    async def get_challenge(self, cid: int, **kwargs):
         self.called_with.append(cid)
         return self.challenge
 

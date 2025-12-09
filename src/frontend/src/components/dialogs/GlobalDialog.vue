@@ -31,12 +31,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
       <!-- Dialog box -->
       <div
-        class="relative z-10 mx-4 w-full max-w-2xl overflow-auto rounded-lg bg-white shadow-xl sm:mx-6"
+        class="bg-background relative z-10 mx-4 w-full max-w-sm overflow-auto rounded-lg shadow-xl sm:mx-6"
       >
         <!-- Close button -->
         <button
           @click="store.close()"
-          class="absolute top-3 right-3 rounded-md p-1 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+          class="absolute top-3 right-3 cursor-pointer rounded-md p-1 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
           aria-label="Close"
         >
           <span class="text-lg">✕</span>

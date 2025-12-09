@@ -2,6 +2,9 @@
 import { RouterLink, useRoute } from 'vue-router';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { getSetup } from '@/core/auth';
+import { useQuery } from '@tanstack/vue-query';
+import { ref, watch } from 'vue';
 
 interface Item {
   title: string;
@@ -10,16 +13,27 @@ interface Item {
 
 const route = useRoute();
 
-const sidebarNavItems: Item[] = [
+const sidebarNavItems: Item[] = ref([
   {
     title: 'Profil',
     href: '/settings/profile',
   },
   {
-    title: 'Password',
+    title: 'Authentification',
     href: '/settings/password',
   },
-];
+]);
+
+const teamRoute = {
+  title: 'Équipe',
+  href: '/settings/team',
+};
+
+const { data } = useQuery({
+  queryKey: ['setup'],
+  queryFn: getSetup,
+  retry: false,
+});
 </script>
 
 <template>
@@ -38,6 +52,20 @@ const sidebarNavItems: Item[] = [
       "
     >
       {{ item.title }}
+    </Button>
+    <Button
+      v-if="data?.settings?.mode == 'team'"
+      :as="RouterLink"
+      :to="teamRoute.href"
+      variant="ghost"
+      :class="
+        cn(
+          'w-full justify-start text-left',
+          route.path === `${teamRoute.href}` && 'bg-muted hover:bg-muted',
+        )
+      "
+    >
+      {{ teamRoute.title }}
     </Button>
   </nav>
 </template>

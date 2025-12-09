@@ -1,3 +1,6 @@
+[![pipeline status](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/badges/develop/pipeline.svg)](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/-/commits/develop)`
+[![coverage report](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/badges/develop/coverage.svg)](https://gitlab.info.uqam.ca/gagnon.dany/inm5151-pp-a2025-equipe1/-/commits/develop)
+
 # Privateer
 
 Privateer est une application de gestions d'évènements CTF réalisée dans le cadre du projet pilote en réalisation conjointe pour les cours INFM5151 et INF6150 à l'UQAM, session Automne 2025.

@@ -2,7 +2,7 @@ import os
 
 from fastapi import Depends, HTTPException, Request, status
 
-from auth.acl import HTTP_ACTION_MAP
+from auth.acl import COARSE_ROLE_MAP, HTTP_ACTION_MAP, Role
 
 SUPER_ADMINS = os.getenv("SUPER_ADMINS", "").split(";")
 
@@ -14,11 +14,24 @@ async def web_session(request: Request) -> dict:
 async def get_user_role(session: dict = Depends(web_session)):
     user = session.get("username")
     if user in SUPER_ADMINS:
-        return "sa"
+        return Role.SUPER_ADMIN
     if user is not None:
         is_admin = session.get("administrator", False)
-        return "admin" if is_admin else "user"
+        if is_admin:
+            return Role.ADMIN
+        elif session.get("team_captain", False):
+            return Role.TEAM_CAPTAIN
+        else:
+            return Role.USER
     return None
+
+
+async def get_user_username(session: dict = Depends(web_session)):
+    return session.get("username")
+
+
+async def get_user_team(session: dict = Depends(web_session)):
+    return session.get("team")
 
 
 async def authorize(
@@ -31,11 +44,14 @@ async def authorize(
 
     If no route is recognized, or no ACL defined for the route there is no auth check either.
 
+    An ACL can define the { coarse: True | False } attribute. This will use either CoarseRole or
+    Role for the access checks depending on the granularity needed for access control checks.
+
     If its a custom action not mapped from an HTTP verb as defined in auth.acl HTTP_ACTION_MAP
     it is also authorized.
     """
 
-    if role == "sa":
+    if role == Role.SUPER_ADMIN:
         return True
 
     route = request.scope.get("route")
@@ -46,11 +62,13 @@ async def authorize(
     if not acl:
         return True
 
-    action = HTTP_ACTION_MAP[request.method]
+    action = HTTP_ACTION_MAP.get(request.method)
     if not action:
         return True
 
-    allowed_actions = acl.get(role, [])
+    coarse = acl.get("coarse", True)
+    role_to_use = COARSE_ROLE_MAP[role] if coarse else role
+    allowed_actions = acl.get(role_to_use, [])
     if action not in allowed_actions:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Access denied")
 

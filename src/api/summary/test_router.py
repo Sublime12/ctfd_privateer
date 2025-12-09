@@ -9,14 +9,14 @@ from submission.service import SubmissionService
 from summary.router import get_submission_service
 
 
-class TestSessionMiddleware(BaseHTTPMiddleware):
+class MockSessionMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         if not hasattr(request.state, "session"):
             request.state.session = {"uid": 1}
         return await call_next(request)
 
 
-app.add_middleware(TestSessionMiddleware)
+app.add_middleware(MockSessionMiddleware)
 
 
 class FakeSubmissionService:

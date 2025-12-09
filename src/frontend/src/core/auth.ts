@@ -1,7 +1,7 @@
 import cookie from 'js-cookie';
 import api from './api';
 import { computed } from 'vue';
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 
 export type LoginPayload = { username: string; password: string };
 export type RegisterPayload = { username: string; password: string };
@@ -14,6 +14,12 @@ export function logoutOnClient() {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(loggedInToken);
   cookie.remove('auth');
+}
+
+export function removeSetupOnClient() {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(setupToken);
+  cookie.remove('setup');
 }
 
 export function isClientLoggedIn() {
@@ -63,9 +69,11 @@ export function loginOnClient() {
 interface Setup {
   settings: {
     name: string;
+    slogan: string;
     description: string;
   };
   is_setup: boolean;
+  mode: string;
 }
 
 export async function getSetup(payload: any) {
@@ -75,6 +83,7 @@ export async function getSetup(payload: any) {
 
 export interface SetupPayload {
   name: string;
+  slogan: string;
   description: string;
   mode: string;
   username: string;
@@ -106,6 +115,8 @@ export interface User {
   username: string;
   administrator?: boolean;
   affiliation: string;
+  team: string;
+  team_captain: boolean;
 }
 
 export async function me() {
@@ -131,7 +142,6 @@ export function useMe() {
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
-
   const isAuth = computed(() => !!query.data.value);
 
   return {
@@ -176,5 +186,10 @@ export interface Summary {
 
 export async function summary(payload: any) {
   const res = await api.get<Summary>('/profile', payload);
+  return res.data;
+}
+
+export async function teamSummary(payload: any) {
+  const res = await api.get<Summary>('/team_profile', payload);
   return res.data;
 }

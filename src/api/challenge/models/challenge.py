@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from core.db import Base
@@ -22,3 +22,9 @@ class Challenge(Base):
     flag: Mapped[str] = mapped_column(Text, default="")
     points: Mapped[int] = mapped_column(Integer)
     max_submissions: Mapped[int] = mapped_column(Integer, default=0)
+    files = relationship(
+        "ChallengeFile",
+        back_populates="challenge",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

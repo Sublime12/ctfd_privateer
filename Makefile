@@ -48,7 +48,7 @@ test-api:
 api-generate-migration:
 	docker exec --env-file .env -it api alembic revision --autogenerate -m "$(REV_NAME)"
 api-migrate:
-	docker exec --env-file .env -it api alembic upgrade head
+	docker exec --env-file .env -it api alembic upgrade heads
 api-migrate-down:
 	docker exec --env-file .env -it api alembic downgrade $(REV)
 api-regenerate:
@@ -63,6 +63,8 @@ api-class-diagram:
 	pyreverse -o puml -p main src/api
 test-frontend:
 	docker exec --env-file .env -it frontend npm --prefix /app run test
+frontend-install:
+	docker exec --env-file .env -it frontend npm --prefix /app install
 
 certs-install:
 	script/install-local-certs.sh
@@ -72,3 +74,6 @@ check:
 	ruff check .
 
 ci: check test-frontend test-api
+
+close:
+	script/close.sh

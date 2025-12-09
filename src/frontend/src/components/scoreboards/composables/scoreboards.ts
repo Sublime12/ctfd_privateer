@@ -17,8 +17,32 @@ export function useFetchUsersPointsQuery() {
     queryKey: ['fetch-users-points'],
     queryFn: async () => {
       const usersPoints = await api.get<UserPoints[]>(`/scoreboards/`);
-      console.log('user points: ', usersPoints);
       return UserPointsListSchema.parse(usersPoints.data);
+    },
+  });
+}
+
+const UserTimelineSchema = z.object({
+  user_id: z.number(),
+  username: z.string(),
+  timeline: z.array(
+    z.object({
+      time: z.coerce.date(),
+      points: z.number(),
+    }),
+  ),
+});
+
+const UserTimelineListSchema = z.array(UserTimelineSchema);
+
+export type UserTimeline = z.infer<typeof UserTimelineSchema>;
+
+export function useFetchTimelineScoreboardQuery() {
+  return useQuery({
+    queryKey: ['fetch-timeline-scoreboard'],
+    queryFn: async () => {
+      const usersTimeline = await api.get<UserTimeline[]>(`/scoreboards/timeline`);
+      return UserTimelineListSchema.parse(usersTimeline.data);
     },
   });
 }

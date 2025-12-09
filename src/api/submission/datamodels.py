@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
 
 from submission.models.submission import Submission
 
@@ -30,10 +32,23 @@ class SubmissionRequest(BaseModel):
 
 
 class UserWithPoints(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     username: str
     affiliation: str
     total_points: int
+    team: str | None = None
 
-    class Config:
-        from_attributes = True
+
+class TimelinePoint(BaseModel):
+    time: datetime
+    points: int
+
+
+class UserTimeline(BaseModel):
+    user_id: int
+    username: str
+    timeline: list[TimelinePoint]
+
+
+UserTimelineList = list[UserTimeline]

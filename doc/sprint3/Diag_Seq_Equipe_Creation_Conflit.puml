@@ -1,0 +1,14 @@
+@startuml
+actor User
+participant Client
+participant ServeurAPI
+database DB
+
+User -> Client: Requête de création d'équipe
+Client -> ServeurAPI: POST /teams (nom_equipe)
+ServeurAPI -> DB: Vérification si l'équipe existe déjà
+DB --> ServeurAPI: déjà au moins un utilisateur avec cette équipe
+
+ServeurAPI --> Client: 409 Conflict
+Client --> User: Afficher l'erreur de conflit au client
+@enduml

@@ -6,10 +6,16 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from auth.models import User
-from challenge.models import Challenge
+from challenge.models import Challenge, ChallengeFile
 from core.db import Base
 from core.settings import settings
+from orchestration.models import Build, Instance, Orchestration
 from setup.models import Setting
+from submission.models import submission
+
+# must import all models so that they are acknowledged by alembic
+
+# must import all models so that they are acknowledged by alembic
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

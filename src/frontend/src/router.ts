@@ -1,4 +1,5 @@
 import Challenge from './pages/Challenge.vue';
+import Profile from './pages/Profile.vue';
 import Home from './pages/Home.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from './pages/auth/Login.vue';
@@ -9,7 +10,13 @@ import Scoreboard from './pages/Scoreboard.vue';
 import Setup from './pages/Setup.vue';
 import SettingProfile from './pages/settings/Profile.vue';
 import Password from './pages/settings/Password.vue';
-import Profile from './pages/Profile.vue';
+import Team from './pages/settings/Team.vue';
+import Layout from './pages/admin/Layout.vue';
+import Dashboard from './pages/admin/Dashboard.vue';
+import Orchestration from './pages/admin/Orchestration.vue';
+import Upload from './pages/admin/Upload.vue';
+import Theme from './pages/admin/Theme.vue';
+import Discord from './pages/admin/Discord.vue';
 
 const routes = [
   { path: '/', component: Home, meta: { auth: false, guest: false } },
@@ -21,7 +28,40 @@ const routes = [
   { path: '/auth/logout', component: Logout, meta: { auth: true } },
   { path: '/settings/profile', component: SettingProfile, meta: { auth: true } },
   { path: '/settings/password', component: Password, meta: { auth: true } },
+  { path: '/settings/team', component: Team, meta: { auth: true } },
   { path: '/profile', component: Profile, meta: { auth: true } },
+  {
+    path: '/admin',
+    component: Layout,
+    meta: { auth: true },
+    children: [
+      {
+        path: '',
+        redirect: '/admin/dashboard',
+      },
+      {
+        path: 'dashboard',
+        component: Dashboard,
+      },
+      {
+        path: 'orchestration',
+        component: Orchestration,
+      },
+      {
+        path: 'orchestration/upload',
+        component: Upload,
+      },
+      {
+        path: 'theme',
+        component: Theme,
+      },
+      {
+        path: 'discord',
+        component: Discord,
+      },
+    ],
+  },
+  { path: '/auth/profile', component: Profile, meta: { auth: true } },
 ];
 
 export const router = createRouter({
