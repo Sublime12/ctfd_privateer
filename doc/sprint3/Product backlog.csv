@@ -1,0 +1,86 @@
+Numero,Type,Description,Complétion,Dépendances,Priorité,Sprint,Estimation initiale,Temps écoulé à date,Estimation temps à complétion,Statut
+111,Creation composante Home.vue,TASK,,,2,1,2h,2h30m,0,2h30m,complet
+91,Génération des rapports de type backlog,TASK,,,2,1,5h,7h,0,7h,complet
+90,"En tant qu'utilisateur, je veux pouvoir clicker sur un challenge et voir sa description",TASK,,,2,1,2h,3h,0,3h,complet
+89,"En tant qu'utilisateur, je veux pouvoir voir les challenges",TASK,,,2,1,5h,6h,0,6h,complet
+87,ajouter le vuerouter,TASK,,,2,1,1h,1h,0,1h,complet
+86,creation composante footer,TASK,,,2,1,1h,1h,0,1h,complet
+84,Exécuter les tests a partir de la racine du projet,ISSUE,,,2,1,30m,,0,,complet
+81,Définir modèles/interfaces pour le Scoreboard (backend Pydantic + frontend TS),ISSUE,,,2,1,5h,6h,0,6h,complet
+80,Définir modèles/interfaces pour les Challenges (backend Pydantic + frontend TS),TASK,,,2,1,5h,9h30m,0,9h30m,complet
+77,Update tailwind pour utiliser avec vite,TASK,,,2,1,1h,2h,0,2h,complet
+76,Styles globales front-end,TASK,,,2,1,2h,3h30m,0,3h30m,complet
+74,Ajouter sqlachemy et connecter l'api a la base de données,TASK,,,2,1,6h,9h30m,0,9h30m,complet
+73,Deplace requirements.txt de . a src/api,TASK,,,2,1,,,0,,complet
+72,Enlever le makefile duplicat,TASK,,,2,1,,,0,,complet
+70,CI/CD pour les commits,TASK,,,2,1,,,0,,complet
+68,Orchestration des conteneurs,TASK,,,2,1,5h,4h30m,0,4h30m,complet
+67,Tier 3 - Client distribué,TASK,,,2,1,6h,,0,,complet
+65,Tier 1 - Persistence centralisée,TASK,,,2,1,,,0,,complet
+64,"En tant qu'utilisateur, je veux voir la description d'un challenge, les tags et pouvoir soumettre un flag ainsi de lancer le challenge.",TASK,,,2,1,4h,4h30m,0,4h30m,complet
+63,"En tant qu'utilisateur, je veux une liste de challenges montrant categorie, titre, points, afin de choisir lequel tenter ou valider",TASK,,,2,1,2h,,0,,complet
+58,"En tant qu'utilisateur, je veux des boutons cohérents avec états (hover, focus), afin d'interagir de manière fiable",TASK,,,2,1,1h30m,45m,0,45m,complet
+57,"En tant qu'utilisateur, je veux des boutons cohérents avec états (hover, focus), afin d'interagir de manière fiable",TASK,,,2,1,,,0,,complet
+56,"En tant qu'utilisateur, je veux une en-tête avec navigation claire et accès rapide (login/logout), afin de me déplacer facilement dans l'application",TASK,,,2,1,,,0,,complet
+53,"En tant qu'utilisateur, je veux que mon score soit mis à jour automatiquement si mon flag est correct.",TASK,,,2,1,,,0,,complet
+52,"En tant qu'utilisateur, je veux savoir si mon flag est correct ou incorrect après l'avoir soumis.",TASK,,,2,1,,,0,,complet
+50,"En tant qu'utilisateur, je veux pouvoir soumettre un flag pour un challenge.",TASK,,,2,1,,,0,,complet
+49,"En tant qu'admin, je veux supprimer un challenge pour retirer ceux qui ne sont plus nécessaires.",TASK,,,2,1,2h,1h,0,1h,complet
+48,"En tant qu'admin, je veux modifier un challenge existant pour mettre à jour ses informations.",TASK,,,2,1,4h,4h15m,0,4h15m,complet
+47,"En tant qu'admin, je veux créer un challenge pour l'ajouter à la plateforme.",TASK,,,2,1,3h,1h30m,0,1h30m,complet
+39,"En tant qu'utilisateur, je veux une en-tête avec navigation claire et accès rapide (login/logout), afin de me déplacer facilement dans l'application",TASK,,,2,1,2h,6h,0,6h,complet
+38,Initialiser projet Vue.js,TASK,,,2,1,4h,6h,0,6h,complet
+35,Scoreboard,ISSUE,,,2,1,,,0,,non-débutée
+34,Infrastructure,ISSUE,,,2,1,,,0,,complet
+33,"En tant qu'utilisateur, je veux changer mon mot de passe afin de sécuriser mon compte.",TASK,,,2,1,,,0,,complet
+32,"En tant qu'utilisateur, je veux pouvoir me déconnecter afin de quitter la plateforme.",TASK,,,2,1,,,0,,complet
+17,"En tant qu'utilisateur, je veux pouvoir me connecter afin d'accéder à la plateforme.",TASK,,,2,1,5h,3h30m,0,3h30m,complet
+16,"En tant qu'utilisateur, je veux pouvoir créer un compte afin de participer au CTF.",TASK,,,2,1,,,0,,complet
+1,Authentification,ISSUE,,,2,1,,,0,,complet
+129,Modifier les noms dans la navbar,ISSUE,,,2,2,15m,5m,0,5m,complet
+127,Profil,ISSUE,,,2,2,,1h47m,0,1h47m,complet
+126,Effacer page informations,TASK,,,2,2,5m,5m,0,5m,complet
+124,Settings,ISSUE,,,2,2,3h,1h37m,0,1h37m,complet
+123,CTF,ISSUE,,,2,2,6h,2h29m,0,2h29m,complet
+122,Identifier les super utilisateurs du systeme,ISSUE,,,2,2,3h,3h15m,0,3h15m,complet
+120,Exécuter les tests frontends dans docker,ISSUE,,,2,2,30m,15m,0,15m,complet
+119,Section info-image,TASK,,,2,2,2h,3h20m,0,3h20m,complet
+118,creation pages et routers,TASK,,,2,2,1h30m,1h,0,1h,complet
+117,header-pages,TASK,,,2,2,1h30m,1h30m,0,1h30m,complet
+116,Page scoreboard,TASK,,,2,2,2h,2h30m,0,2h30m,complet
+113,Documentation de la BD et des modèles,ISSUE,,,2,2,1h,30m,0,30m,complet
+112,initialisation de la BD,ISSUE,,,2,2,3h30m,4h,0,4h,complet
+105,"En tant qu'utilisateur, je veux pouvoir afficher la liste des challenges",TASK,,,2,2,4h,4h,0,4h,complet
+104,"En tant qu’utilisateur, je veux pouvoir consulter la liste de toutes les équipes existantes",TASK,,,2,2,,,0,,complet
+55,"En tant qu'admin, je veux pouvoir marquer un challenge comme caché.",TASK,,,2,2,2h,2h,0,2h,complet
+54,"En tant qu'utilisateur, je veux être limité en nombre de tentatives.",TASK,,,2,2,3h,3h,0,3h,complet
+51,"En tant qu'utilisateur, je veux savoir si mon flag est correct ou incorrect après l'avoir soumis.",TASK,,,2,2,7h,9h,0,9h,complet
+36,"En tant qu'utilisateur, je veux voir le scoreboard afin de comparer ma progression à celle des autres.",TASK,,,2,2,4h30m,4h,0,4h,complet
+157,Ajouter début documentation sprint 3,ISSUE,,,2,3,,,0,,complet
+155,Artefacts de visualisation de coverage,ISSUE,,,2,3,,,0,,complet
+154,Coverage report badge,ISSUE,,,2,3,,,0,,complet
+153,Afficher statut du pipeline CI sur le repo,ISSUE,,,2,3,5m,,0,,complet
+148,Maintenance - Tests unitaires decorateur ACL,ISSUE,,,2,3,,,0,,complet
+147,Team - Ajuster le style pour arrimer avec les autres pages,ISSUE,,,2,3,,,0,,complet
+146,Team - Issue avec administrateur,ISSUE,,,2,3,5m,5m,0,5m,complet
+145,Urgence - réparer problème avec Challenge frontend,ISSUE,,,2,3,30m,30m,0,30m,complet
+142,Nouveau seed pour les démonstrations,ISSUE,,,2,3,15m,15m,0,15m,complet
+141,modifier composante header,TASK,,,2,3,,,0,,non-débutée
+136,Monitoring de l'état de la plateforme,ISSUE,,,2,3,4h,1h30m,0,,en cours
+135,Orchestration,ISSUE,,,2,3,3d6h,15h,0,15h,complet
+134,Supporter les connections web sockets,ISSUE,,,2,3,,,0,,complet
+133,"En tant qu'admin, je veux écraser la valeur de flag dans la console afin que les users ne puissent la connaître",TASK,,,2,3,1h,55m,0,55m,complet
+132,"En tant qu'admin, je veux pouvoir ajouter des fichiers dans mes challenges",TASK,,,2,3,1d,14h,0,14h,complet
+130,"En tant qu'utilisateur, je veux voir visuellement les challenges qui ont déjà été résolu visuellement via la page des Challenges",TASK,,,2,3,1h,1h,0,1h,complet
+128,Thème,ISSUE,,,2,3,6h,6h30m,0,6h30m,complet
+125,Mettre ensemble OneChallenge.vue et ChallengeModalCard.vue,TASK,,,2,3,1h,2h,0,2h,complet
+110,Notifications globales,TASK,,,2,3,1d,8h,0,8h,complet
+109,Notifications intra-équipe,TASK,,,2,3,4h,4h,0,4h,complet
+106,"En tant qu'utilisateur, je veux voir ma progression sur le scoreboard sous la forme d'un graphique",TASK,,,2,3,4h,5h,0,5h,complet
+103,"En tant qu'utilisateur leader d’équipe, je veux pouvoir retirer des membres de mon équipe",TASK,,,2,3,4h,,0,,complet
+102,"En tant qu'utilisateur membre d’une équipe, je veux pouvoir quitter l’équipe",TASK,,,2,3,30m,35m,0,35m,complet
+101,"En tant qu’utilisateur, je veux pouvoir rejoindre une équipe existante",TASK,,,2,3,6h30m,7h,0,7h,complet
+100,"En tant que utilisateur, je veux pouvoir créer une nouvelle équipe",TASK,,,2,3,1d,9h,0,9h,complet
+97,Documentation - Guide d’utilisateur et scripts,ISSUE,,,2,3,6h,,0,,non-débutée
+96,Intégration du tableau de bord de l’orchestrateur des challenges,ISSUE,,,2,3,1d,,0,,complet
+94,Intégration externe - Discord,ISSUE,,,2,3,1d,,0,,complet
