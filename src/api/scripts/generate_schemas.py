@@ -2,8 +2,8 @@ from sqlalchemy_data_model_visualizer import generate_data_model_diagram
 
 from auth.models import User
 from challenge.models import Challenge, ChallengeFile
-from setup.models.setting import Setting
 from orchestration.models import Build, Instance, Orchestration
+from setup.models.setting import Setting
 from submission.models import Submission
 
 
