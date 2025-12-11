@@ -1,13 +1,6 @@
 <script setup lang="ts">
-import { computed, toRefs } from 'vue';
-import {
-  useFetchUsersPointsQuery,
-  useGetOrGenerateSummaryScorbardQuery,
-  UserPoints,
-} from './composables/scoreboards';
-import { Table as div, TableBody, TableCaption, TableHead, TableHeader } from '../ui/table';
-import TableRow from '../ui/table/TableRow.vue';
-import TableCell from '../ui/table/TableCell.vue';
+import { computed } from 'vue';
+import { useGetOrGenerateSummaryScorbardQuery } from './composables/scoreboards';
 
 const { data, isFetching, isError } = useGetOrGenerateSummaryScorbardQuery();
 const summary = computed(() => data.value?.summary);
@@ -16,6 +9,11 @@ const summary = computed(() => data.value?.summary);
   <div v-if="isFetching">Géneration du résumé du classement...</div>
   <div v-else-if="isError">Erreur lors du chargement du résumé</div>
   <div v-else>
-    {{ summary }}
+    <div class="max-w-80 rounded border-2 border-yellow-500 px-2 text-yellow-500">
+      Ai generated content can be wrong!!!
+    </div>
+    <div>
+      {{ summary }}
+    </div>
   </div>
 </template>

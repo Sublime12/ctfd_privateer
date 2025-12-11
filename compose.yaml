@@ -183,12 +183,11 @@ services:
     container_name: ollama
     image: ollama/ollama:latest
     restart: unless-stopped
-    ports:
-      - "11435:11435"
     volumes:
       - ./ollama:/root/.ollama
     networks:
-      - internal 
+      - web
+      - internal
 volumes:
   pgdata:
   redisdata:

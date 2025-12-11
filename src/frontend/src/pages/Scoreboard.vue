@@ -17,7 +17,7 @@ import { watchEffect } from 'vue';
   <div class="flex justify-center">
     <div class="mb-8 w-full max-w-6xl">
       <ScoreboardTimeline />
-      <ScoreboardSummary />
+      <ScoreboardSummary class="mb-8" />
       <ScoreboardTable />
     </div>
   </div>
