@@ -1,0 +1,45 @@
+# .dockerignore
+# Ignore ollama runtime files and heavy model blobs
+ollama/
+ollama/models/
+ollama/models/blobs/
+
+# Python venvs / caches
+src/api/.venv/
+src/.venv/
+*.pyc
+__pycache__/
+.mypy_cache/
+.coverage
+coverage/
+
+# Node modules / builds
+src/frontend/node_modules/
+dist/
+build/
+
+# Editor / git / config
+.git/
+.gitignore
+.vscode/
+.idea/
+.env
+*.env
+
+# Artifacts / large files
+*.tar
+*.zip
+*.sqlite3
+data/
+models/
+tmp/
+.local/
+
+# Docker files you don't want re-sent
+Dockerfile*
+docker-compose*.yml
+
+# Misc
+*.log
+*.pem
+*.key

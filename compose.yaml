@@ -179,9 +179,19 @@ services:
     networks:
       - web
 
+  ollama:
+    container_name: ollama
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ./ollama:/root/.ollama
+    networks:
+      - web
+      - internal
 volumes:
   pgdata:
   redisdata:
+  ollama:
 
 networks:
   web:

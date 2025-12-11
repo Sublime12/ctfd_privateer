@@ -11,6 +11,10 @@ async def web_session(request: Request) -> dict:
     return request.state.session
 
 
+async def redis_session(request: Request) -> dict:
+    return request.state.redis
+
+
 async def get_user_role(session: dict = Depends(web_session)):
     user = session.get("username")
     if user in SUPER_ADMINS:

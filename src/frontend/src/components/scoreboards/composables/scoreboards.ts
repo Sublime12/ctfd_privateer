@@ -46,3 +46,20 @@ export function useFetchTimelineScoreboardQuery() {
     },
   });
 }
+
+const SummaryScoreboardSchema = z.object({
+  summary: z.string(),
+});
+
+export type SummaryScoreboard = z.infer<typeof SummaryScoreboardSchema>;
+
+export function useGetOrGenerateSummaryScorbardQuery() {
+  return useQuery({
+    queryKey: ['get-or-generate-summary-scoreboard'],
+    queryFn: async () => {
+      const summary = await api.post<SummaryScoreboard>(`/scoreboards/summary`);
+
+      return SummaryScoreboardSchema.parse(summary.data);
+    },
+  });
+}
