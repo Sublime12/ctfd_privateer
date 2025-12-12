@@ -3,7 +3,7 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from httpx import AsyncClient
 
-from auth.dependencies import web_session
+from auth.dependencies import ollama_session, web_session
 from main import app
 from scripts.seed import all_challenges
 
@@ -23,6 +23,16 @@ async def test_list_timeline(async_client: AsyncClient):
     async def web_session_test():
         return {"uid": 1}
 
+    async def ollama_session_mock():
+        class MockOllamaClient:
+            async def chat(self, model, messages, options=None):
+                return type(
+                    "Resp", (), {"message": type("Msg", (), {"content": "Mocked Ollama reply"})()}
+                )()
+
+        return MockOllamaClient()
+
+    async_client._transport.app.dependency_overrides[ollama_session] = ollama_session_mock
     async_client._transport.app.dependency_overrides[web_session] = web_session_test
 
     chal = next(c for c in all_challenges if c["visible"])
