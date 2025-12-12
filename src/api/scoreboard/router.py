@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from redis.asyncio.client import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.dependencies import redis_session
+from auth.dependencies import ollama_session, redis_session
 from core.db import get_session
 from submission.datamodels import UserTimeline, UserWithPoints
 from submission.service import SubmissionService
@@ -41,15 +41,12 @@ async def get_all_users_timeline(
 async def get_or_generate_summary(
     redis: Redis = Depends(redis_session),
     submission_service: SubmissionService = Depends(get_submission_service),
+    ollama: OllamaClient = Depends(ollama_session),
 ) -> ScoreboardSummary:
     result: str = await redis.get("scoreboard-summary")
     if result:
         summary = ScoreboardSummary(summary=result)
         return summary
-
-    ollama = OllamaClient(
-        host="http://ollama:11434",
-    )
 
     users_with_points = await submission_service.get_all_users_score_timelines()
     await generate_summary(redis, ollama, users_with_points)
@@ -118,12 +115,7 @@ async def generate_summary(
             },
             {"role": "user", "content": f"Here is the timeline data:\n{users_json}"},
         ],
-        # think=True,
-        # stream=True,
     )
 
     content = response.message.content
-    #    async for chunk in response:
-    #        print(chunk.message.content, end='', flush=True)
-    #        content = f"{content}{chunk.message.content}"
     await redis.set("scoreboard-summary", content, ex=2 * 60)

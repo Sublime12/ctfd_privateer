@@ -11,7 +11,27 @@ from challenge.models.challenge import Challenge
 from challenge.service import ChallengeService
 from notifications.broadcaster import manager as notifications_manager
 from submission.datamodels import SubmissionStatus, UserTimeline, UserWithPoints
+from submission.models.discord_message import Message
 from submission.models.submission import Submission
+
+
+class MessageService:
+    def __init__(
+        self,
+        db: AsyncSession,
+    ):
+        self.db = db
+
+    async def get_messages(self, n: int) -> list[Message]:
+        stmt = select(Message).order_by(Message.id.desc()).limit(n)
+
+        result = await self.db.scalars(stmt)
+        return list(result)
+
+    async def create(self, message: Message) -> Message:
+        self.db.add(message)
+        await self.db.commit()
+        return message
 
 
 class SubmissionService:
