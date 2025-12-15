@@ -1,6 +1,7 @@
 import os
 
 from fastapi import Depends, HTTPException, Request, status
+from ollama import AsyncClient as OllamaClient
 
 from auth.acl import COARSE_ROLE_MAP, HTTP_ACTION_MAP, Role
 
@@ -9,6 +10,14 @@ SUPER_ADMINS = os.getenv("SUPER_ADMINS", "").split(";")
 
 async def web_session(request: Request) -> dict:
     return request.state.session
+
+
+async def redis_session(request: Request) -> dict:
+    return request.state.redis
+
+
+async def ollama_session() -> OllamaClient:
+    return OllamaClient(host="http://ollama:11434")
 
 
 async def get_user_role(session: dict = Depends(web_session)):

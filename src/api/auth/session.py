@@ -39,6 +39,7 @@ class RedisSessionMiddleware(BaseHTTPMiddleware):
         request.state._session_dirty = False
         request.state._set_cookie_sid = None
         request.state._clear_cookie = False
+        request.state.redis = redis
 
         def mark_dirty():
             request.state._session_dirty = True

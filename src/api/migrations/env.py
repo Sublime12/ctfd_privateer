@@ -11,7 +11,7 @@ from core.db import Base
 from core.settings import settings
 from orchestration.models import Build, Instance, Orchestration
 from setup.models import Setting
-from submission.models import submission
+from submission.models import discord_message, submission
 
 # must import all models so that they are acknowledged by alembic
 

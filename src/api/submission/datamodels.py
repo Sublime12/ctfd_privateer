@@ -52,3 +52,7 @@ class UserTimeline(BaseModel):
 
 
 UserTimelineList = list[UserTimeline]
+
+
+class Message(BaseModel):
+    message: str
